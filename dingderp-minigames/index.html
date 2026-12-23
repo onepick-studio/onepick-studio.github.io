@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 휴대폰 화면에 꽉 차게 보이도록 하는 설정 (확대/축소 막기) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFDF7" />
+  <link rel="icon" href="data:," />
+  <title>띵띵이 vs 헤벌멍 10초 미니게임 | DingDerp 10s</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- 게임 화면 (가로 450 x 세로 800 비율, 9:16) -->
+    <canvas id="game" width="450" height="800"></canvas>
+  </div>
+
+  <!-- 스크립트 순서 중요: 설정 → 광고 → 효과음 → 캐릭터 → 미니게임 → 메인 -->
+  <script src="admob-config.js"></script>
+  <script src="ad-manager.js"></script>
+  <script src="sfx.js"></script>
+  <script src="characters.js"></script>
+  <script src="minigames.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* 띵띵이·헤벌멍 합치기 퍼즐 (DingDerp Merge) - 스타일 */
+@font-face { font-family: 'DoHyeon'; src: url('fonts/DoHyeon-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'ComicRelief'; src: url('fonts/ComicRelief-Bold.ttf') format('truetype'); font-weight: bold; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at 50% 35%, #F4EFE4 0%, #DFD7C5 100%);
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'DoHyeon', 'Malgun Gothic', sans-serif;
+}
+
+#stage {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#game {
+  display: block;
+  background: #FFFDF7;
+  touch-action: none;
+  box-shadow: 0 14px 44px rgba(30, 30, 36, 0.24), 0 0 0 3px #1E1E24;
+  border-radius: 20px;
+}
+
+@media (max-aspect-ratio: 9/15) {
+  #game { border-radius: 0; box-shadow: none; }
+}
