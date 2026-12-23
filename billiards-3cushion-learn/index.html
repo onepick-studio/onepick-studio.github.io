@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3구 당구 계산 시스템 학습 프로그램</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">3구</div>
+  <h1 class="brand">3구 당구 계산 시스템 학습 프로그램<small>배치를 놓고 시스템을 눌러 보세요 · 참고용 학습 도구 (게임 아님)</small></h1>
+  <nav class="tabs" id="tabs">
+    <button data-v="layout" class="on">배치 · 추천</button>
+    <button data-v="photo">사진으로 분석</button>
+    <button data-v="library">시스템 사전</button>
+    <button data-v="basics">기초 · 용어</button>
+    <button data-v="practice">공식 연습</button>
+  </nav>
+</header>
+<main>
+<section class="view on" id="v-layout">
+  <div class="layout">
+    <div class="panel">
+      <h2>1. 공 배치하기</h2>
+      <div class="row small muted">흰 공 = 수구(내 공), 노란 공 = 1적구(먼저 맞힐 공), 빨간 공 = 2적구. 공을 끌어서 옮기세요.</div>
+      <div class="tablewrap" style="margin-top:10px"><canvas id="table" width="1200" height="680"></canvas></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" data-preset="fh">예시 배치: 파이브앤하프</button>
+        <button class="btn" data-preset="plus2">예시 배치: 플러스투</button>
+        <button class="btn" data-preset="open">초구 배치</button>
+        <label class="small">샷 모양
+          <select id="shotSel">
+            <option value="auto">자동 추정</option>
+            <option value="옆돌리기">옆돌리기(하꾸·제각)</option>
+            <option value="뒤돌리기">뒤돌리기(우라)</option>
+            <option value="앞돌리기">앞돌리기(오마시)</option>
+            <option value="뱅크">뱅크·쿠션 먼저</option>
+          </select></label>
+      </div>
+      <div class="badge-note">※ 테이블 위의 선은 시스템이 정한 1쿠션 겨냥과 당점으로 <b>물리 계산(단순화한 시뮬레이션)</b>을 한 수구의 길입니다.</div>
+      <h2 style="margin-top:16px">2. 시스템 버튼 누르기</h2>
+      <div class="sysbtns" id="sysbtns"></div>
+    </div>
+    <div>
+      <div class="rec-card" id="recCard"></div>
+      <div class="panel result" id="result"></div>
+      <div class="voice" id="voiceSlot" data-future="voice-grip-stroke">
+        <div class="mic">🎙️</div>
+        <div><b>음성 안내 (나중에 추가 예정)</b><div class="small muted">어떤 그립과 어떤 스트로크로 치면 되는지 음성으로 알려 주는 기능이 들어갈 자리입니다.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-photo">
+  <div class="layout">
+    <div class="panel">
+      <h2>실전 당구 사진 올리기</h2>
+      <div class="row">
+        <input type="file" id="photoFile" accept="image/*">
+        <button class="btn" id="samplePhoto">샘플 사진으로 시험</button>
+        <button class="btn" id="reDetect">다시 자동 찾기</button>
+      </div>
+      <p class="small muted">사진을 올리면 초록 천(당구대)과 흰·노란·빨간 공을 찾아 학습용 테이블에 옮깁니다. 자동 찾기는 조명·각도에 따라 틀릴 수 있으니, 사진 위의 공 표시를 끌어서 바로잡거나 천의 네 모서리를 맞춰 주세요.</p>
+      <canvas id="photo" width="1000" height="600"></canvas>
+      <div id="photoStatus" class="small" style="margin-top:6px"></div>
+      <div class="row small" style="margin-top:6px">
+        <label><input type="checkbox" id="editCorners"> 천 모서리 4개 직접 맞추기</label>
+        <span class="muted">모서리 순서: 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래</span>
+      </div>
+    </div>
+    <div>
+      <div class="panel"><h2>사진에서 옮긴 배치</h2><div class="tablewrap"><canvas id="table2" width="1200" height="680"></canvas></div>
+      <div class="badge-note">※ 교육용 개념도입니다. 사진의 비스듬한 각도는 천 모서리를 기준으로 펴서 옮깁니다.</div></div>
+      <div class="rec-card" id="recCard2" style="margin-top:12px"></div>
+      <div class="panel result" id="result2"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-library">
+  <div class="panel">
+    <h2>시스템 사전</h2>
+    <input type="search" id="libSearch" placeholder="이름, 공식, 샷 이름으로 찾기 (예: 플러스투, 하프, 우라)">
+    <div class="chips" id="famChips" style="margin-top:10px"></div>
+    <div class="cards" id="libCards"></div>
+    <div class="detail panel" id="libDetail" style="display:none"></div>
+    <h3>이름만 확인되고 공식은 글로 확인하지 못한 시스템</h3>
+    <div id="namedOnly"></div>
+    <p class="small muted">공식을 지어내지 않고 이름만 적었습니다.</p>
+    <h3>자료끼리 다른 점</h3>
+    <ul id="disagree"></ul>
+  </div>
+</section>
+
+<section class="view" id="v-basics">
+  <div class="panel" id="basics"></div>
+</section>
+
+<section class="view" id="v-practice">
+  <div class="panel practice">
+    <h2>공식 연습 <span class="small muted">(점수 경쟁이 아닌 공부용 확인 연습입니다)</span></h2>
+    <div class="chips" id="pracChips"></div>
+    <div class="q" id="pracQ"></div>
+    <div class="row"><input type="number" step="any" id="pracA" placeholder="답 입력"><button class="btn gold" id="pracCheck">확인</button><button class="btn" id="pracHint">힌트: 공식 보기</button><button class="btn" id="pracNext">다음 문제</button></div>
+    <div id="pracR" style="margin-top:10px"></div>
+    <div class="stats" id="pracS"></div>
+  </div>
+</section>
+</main>
+<footer>자료: 3구당구_계산시스템.md, 3구당구_시스템.md (2026-12-23 조사). 계산값은 기준점이며 테이블 상태와 스트로크에 따라 달라집니다.</footer>
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="physics.js"></script>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+<script src="lib.js"></script>
+<script src="sample.js"></script>
+<script src="photo.js"></script>
+<script src="anim.js"></script>
+<script src="hash.js"></script>
+</body>
+</html>
