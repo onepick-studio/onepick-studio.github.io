@@ -1,0 +1,27 @@
+# =============================================================================
+# OnePick Company (원픽컴퍼니) — app-ads.txt
+# Official ads.txt file for Google AdMob / authorized digital sellers.
+# Hosted at: https://onepick-studio.github.io/app-ads.txt
+# =============================================================================
+#
+# [English]
+# After your Google AdMob account is active, replace the placeholder below with
+# the publisher snippet from AdMob:
+#   Apps > All apps > app-ads.txt
+# The required line format is:
+#   google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# Paste that exact line (uncommented) as the first non-comment line of this file.
+# Keep only one google.com DIRECT line unless AdMob instructs otherwise.
+#
+# [한국어]
+# Google AdMob 계정이 활성화되면 아래 자리표시 줄을 AdMob에서 제공하는
+# 게시자 스니펫으로 교체하세요.
+#   앱 > 모든 앱 > app-ads.txt
+# 필수 형식:
+#   google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# AdMob에 표시된 줄을 주석 없이 이 파일의 첫 번째 유효 줄로 붙여 넣으세요.
+# AdMob이 별도로 안내하지 않는 한 google.com DIRECT 줄은 하나만 유지하세요.
+#
+# Placeholder — not an active AdMob publisher ID.
+# 자리표시자이며 실제 AdMob 게시자 ID가 아닙니다.
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
