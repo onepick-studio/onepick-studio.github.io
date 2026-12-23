@@ -393,6 +393,10 @@ h1 {
   max-width: 40rem;
 }
 
+.learn-copy .link-row {
+  margin-top: 18px;
+}
+
 .learn-aside {
   display: none;
 }
