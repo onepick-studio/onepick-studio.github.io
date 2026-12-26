@@ -16,7 +16,7 @@
     <link rel="canonical" href="https://onepick-studio.github.io/" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261226" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -133,9 +133,19 @@
             </p>
           </div>
 
+          <div class="maker-tabs" role="group" aria-label="만든 이로 나눠 보기">
+            <button type="button" data-filter="all" aria-pressed="true"><span class="i18n-ko">전체</span><span class="i18n-en">All</span> <small>32</small></button>
+            <button type="button" data-filter="C" aria-pressed="false"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span> <small>14</small></button>
+            <button type="button" data-filter="G" aria-pressed="false"><b>G</b> <span class="i18n-ko">그록</span><span class="i18n-en">Grok</span> <small>3</small></button>
+            <button type="button" data-filter="M" aria-pressed="false"><b>M</b> <span class="i18n-ko">뮤즈</span><span class="i18n-en">Muse</span> <small>0</small></button>
+            <button type="button" data-filter="A" aria-pressed="false"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span> <small>15</small></button>
+          </div>
+          <p class="maker-empty" hidden><span class="i18n-ko">아직 준비 중입니다. 곧 만나요!</span><span class="i18n-en">Coming soon!</span></p>
+
           <div class="game-grid">
-            <article class="card card--g3">
+            <article data-maker="C" class="card card--g3">
               <a class="card-art art-g3" href="night-windows/" aria-label="불 켜진 창문 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🌃</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -153,8 +163,9 @@
               </div>
             </article>
 
-            <article class="card card--g5">
+            <article data-maker="C" class="card card--g5">
               <a class="card-art art-g5" href="kettle-curling/" aria-label="주전자 컬링 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🥌</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -172,8 +183,9 @@
               </div>
             </article>
 
-            <article class="card card--g2">
+            <article data-maker="C" class="card card--g2">
               <a class="card-art art-g2" href="dawn-delivery/" aria-label="새벽 배송 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🚚</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -191,8 +203,9 @@
               </div>
             </article>
 
-            <article class="card card--g6">
+            <article data-maker="C" class="card card--g6">
               <a class="card-art art-g6" href="last-word/" aria-label="말싸움의 기술 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🗯️</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -210,8 +223,9 @@
               </div>
             </article>
 
-            <article class="card card--g7">
+            <article data-maker="C" class="card card--g7">
               <a class="card-art art-g7" href="mosquito-night/" aria-label="모기와의 하룻밤 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🦟</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -229,8 +243,9 @@
               </div>
             </article>
 
-            <article class="card card--g1">
+            <article data-maker="C" class="card card--g1">
               <a class="card-art art-g1" href="leave-on-time/" aria-label="퇴근 5분 전 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">👔</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -248,8 +263,9 @@
               </div>
             </article>
 
-            <article class="card card--g3">
+            <article data-maker="C" class="card card--g3">
               <a class="card-art art-g3" href="night-taxi/" aria-label="심야 택시 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🚕</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -267,8 +283,9 @@
               </div>
             </article>
 
-            <article class="card card--g5">
+            <article data-maker="C" class="card card--g5">
               <a class="card-art art-g5" href="cool-deal/" aria-label="쿨거래 하실 분 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">💬</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -286,8 +303,9 @@
               </div>
             </article>
 
-            <article class="card card--g2">
+            <article data-maker="A" class="card card--g2">
               <a class="card-art art-g2" href="radio-0300/" aria-label="전파사 03:00 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">📻</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -305,8 +323,9 @@
               </div>
             </article>
 
-            <article class="card card--g6">
+            <article data-maker="A" class="card card--g6">
               <a class="card-art art-g6" href="blackout-plan/" aria-label="블랙아웃 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🔦</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -324,8 +343,9 @@
               </div>
             </article>
 
-            <article class="card card--g7">
+            <article data-maker="A" class="card card--g7">
               <a class="card-art art-g7" href="payday-survival/" aria-label="월급날 생존 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🧾</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -343,8 +363,9 @@
               </div>
             </article>
 
-            <article class="card card--g4">
+            <article data-maker="A" class="card card--g4">
               <a class="card-art art-g4" href="umbrella-alley/" aria-label="우산 골목 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">☂️</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -362,8 +383,9 @@
               </div>
             </article>
 
-            <article class="card card--g5">
+            <article data-maker="A" class="card card--g5">
               <a class="card-art art-g5" href="creak-choir/" aria-label="삐걱 합창단 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🚪</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -381,8 +403,9 @@
               </div>
             </article>
 
-            <article class="card card--g2">
+            <article data-maker="A" class="card card--g2">
               <a class="card-art art-g2" href="snap-zoo/" aria-label="한 컷 찰칵 동물원 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">📸</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -400,8 +423,9 @@
               </div>
             </article>
 
-            <article class="card card--g3">
+            <article data-maker="A" class="card card--g3">
               <a class="card-art art-g3" href="coin-24/" aria-label="땡그랑 24시 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🥤</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -419,8 +443,9 @@
               </div>
             </article>
 
-            <article class="card card--g6">
+            <article data-maker="A" class="card card--g6">
               <a class="card-art art-g6" href="yawn-power/" aria-label="하품 발전소 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🥱</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -438,8 +463,9 @@
               </div>
             </article>
 
-            <article class="card card--g1">
+            <article data-maker="A" class="card card--g1">
               <a class="card-art art-g1" href="peek-factory/" aria-label="보면 안 해요 공장 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🧤</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -457,8 +483,9 @@
               </div>
             </article>
 
-            <article class="card card--g2">
+            <article data-maker="A" class="card card--g2">
               <a class="card-art art-g2" href="yokai-gate/" aria-label="요괴 지하철 개찰구 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🦉</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -476,8 +503,9 @@
               </div>
             </article>
 
-            <article class="card card--g3">
+            <article data-maker="A" class="card card--g3">
               <a class="card-art art-g3" href="deep-pawnshop/" aria-label="심해 전당포 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🐸</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -495,8 +523,9 @@
               </div>
             </article>
 
-            <article class="card card--g4">
+            <article data-maker="A" class="card card--g4">
               <a class="card-art art-g4" href="shadow-first/" aria-label="내 그림자가 먼저 간다 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🔦</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -514,8 +543,9 @@
               </div>
             </article>
 
-            <article class="card card--g5">
+            <article data-maker="A" class="card card--g5">
               <a class="card-art art-g5" href="snore-snack/" aria-label="코골이 야식 작전 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">🍗</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -533,8 +563,9 @@
               </div>
             </article>
 
-            <article class="card card--g6">
+            <article data-maker="A" class="card card--g6">
               <a class="card-art art-g6" href="yielding-demon/" aria-label="져 주는 마왕 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="game-emoji" aria-hidden="true">👿</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -552,8 +583,9 @@
               </div>
             </article>
 
-            <article class="card card--g7">
+            <article data-maker="C" class="card card--g7">
               <a class="card-art art-g7" href="derp-survivor/" aria-label="헤벌멍 살아남아! 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🥕</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -571,8 +603,9 @@
               </div>
             </article>
 
-            <article class="card card--g8">
+            <article data-maker="C" class="card card--g8">
               <a class="card-art art-g8" href="derp-snackbar/" aria-label="헤벌멍 분식집 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🍢</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -590,8 +623,9 @@
               </div>
             </article>
 
-            <article class="card card--g1">
+            <article data-maker="C" class="card card--g1">
               <a class="card-art art-g1" href="haeden-mystery/" aria-label="해든빌라 분실물 사건 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🔍</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -609,8 +643,9 @@
               </div>
             </article>
 
-            <article class="card card--g2">
+            <article data-maker="C" class="card card--g2">
               <a class="card-art art-g2" href="belly-derp/" aria-label="배불뚝 헤벌멍 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🍓</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -628,8 +663,9 @@
               </div>
             </article>
 
-            <article class="card card--g3">
+            <article data-maker="C" class="card card--g3">
               <a class="card-art art-g3" href="jelly-crash/" aria-label="젤리 와르르 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">💥</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -647,8 +683,9 @@
               </div>
             </article>
 
-            <article class="card card--g4">
+            <article data-maker="C" class="card card--g4">
               <a class="card-art art-g4" href="tongtong-derp/" aria-label="통통 헤벌멍 플레이">
+                <span class="maker maker--C"><b>C</b> <span class="i18n-ko">클로드</span><span class="i18n-en">Claude</span></span>
                 <span class="game-emoji" aria-hidden="true">🦴</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -666,8 +703,9 @@
               </div>
             </article>
 
-            <article class="card card--mini">
+            <article data-maker="G" class="card card--mini">
               <a class="card-art art-mini" href="dingderp-minigames/" aria-label="띵띵이 vs 헤벌멍 10초 미니게임 플레이">
+                <span class="maker maker--G"><b>G</b> <span class="i18n-ko">그록</span><span class="i18n-en">Grok</span></span>
                 <span class="char char-ding"><i></i></span><span class="char char-derp"><i></i></span><span class="vs">VS</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -685,8 +723,9 @@
               </div>
             </article>
 
-            <article class="card card--roll">
+            <article data-maker="G" class="card card--roll">
               <a class="card-art art-roll" href="derp-roll-arcade/" aria-label="헤벌멍 대굴대굴 아케이드 플레이">
+                <span class="maker maker--G"><b>G</b> <span class="i18n-ko">그록</span><span class="i18n-en">Grok</span></span>
                 <span class="snowball"></span><span class="hill"></span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -704,8 +743,9 @@
               </div>
             </article>
 
-            <article class="card card--merge">
+            <article data-maker="G" class="card card--merge">
               <a class="card-art art-merge" href="dingderp-merge-puzzle/" aria-label="띵띵이·헤벌멍 합치기 퍼즐 플레이">
+                <span class="maker maker--G"><b>G</b> <span class="i18n-ko">그록</span><span class="i18n-en">Grok</span></span>
                 <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span><span class="bubble b4"></span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -723,8 +763,9 @@
               </div>
             </article>
 
-            <article class="card card--banchan">
+            <article data-maker="A" class="card card--banchan">
               <a class="card-art art-banchan" href="banchan-escape/" aria-label="반찬 탈출 플레이">
+                <span class="maker maker--A"><b>A</b> <span class="i18n-ko">협업</span><span class="i18n-en">Team</span></span>
                 <span class="fridge"></span><span class="kimchi"></span><span class="egg"></span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
@@ -851,6 +892,22 @@
         applyLang(saved);
         buttons.forEach(function (b) {
           b.addEventListener("click", function () { applyLang(b.getAttribute("data-set-lang")); });
+        });
+        var tabs = document.querySelectorAll("[data-filter]");
+        var cards = document.querySelectorAll("[data-maker]");
+        var empty = document.querySelector(".maker-empty");
+        function applyMaker(k) {
+          var n = 0;
+          cards.forEach(function (c) {
+            var show = k === "all" || c.getAttribute("data-maker") === k;
+            c.hidden = !show;
+            if (show) n++;
+          });
+          empty.hidden = n > 0;
+          tabs.forEach(function (t) { t.setAttribute("aria-pressed", t.getAttribute("data-filter") === k ? "true" : "false"); });
+        }
+        tabs.forEach(function (t) {
+          t.addEventListener("click", function () { applyMaker(t.getAttribute("data-filter")); });
         });
         if ("IntersectionObserver" in window) {
           var io = new IntersectionObserver(function (entries) {
