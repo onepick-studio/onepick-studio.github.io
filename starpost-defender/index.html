@@ -64,6 +64,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #bombBtn.ready{background:linear-gradient(135deg,#ffd166,#ff6b9d);color:#25113a;animation:pulse .7s infinite alternate}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
 .hidden{display:none!important}
+.tester{background:linear-gradient(135deg,#ffd166,#ffb703);color:#25113a;border:2px dashed #fff3;font-weight:900;box-shadow:0 4px 18px #ffd16655}
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas>
 <div class="hud"><span class="pill">⭐ <span id="score">0</span></span><span class="pill" id="stagepill">STAGE 1</span><span class="pill" id="coinpill">🪙 <span id="coins">0</span></span><span class="pill">❤️ <span id="lives">3</span></span></div>
@@ -82,7 +83,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <p class="small">📱 드래그로 이동 · 자동 발사 · 💣 버튼이 빛나면 별폭탄<br>⌨️ 방향키/WASD · X 별폭탄 · P 일시정지<br>가운데 작은 점이 진짜 피격 판정이에요.</p>
 <div class="diffrow"><button class="diff" id="diffEasy">🌱 쉬움</button><button class="diff on" id="diffNormal">🔥 보통</button></div>
 <p class="small" id="bestStart"></p>
-<div class="btnrow"><button class="btn" id="startBtn">배달 시작 ▶</button><button class="btn ghost" id="baseFromStart">🏠 기지</button></div></div>
+<div class="btnrow"><button class="btn" id="startBtn">배달 시작 ▶</button><button class="btn ghost" id="baseFromStart">🏠 기지</button></div>
+<div class="btnrow" style="margin-top:8px"><button class="btn tester" id="testerStart">🧪 테스터 +100,000원</button></div></div>
 
 <div class="panel hidden" id="stageclear"><h2>BOSS DOWN · STAGE CLEAR</h2><h1 id="clearTitle">스테이지 클리어!</h1>
 <div class="stars" id="clearStars">★★★</div>
@@ -94,6 +96,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="panel hidden" id="basePanel"><h2>HANGAR</h2><h1>🏠 배달 기지</h1>
 <canvas id="shipPreview" width="300" height="236"></canvas>
 <div id="baseCoins">🪙 0</div>
+<div class="btnrow" style="margin:4px 0"><button class="btn tester" id="testerBase">🧪 테스터 +100,000원</button></div>
 <p class="small" id="baseInfo"></p>
 <div id="shop" style="width:100%"></div>
 <div class="btnrow" style="margin-top:6px;padding-bottom:8px"><button class="btn" id="baseGoBtn">출발 ▶</button></div></div>
@@ -175,7 +178,8 @@ function reset(){score=0;stage=1;lives=3;maxhp=maxHpOf();hp=maxhp;combo=0;maxCom
  shield=prof.shieldUp;bombs=prof.bombStock;bombGauge=0;
  bullets=[];ebullets=[];enemies=[];powers=[];floats=[];boss=null;
  P.x=W/2;P.y=H-90;setupStage()}
-function setupStage(){kills=0;stageHit=0;stageCoins=0;need=11+stage*3;spawnT=46;formT=300;invuln=90;
+const needOf=s=>24+s*6;
+function setupStage(){kills=0;stageHit=0;stageCoins=0;need=needOf(stage);spawnT=40;formT=380;invuln=90;
  boss=null;bossSpawned=false;
  if(stage>1)hp=Math.min(maxhp,hp+18);
  ebullets=[];banner('STAGE '+stage,theme().name+' — '+theme().desc+' · 끝에는 보스!');sync()}
@@ -193,7 +197,7 @@ function stageClear(){state='clear';sfx.clear();ebullets=[];enemies=[];
  $('clearStars').textContent='★★★'.slice(0,starsN)+'☆☆☆'.slice(0,3-starsN);
  $('csScore').textContent=score;$('csCoins').textContent=stageCoins;$('csCombo').textContent=maxCombo;$('csHp').textContent=Math.ceil(hp);
  const nx=stage+1,nt=THEMES[(nx-1)%5];
- $('nextpreview').innerHTML='▶ 다음 <b>STAGE '+nx+' 「'+nt.name+'」</b><br>'+nt.desc+'<br>적 '+(11+nx*3)+'대를 막으면 보스 <b>'+nt.boss+'</b> 등장 · 클리어 보너스 +'+bonus;
+ $('nextpreview').innerHTML='▶ 다음 <b>STAGE '+nx+' 「'+nt.name+'」</b><br>'+nt.desc+'<br>적 '+needOf(nx)+'대를 막으면 보스 <b>'+nt.boss+'</b> 등장 · 클리어 보너스 +'+bonus;
  $('stageclear').classList.remove('hidden');sync()}
 /* ---------- 기지 ---------- */
 function upCost(base,lv){return Math.round(base*Math.pow(1.65,lv))}
@@ -369,9 +373,9 @@ function update(){frame++;bgm();
   if(Math.hypot(b.x-P.x,b.y-P.y)<b.r+P.r){b.y=H+99;hurt(11)}});
  /* 스폰 → 목표 달성하면 보스 */
  if(!bossSpawned&&kills+enemies.length<need){
-  if(--formT<=0&&stage>=2&&kills>2){formation();formT=460+Math.random()*220}
-  else if(--spawnT<=0){spawn();if(stage>=3&&Math.random()<.4)spawn();
-   spawnT=Math.max(30,72-stage*4.5)}}
+  if(--formT<=0&&kills>3){formation();formT=Math.max(300,430-stage*12)+Math.random()*160}
+  else if(--spawnT<=0){spawn();if(stage>=2&&Math.random()<.35)spawn();if(stage>=5&&Math.random()<.3)spawn();
+   spawnT=Math.max(28,66-stage*4)}}
  if(!bossSpawned&&kills>=need&&enemies.length===0)spawnBoss();
  enemies=enemies.filter(e=>e.y<H+56&&!e.dead);
  enemies.forEach(e=>{e.t+=.045;if(e.flash>0)e.flash--;
@@ -649,6 +653,8 @@ $('baseFromClear').onclick=()=>openBase('clear');
 $('baseFromOver').onclick=()=>openBase('over');
 $('baseFromPause').onclick=()=>openBase('pause');
 $('baseGoBtn').onclick=()=>closeBase();
+function testerMoney(){ac();prof.coins+=100000;saveProf();sync();if(!$('basePanel').classList.contains('hidden'))renderShop();sfx.buy();toast('🧪 테스터 돈 +100,000원! 잔액 🪙 '+prof.coins.toLocaleString())}
+$('testerStart').onclick=testerMoney;$('testerBase').onclick=testerMoney;
 function setDiff(v,easy){diff=v;$('diffEasy').classList.toggle('on',easy);$('diffNormal').classList.toggle('on',!easy);sfx.pick()}
 $('diffEasy').onclick=()=>setDiff(.7,true);$('diffNormal').onclick=()=>setDiff(1,false);
 function showBest(){const b=localStorage.getItem('starpost-best'),s=localStorage.getItem('starpost-beststage');
