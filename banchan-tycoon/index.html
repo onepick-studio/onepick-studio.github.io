@@ -16,9 +16,13 @@ h1{font-size:26px;margin:6px 0 2px}.sub{color:#8a6d4f;font-size:13px;margin-bott
 .dept button:disabled{background:#d8c9b8}
 .dept.warn{outline:2px solid #ffb020}
 .row{display:flex;gap:10px}.row button{flex:1;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:15px}
-#tap{background:#2ecc71;color:#fff}#tester{background:#ffd166;color:#5a4300}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none}
+#tap{background:#2ecc71;color:#fff;min-height:64px}#tap:active{transform:scale(.96);background:#27ae60}
+#tester{background:#ffd166;color:#5a4300}
 #staff{background:#7c5cff;color:#fff;width:100%;margin-top:10px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:99px;display:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:99px;display:none;z-index:9;pointer-events:none}
+.float{position:fixed;z-index:10;font-weight:800;color:#27ae60;pointer-events:none;animation:up .8s ease-out forwards}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
 </style></head><body><div class="wrap">
 <h1>🍱 반찬가게 타이쿤</h1><div class="sub">부서를 키우고 병목을 풀어 동네 맛집으로!</div>
 <div class="top"><div class="shop" id="shop"></div><div class="money" id="money"></div><div class="per" id="per"></div>
@@ -88,7 +92,19 @@ function render(){
  document.getElementById('tapv').textContent='+'+fmt(income()*2+50);
  let st=document.getElementById('staff');st.textContent='👩‍🍳 직원 강화 Lv.'+S.staff+' → '+(S.staff+1)+' (전체 +15%) · '+fmt(staffCost());st.disabled=S.money<staffCost();st.style.opacity=st.disabled?.5:1;
 }
-document.getElementById('tap').onclick=()=>{let g=income()*2+50;S.money+=g;S.total+=g;render()};
+// 손님받기: 클릭이 씹히는 화면에서도 먹도록 누르는 순간(pointerdown/touchstart)에 처리
+let lastTap=0;
+function doTap(e){let now=Date.now();if(now-lastTap<250)return;lastTap=now;
+ let g=income()*2+50;S.money+=g;S.total+=g;render();
+ let x=(e&&(e.clientX||(e.touches&&e.touches[0]&&e.touches[0].clientX)))||innerWidth/2;
+ let y=(e&&(e.clientY||(e.touches&&e.touches[0]&&e.touches[0].clientY)))||innerHeight/2;
+ let f=document.createElement('div');f.className='float';f.textContent='+'+fmt(g);
+ f.style.left=(x-24)+'px';f.style.top=(y-14)+'px';document.body.appendChild(f);
+ setTimeout(()=>f.remove(),850)}
+let tapBtn=document.getElementById('tap');
+tapBtn.addEventListener('pointerdown',doTap);
+tapBtn.addEventListener('touchstart',doTap,{passive:true});
+tapBtn.addEventListener('click',doTap);
 document.getElementById('tester').onclick=()=>{S.money+=100000000;S.total+=100000000;save();render();toast('테스터 +1억원 지급!')};
 document.getElementById('staff').onclick=()=>{if(S.money>=staffCost()){S.money-=staffCost();S.staff++;save();render()}};
 setInterval(()=>{let g=income()/10;S.money+=g;S.total+=g;
