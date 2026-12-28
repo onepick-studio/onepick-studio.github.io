@@ -25,8 +25,8 @@ h1{font-size:26px;margin:6px 0 2px}.sub{color:#8a6d4f;font-size:13px;margin-bott
 <div class="bar"><i id="prog"></i></div><div class="next" id="next"></div><div class="scene" id="scene">🏠 🍚 🥘</div></div>
 <div class="bottle" id="bottle"></div>
 <div id="depts"></div>
-<div class="row"><button id="tap">👆 손님 받기<br><small id="tapv"></small></button><button id="tester">🧪 테스터<br>+1억원</button></div>
-<button id="staff" class="row"></button>
+<div class="row"><button type="button" id="tap">👆 손님 받기<br><small id="tapv"></small></button><button type="button" id="tester">🧪 테스터<br>+1억원</button></div>
+<button type="button" id="staff" class="row"></button>
 <p style="font-size:12px;color:#8a6d4f;text-align:center">자동 저장 · 오프라인 수익 최대 8시간 · <a href="../">홈으로</a></p>
 </div><div class="toast" id="toast"></div>
 <script>
@@ -42,7 +42,14 @@ const SHOPS=[
 {name:'3호점 · 역전 도시락집',need:500000,price:80,scene:'🚉 🍱 👥'},
 {name:'4호점 · 동네 맛집 본점',need:5000000,price:220,scene:'🏬 ⭐ 🍽️'},
 {name:'5호점 · 반찬 백화점',need:50000000,price:600,scene:'🏢 👑 🍱'}];
-let S=JSON.parse(localStorage.getItem('banchanTycoon')||'null')||{money:100,total:0,lv:{hall:1,kitchen:1,pack:1,deliver:1,market:1},staff:1,shop:0,last:Date.now()};
+// 저장소가 막힌 화면(앱 미리보기 등)에서도 게임이 죽지 않게 안전하게 감싼다
+const store={get(){try{return localStorage.getItem('banchanTycoon')}catch(e){return null}},set(v){try{localStorage.setItem('banchanTycoon',v)}catch(e){}}};
+const DEF={money:100,total:0,lv:{hall:1,kitchen:1,pack:1,deliver:1,market:1},staff:1,shop:0,last:Date.now()};
+let S;try{S=JSON.parse(store.get()||'null')}catch(e){S=null}
+if(!S||typeof S!=='object')S=JSON.parse(JSON.stringify(DEF));
+S.money=+S.money||0;S.total=+S.total||0;S.staff=Math.max(1,+S.staff||1);
+S.shop=Math.min(SHOPS.length-1,Math.max(0,+S.shop||0));S.last=+S.last||Date.now();
+S.lv=S.lv||{};DEPTS.forEach(d=>S.lv[d.id]=Math.max(1,+S.lv[d.id]||1));
 const fmt=n=>Math.floor(n).toLocaleString('ko-KR')+'원';
 const cap=d=>d.base*Math.pow(1.55,S.lv[d.id]-1)*(1+(S.staff-1)*0.15);
 const bottleneck=()=>DEPTS.reduce((a,d)=>cap(d)<cap(a)?d:a);
@@ -50,10 +57,19 @@ const income=()=>cap(bottleneck())*SHOPS[S.shop].price;
 const cost=d=>Math.floor(d.cost*Math.pow(1.65,S.lv[d.id]-1));
 const staffCost=()=>Math.floor(500*Math.pow(2.2,S.staff-1));
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
-function save(){S.last=Date.now();localStorage.setItem('banchanTycoon',JSON.stringify(S))}
+function save(){S.last=Date.now();store.set(JSON.stringify(S))}
 // offline
 let off=Math.min(8*3600,(Date.now()-S.last)/1000);
 if(off>60){let gain=income()*off*0.5;S.money+=gain;S.total+=gain;setTimeout(()=>toast('오프라인 수익 '+fmt(gain)),300)}
+const deptEls={};
+DEPTS.forEach(d=>{
+ let card=document.createElement('div');card.className='dept';
+ card.innerHTML='<div class="ic">'+d.ic+'</div><div><b></b><small></small></div>';
+ let btn=document.createElement('button');btn.type='button';
+ btn.onclick=()=>{if(S.money>=cost(d)){S.money-=cost(d);S.lv[d.id]++;save();render()}};
+ card.appendChild(btn);document.getElementById('depts').appendChild(card);
+ deptEls[d.id]={card:card,title:card.querySelector('b'),desc:card.querySelector('small'),btn:btn};
+});
 function render(){
  document.getElementById('shop').textContent=SHOPS[S.shop].name+' · 직원 Lv.'+S.staff;
  document.getElementById('money').textContent=fmt(S.money);
@@ -64,8 +80,11 @@ function render(){
  document.getElementById('prog').style.width=nx?Math.min(100,S.total/nx.need*100)+'%':'100%';
  let b=bottleneck();
  document.getElementById('bottle').innerHTML='⚠️ 지금 병목은 <b>'+b.ic+' '+b.name+'</b>입니다. 여기를 올리면 매출이 바로 늘어요!';
- document.getElementById('depts').innerHTML=DEPTS.map(d=>'<div class="dept'+(d===b?' warn':'')+'"><div class="ic">'+d.ic+'</div><div><b>'+d.name+' Lv.'+S.lv[d.id]+'</b><small>'+d.desc+' · 처리량 '+cap(d).toFixed(1)+'/초</small></div><button data-id="'+d.id+'" '+(S.money<cost(d)?'disabled':'')+'>업그레이드<br>'+fmt(cost(d))+'</button></div>').join('');
- document.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{let d=DEPTS.find(x=>x.id===btn.dataset.id);if(S.money>=cost(d)){S.money-=cost(d);S.lv[d.id]++;save();render()}});
+ // 부서 카드는 한 번만 만들고 값만 갱신한다 (매번 새로 그리면 클릭이 씹힌다)
+ DEPTS.forEach(d=>{let el=deptEls[d.id];el.card.className='dept'+(d===b?' warn':'');
+  el.title.textContent=d.name+' Lv.'+S.lv[d.id];
+  el.desc.textContent=d.desc+' · 처리량 '+cap(d).toFixed(1)+'/초';
+  el.btn.innerHTML='업그레이드<br>'+fmt(cost(d));el.btn.disabled=S.money<cost(d)});
  document.getElementById('tapv').textContent='+'+fmt(income()*2+50);
  let st=document.getElementById('staff');st.textContent='👩‍🍳 직원 강화 Lv.'+S.staff+' → '+(S.staff+1)+' (전체 +15%) · '+fmt(staffCost());st.disabled=S.money<staffCost();st.style.opacity=st.disabled?.5:1;
 }
