@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>반찬가게 타이쿤 · Banchan Tycoon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;background:linear-gradient(180deg,#fff7e6,#ffe9d6);color:#3a2a1a}
+.wrap{max-width:430px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:26px;margin:6px 0 2px}.sub{color:#8a6d4f;font-size:13px;margin-bottom:12px}
+.top{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 18px #0001}
+.money{font-size:28px;font-weight:800}.per{color:#e67e22;font-weight:700}
+.bar{height:10px;background:#f1e2cf;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff7b54);width:0%}
+.shop{font-weight:800}.next{font-size:12px;color:#8a6d4f}
+.scene{font-size:54px;text-align:center;padding:14px 0 4px;letter-spacing:6px}
+.bottle{background:#fff3cd;border:1px solid #ffe08a;border-radius:14px;padding:10px 12px;margin:12px 0;font-size:14px}
+.dept{background:#fff;border-radius:16px;padding:12px;margin:10px 0;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px #0001}
+.dept .ic{font-size:34px}.dept b{font-size:16px}.dept small{display:block;color:#8a6d4f;margin-top:2px}
+.dept button{margin-left:auto;border:0;background:#ff7b54;color:#fff;font-weight:800;border-radius:12px;padding:11px 12px;min-width:104px}
+.dept button:disabled{background:#d8c9b8}
+.dept.warn{outline:2px solid #ffb020}
+.row{display:flex;gap:10px}.row button{flex:1;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:15px}
+#tap{background:#2ecc71;color:#fff}#tester{background:#ffd166;color:#5a4300}
+#staff{background:#7c5cff;color:#fff;width:100%;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:99px;display:none;z-index:9}
+</style></head><body><div class="wrap">
+<h1>🍱 반찬가게 타이쿤</h1><div class="sub">부서를 키우고 병목을 풀어 동네 맛집으로!</div>
+<div class="top"><div class="shop" id="shop"></div><div class="money" id="money"></div><div class="per" id="per"></div>
+<div class="bar"><i id="prog"></i></div><div class="next" id="next"></div><div class="scene" id="scene">🏠 🍚 🥘</div></div>
+<div class="bottle" id="bottle"></div>
+<div id="depts"></div>
+<div class="row"><button id="tap">👆 손님 받기<br><small id="tapv"></small></button><button id="tester">🧪 테스터<br>+1억원</button></div>
+<button id="staff" class="row"></button>
+<p style="font-size:12px;color:#8a6d4f;text-align:center">자동 저장 · 오프라인 수익 최대 8시간 · <a href="../">홈으로</a></p>
+</div><div class="toast" id="toast"></div>
+<script>
+const DEPTS=[
+{id:'hall',ic:'🙋',name:'손님맞이',desc:'손님이 들어오는 속도',base:10,cost:50},
+{id:'kitchen',ic:'🍳',name:'주방',desc:'반찬 만드는 속도',base:10,cost:60},
+{id:'pack',ic:'🍱',name:'포장',desc:'도시락 포장 속도',base:10,cost:70},
+{id:'deliver',ic:'🛵',name:'배달',desc:'배달 나가는 속도',base:10,cost:80},
+{id:'market',ic:'📣',name:'홍보',desc:'단골 늘어나는 속도',base:10,cost:100}];
+const SHOPS=[
+{name:'1호점 · 골목 반찬가게',need:0,price:12,scene:'🏠 🍚 🥘'},
+{name:'2호점 · 시장 반찬가게',need:50000,price:30,scene:'🏪 🍱 🛵'},
+{name:'3호점 · 역전 도시락집',need:500000,price:80,scene:'🚉 🍱 👥'},
+{name:'4호점 · 동네 맛집 본점',need:5000000,price:220,scene:'🏬 ⭐ 🍽️'},
+{name:'5호점 · 반찬 백화점',need:50000000,price:600,scene:'🏢 👑 🍱'}];
+let S=JSON.parse(localStorage.getItem('banchanTycoon')||'null')||{money:100,total:0,lv:{hall:1,kitchen:1,pack:1,deliver:1,market:1},staff:1,shop:0,last:Date.now()};
+const fmt=n=>Math.floor(n).toLocaleString('ko-KR')+'원';
+const cap=d=>d.base*Math.pow(1.55,S.lv[d.id]-1)*(1+(S.staff-1)*0.15);
+const bottleneck=()=>DEPTS.reduce((a,d)=>cap(d)<cap(a)?d:a);
+const income=()=>cap(bottleneck())*SHOPS[S.shop].price;
+const cost=d=>Math.floor(d.cost*Math.pow(1.65,S.lv[d.id]-1));
+const staffCost=()=>Math.floor(500*Math.pow(2.2,S.staff-1));
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function save(){S.last=Date.now();localStorage.setItem('banchanTycoon',JSON.stringify(S))}
+// offline
+let off=Math.min(8*3600,(Date.now()-S.last)/1000);
+if(off>60){let gain=income()*off*0.5;S.money+=gain;S.total+=gain;setTimeout(()=>toast('오프라인 수익 '+fmt(gain)),300)}
+function render(){
+ document.getElementById('shop').textContent=SHOPS[S.shop].name+' · 직원 Lv.'+S.staff;
+ document.getElementById('money').textContent=fmt(S.money);
+ document.getElementById('per').textContent='초당 '+fmt(income());
+ document.getElementById('scene').textContent=SHOPS[S.shop].scene;
+ let nx=SHOPS[S.shop+1];
+ document.getElementById('next').textContent=nx?('다음 해금: '+nx.name+' · 누적 '+fmt(nx.need)):'최종 단계 달성! 🎉';
+ document.getElementById('prog').style.width=nx?Math.min(100,S.total/nx.need*100)+'%':'100%';
+ let b=bottleneck();
+ document.getElementById('bottle').innerHTML='⚠️ 지금 병목은 <b>'+b.ic+' '+b.name+'</b>입니다. 여기를 올리면 매출이 바로 늘어요!';
+ document.getElementById('depts').innerHTML=DEPTS.map(d=>'<div class="dept'+(d===b?' warn':'')+'"><div class="ic">'+d.ic+'</div><div><b>'+d.name+' Lv.'+S.lv[d.id]+'</b><small>'+d.desc+' · 처리량 '+cap(d).toFixed(1)+'/초</small></div><button data-id="'+d.id+'" '+(S.money<cost(d)?'disabled':'')+'>업그레이드<br>'+fmt(cost(d))+'</button></div>').join('');
+ document.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{let d=DEPTS.find(x=>x.id===btn.dataset.id);if(S.money>=cost(d)){S.money-=cost(d);S.lv[d.id]++;save();render()}});
+ document.getElementById('tapv').textContent='+'+fmt(income()*2+50);
+ let st=document.getElementById('staff');st.textContent='👩‍🍳 직원 강화 Lv.'+S.staff+' → '+(S.staff+1)+' (전체 +15%) · '+fmt(staffCost());st.disabled=S.money<staffCost();st.style.opacity=st.disabled?.5:1;
+}
+document.getElementById('tap').onclick=()=>{let g=income()*2+50;S.money+=g;S.total+=g;render()};
+document.getElementById('tester').onclick=()=>{S.money+=100000000;S.total+=100000000;save();render();toast('테스터 +1억원 지급!')};
+document.getElementById('staff').onclick=()=>{if(S.money>=staffCost()){S.money-=staffCost();S.staff++;save();render()}};
+setInterval(()=>{let g=income()/10;S.money+=g;S.total+=g;
+ let nx=SHOPS[S.shop+1];if(nx&&S.total>=nx.need){S.shop++;toast('🎉 '+SHOPS[S.shop].name+' 해금!')}
+ render()},100);
+setInterval(save,3000);render();
+</script></body></html>
