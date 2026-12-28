@@ -1,0 +1,146 @@
+/* OnePick Studio 첫 화면 (2026-12-28). index.html 에서만 styles.css 다음에 불러온다.
+   Fonts: Jua, Pretendard (SIL OFL 1.1, fonts/LICENSE-*.txt) */
+@font-face{font-family:"Jua";src:url(fonts/jua.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Pretendard";font-weight:400;src:url(fonts/pretendard-regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Pretendard";font-weight:700 900;src:url(fonts/pretendard-bold.woff2) format("woff2");font-display:swap}
+:root{
+  --bg:#f6f0e6; --bg2:#efe6d6; --panel:#fff; --panel2:#fff;
+  --ink:#1b1712; --muted:#5f564a; --line:#1b1712;
+  --yellow:#ffcf56; --pink:#ff94b5; --mint:#72e8a8; --sky:#62d5f8; --hot:#d3006c;
+  --pop:"Jua","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --wrap:1080px;
+}
+body{word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.brand-text strong,.room-name,.room-letter,.hero-stats strong,.stage-card strong{font-family:var(--pop);font-weight:400}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+/* header */
+.site-header{background:var(--ink);color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border:0}
+.site-header .brand-text span,.site-header .nav a{color:#e9dfcf}
+.site-header .nav a:hover{color:var(--yellow)}
+.site-header :focus-visible{outline-color:var(--yellow)}
+.brand-mark svg{filter:none}
+.lang-toggle{background:none;border:0;padding:0}
+.lang-toggle button{color:#fff;padding:9px 14px}
+.lang-toggle button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+/* buttons */
+.btn{border:2px solid var(--ink)}
+.btn-primary{background:var(--hot);color:#fff;box-shadow:0 0 0 3px #fff,4px 5px 0 3px var(--ink)}
+.btn-primary:hover{box-shadow:0 0 0 3px #fff,6px 8px 0 3px var(--ink)}
+.btn-ghost,.btn-card{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn-ghost:hover,.card .btn-card:hover,.room-bar .btn-card:hover{background:var(--yellow);color:var(--ink);border-color:var(--ink)}
+/* hero */
+.hero{background:var(--bg);padding:44px 0 0}
+.hero-bg{display:none}
+.hero-grid{grid-template-columns:1fr 1fr;gap:56px;padding-bottom:44px}
+.hero-copy{display:flex;flex-direction:column;align-items:flex-start}
+h1{font-size:clamp(54px,8vw,96px);line-height:1;letter-spacing:0}
+.h1-line.grad{background:none;color:inherit}
+.h1-sub{font-size:clamp(22px,2.6vw,28px);letter-spacing:0;color:var(--ink);font-weight:400}
+.lead{color:#3a332a;margin-top:16px}
+.hero-actions{margin-top:26px}
+.eyebrow{order:3;margin:22px 0 0;padding:0;border:0;background:none;letter-spacing:0;font-weight:400}
+.eyebrow .dot{display:none}
+.hero-stats{order:4;width:100%;border:0;margin:26px 0 0;padding:0;gap:0}
+.hero-stats li{flex:1;padding-left:18px;border-left:2px dashed var(--ink)}
+.hero-stats li:first-child{padding-left:0;border-left:0}
+.hero-stats strong{background:none;color:var(--ink);font-size:36px}
+.hero-stage{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stage-card{position:relative;inset:auto;width:auto;background:#fff;border:0;border-radius:18px;padding:8px;backdrop-filter:none;box-shadow:0 0 0 2px var(--ink),5px 7px 0 2px var(--ink)}
+.sc-main{grid-column:1/-1;transform:rotate(-1.2deg)}
+.sc-roll{transform:rotate(1deg)}.sc-banchan{transform:rotate(-.6deg)}
+.stage-art{border-radius:12px}
+.sc-main .stage-art{height:220px}
+.stage-card p{margin:10px 6px 4px}
+.stage-card strong{font-size:19px}
+.sticker{position:absolute;z-index:2;padding:5px 13px;border-radius:999px;font-weight:700;font-size:14px;background:var(--yellow);box-shadow:0 0 0 3px #fff,2px 4px 0 4px var(--ink)}
+.st-star{top:-10px;left:18px}.st-10{top:-6px;right:16px}
+.st-play{right:22px;bottom:58px;background:var(--mint)}
+.st-3c{left:-4px;bottom:70px;background:var(--sky)}
+.marquee{background:var(--ink);border:0}
+.marquee-track{color:#fff;letter-spacing:.06em;font-weight:700}
+/* sections */
+.section{padding:72px 0}
+.section-kicker{display:none}
+.section-head{margin-bottom:28px}
+.section-head h2{font-size:clamp(32px,4vw,44px)}
+#company{background:var(--bg2)}
+/* rooms */
+.rooms{gap:22px}
+.room,.room--soon{position:relative;color:var(--ink);text-shadow:none;border:4px solid #fff;border-radius:20px;box-shadow:0 0 0 2px var(--ink),6px 8px 0 2px var(--ink)}
+.room{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;aspect-ratio:1.12;padding:16px 20px}
+.room:nth-child(odd){transform:rotate(-.8deg)}.room:nth-child(even){transform:rotate(.8deg)}
+.room:hover{transform:translate(-2px,-4px);border-color:#fff}
+.room-letter{font-size:clamp(72px,9vw,112px);line-height:.95}
+.room-icons{display:flex;gap:7px;align-items:center;font-size:30px;line-height:1.1}
+.room-icons i{font-style:normal}
+.face{position:relative;width:34px;height:34px;border-radius:50%;background:#ffc93c;box-shadow:inset -3px -4px 0 rgba(0,0,0,.12)}
+.face-b{background:#6fd3f2}
+.face::before,.face::after{content:"";position:absolute;top:12px;width:4px;height:6px;border-radius:50%;background:#1c1c2e}
+.face::before{left:10px}.face::after{right:10px}
+.room--C{background:var(--yellow)}.room--G{background:var(--sky)}.room--M{background:var(--pink)}.room--A{background:var(--mint)}
+.room.room--soon{flex-direction:row;align-items:center;aspect-ratio:auto;background:var(--bg2);padding:18px 22px;transform:none}
+.room--soon .room-letter{font-size:26px}
+.room-bar{justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
+/* game cards */
+.card{position:relative;background:#fff;border:0;border-radius:18px;box-shadow:0 0 0 2px var(--ink),5px 7px 0 2px var(--ink);display:grid;grid-template-columns:150px 1fr;overflow:visible;padding:12px;gap:0 18px;align-items:start}
+.card:hover{transform:translate(-2px,-3px);box-shadow:0 0 0 2px var(--ink),8px 11px 0 2px var(--ink)}
+.card-art,.card-art.card-art{height:170px;border-radius:12px;overflow:hidden}
+.card-art::after{display:none}
+.game-emoji{font-size:72px;filter:none;inset:0 0 34px}
+.play-pill{left:0;right:0;bottom:0;justify-content:center;border:0;border-radius:0;background:var(--ink);padding:6px;backdrop-filter:none}
+.card:hover .play-pill{background:var(--hot);color:#fff}
+.card-art .char,.card-art .snowball,.card-art .kimchi,.card-art .egg,.card-art .bubble,.card-art .fridge{zoom:.55}
+.card-art .char,.card-art .snowball,.card-art .kimchi,.card-art .egg{bottom:76px}
+.card-art .vs{top:24%;font-size:20px}
+.card-body{padding:2px 2px 4px;min-width:0;height:100%}
+.card-meta{margin-bottom:8px;align-items:flex-start}
+.genre{letter-spacing:.03em;text-transform:none;font-weight:400}
+.badge,.badge--learn,.badge--soon{background:var(--yellow);color:var(--ink);white-space:nowrap;font-weight:700}
+.card h3{font-size:23px}
+.card h3 .sub-title{display:none}
+.card-body p{color:#3a332a;margin:8px 0 16px;font-size:15px}
+.btn-card{align-self:stretch;justify-content:center}
+.room-bar .btn-card{align-self:auto}
+/* company, footer */
+.panel{background:none;border:0;box-shadow:none;padding:0}
+.support-grid{gap:56px}
+.info-list li{border-top:2px dashed var(--ink)}
+.info-list li:last-child{border-bottom:2px dashed var(--ink)}
+.info-list li:first-child{border-top:2px dashed var(--ink);padding-top:15px}
+.info-list a{color:var(--ink);text-decoration:underline}
+.site-footer{background:var(--ink);border:0;color:#fff}
+.site-footer p,.site-footer .brand-text span,.site-footer .footer-links a{color:#e9dfcf}
+.footer-links{flex-wrap:wrap}
+.site-footer .footer-links a{text-decoration:underline}
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-stage{max-width:560px}
+  .header-inner{flex-wrap:wrap}
+  .header-actions{display:contents}
+  .nav{display:flex;order:3;width:100%;justify-content:space-between}
+  .game-grid{gap:24px}
+}
+@media (max-width:560px){
+  .hero{padding-top:32px}
+  .nav{gap:10px}.nav a{font-size:14px;padding:4px 0}
+  .header-inner{padding:10px 0 8px}
+  .hero-actions .btn{padding:13px 20px;font-size:15px}
+  .hero-stage{gap:18px}
+  .sc-main .stage-art{height:180px}
+  .section{padding:52px 0}
+  .rooms{gap:18px}
+  .room{padding:10px 14px}
+  .room-icons{font-size:24px}.room--soon .room-icons{font-size:20px;gap:4px}
+  .card{grid-template-columns:104px 1fr;gap:0 14px}
+  .card-art,.card-art.card-art{height:130px}
+  .game-emoji{font-size:54px}
+  .card-art .char,.card-art .snowball,.card-art .kimchi,.card-art .egg,.card-art .bubble,.card-art .fridge{zoom:.4}
+  .card-meta{flex-direction:column-reverse;gap:4px}
+  .play-pill{font-size:12px}
+  .card h3{font-size:20px}
+  .support-grid{gap:36px}
+}
+#games,#company{scroll-margin-top:76px}
+.card-art .bubble{bottom:80px}.card-art .b3{bottom:auto}
+.card-art .snowball{z-index:1}
+@media (max-width:960px){#games,#company{scroll-margin-top:104px}}
