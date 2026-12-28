@@ -1,0 +1,2 @@
+이 폴더의 음성은 Supertone Inc.의 Supertonic 3 모델(OpenRAIL-M)로 만든 AI 음성입니다. 실제 사람의 녹음이 아닙니다.
+These clips are machine-generated speech made with Supertonic 3 (c) 2026 Supertone Inc., OpenRAIL-M license.
