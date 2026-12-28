@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>좀비 사냥꾼 용사 · Zombie Hero</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0f14;color:#fff;font-family:system-ui,'Malgun Gothic',sans-serif;overflow:hidden}
+#wrap{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#10161f}
+header{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#1d2a3a,#141e2a)}
+header b{font-size:17px} .gold{color:#ffd166;font-weight:800}
+#hud{padding:6px 12px;font-size:13px;display:flex;gap:10px;flex-wrap:wrap;background:#0e141d}
+.bar{height:10px;background:#333;border-radius:6px;overflow:hidden;flex:1;min-width:110px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e63946,#ff7b54);transition:width .2s}
+#stagebar i{background:linear-gradient(90deg,#2ec4b6,#90e0a8)}
+#cv{flex:1;width:100%;touch-action:none;display:block;background:#1a2b1e}
+#ctrl{display:flex;justify-content:space-between;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0e141d}
+#joy{width:112px;height:112px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;position:relative;touch-action:none}
+#stick{width:48px;height:48px;border-radius:50%;background:#ffffff55;position:absolute;left:32px;top:32px}
+.btns{display:flex;gap:12px;align-items:flex-end}
+button{border:0;border-radius:50%;color:#fff;font-weight:800;cursor:pointer}
+#atk{width:92px;height:92px;font-size:17px;background:radial-gradient(circle at 35% 30%,#ff8fa3,#c9184a);box-shadow:0 5px 0 #7f0d2e}
+#atk:active{transform:translateY(3px);box-shadow:0 2px 0 #7f0d2e}
+#dash{width:62px;height:62px;font-size:13px;background:radial-gradient(circle at 35% 30%,#90e0ef,#0077b6);box-shadow:0 4px 0 #023e5c}
+.small{border-radius:10px;padding:7px 10px;background:#26384d;font-size:12px}
+.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5;padding:16px}
+.card{background:#16222f;border:2px solid #ffd16655;border-radius:18px;padding:20px;max-width:420px;width:100%;max-height:92dvh;overflow:auto;text-align:center}
+.card h1{margin:4px 0;font-size:26px}.card p{color:#cbd5e1;line-height:1.5;font-size:14px}
+.big{border-radius:14px;padding:14px 22px;font-size:17px;background:linear-gradient(#ffb703,#fb8500);color:#231400;width:100%;margin-top:10px}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.shop button{border-radius:13px;padding:11px 6px;background:#22344a;font-size:13px;line-height:1.45}
+.shop button:disabled{opacity:.45}.shop .p{color:#ffd166}
+#tester{background:#6a4c00}
+</style></head><body>
+<div id="wrap">
+<header><b>⚔️ 좀비 사냥꾼 용사</b><span class="gold">🪙 <span id="gold">0</span></span></header>
+<div id="hud"><span id="stage">스테이지 1</span><div class="bar"><i id="hp"></i></div><span id="hpt"></span>
+<div class="bar" id="stagebar"><i id="prog"></i></div><span id="kill"></span></div>
+<canvas id="cv"></canvas>
+<div id="ctrl"><div id="joy"><div id="stick"></div></div>
+<div class="btns"><button id="dash">💨<br>대시</button><button id="atk">⚔️<br>베기</button></div></div>
+</div>
+
+<div class="overlay" id="start"><div class="card">
+<div style="font-size:54px">🗡️🧟</div><h1>좀비 사냥꾼 용사</h1>
+<p>칼을 휘둘러 몰려오는 좀비를 베세요!<br>아이템을 줍고, 스테이지마다 보스를 잡고,<br>기지에서 검과 몸을 강화하세요.</p>
+<p>🕹️ 왼쪽 조이스틱 이동 · ⚔️ 베기 · 💨 대시<br>키보드: WASD/방향키 · 스페이스 베기 · Shift 대시</p>
+<button class="big" id="play">▶ 사냥 시작</button>
+<button class="big" id="tester">🧪 테스터 +1,000,000원</button>
+<p><a href="../" style="color:#90e0ef">← 홈페이지로</a></p></div></div>
+
+<div class="overlay" id="base"><div class="card">
+<h1 id="basetitle">🏰 기지</h1><p id="basemsg"></p>
+<p class="gold">🪙 <span id="gold2">0</span>원</p>
+<div class="shop" id="shop"></div>
+<button class="big" id="next">다음 스테이지 ▶</button>
+<button class="big" id="tester2" style="background:#6a4c00;color:#fff">🧪 테스터 +1,000,000원</button>
+</div></div>
+
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);
+
+// ---- 저장 (막혀도 죽지 않게) ----
+const store={get(){try{return JSON.parse(localStorage.getItem('zombie-hero')||'{}')}catch(e){return this.m||{}}},
+ set(v){this.m=v;try{localStorage.setItem('zombie-hero',JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({gold:0,stage:1,atk:0,hpUp:0,spd:0,crit:0,sword:0,best:1},store.get());
+const save=()=>store.set(S);
+
+// ---- 오디오 ----
+let AC=null;function beep(f,d=.08,type='square',v=.05){try{AC=AC||new(window.AudioContext||webkitAudioContext)();
+const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+// ---- 게임 상태 ----
+const THEMES=[['🌙 달빛 묘지','#16241c','#1e3325','#2c4a34'],['🏚️ 버려진 마을','#241d16','#33281c','#4a3a26'],
+['🌲 검은 숲','#101f22','#17303a','#21434d'],['🏰 저주받은 성','#1c1626','#2a2140','#3d3060'],['🌋 용암 동굴','#26120e','#3a1a12','#55261a']];
+const SWORDS=['낡은 검','강철 검','은빛 검','황금 검','용의 검','전설의 검'];
+let hero,zombies=[],items=[],parts=[],texts=[],slashes=[];
+let playing=false,shake=0,hitstop=0,frame=0,spawnT=0,kills=0,quota=0,bossSpawned=false,boss=null,combo=0,comboT=0;
+const keys={};let joy={x:0,y:0,on:false};
+
+function stats(){return{maxhp:100+S.hpUp*25,atk:14+S.atk*6+S.sword*16,spd:2.6+S.spd*.22,crit:.05+S.crit*.04}}
+function startStage(){
+ const st=stats();hero={x:W/2,y:H*.62,vx:0,vy:0,hp:st.maxhp,maxhp:st.maxhp,face:1,walk:0,atkCd:0,swing:0,inv:0,dashCd:0,dashing:0,hurt:0};
+ zombies=[];items=[];parts=[];texts=[];slashes=[];kills=0;bossSpawned=false;boss=null;combo=0;
+ quota=12+S.stage*6;spawnT=0;playing=true;
+ document.getElementById('start').style.display='none';document.getElementById('base').style.display='none';
+ banner(THEMES[(S.stage-1)%5][0]+'  스테이지 '+S.stage);hud();
+}
+let bannerTxt='',bannerT=0;function banner(t){bannerTxt=t;bannerT=150}
+function hud(){document.getElementById('gold').textContent=S.gold.toLocaleString();
+ document.getElementById('stage').textContent='스테이지 '+S.stage+' · '+SWORDS[S.sword];
+ if(hero){document.getElementById('hp').style.width=Math.max(0,hero.hp/hero.maxhp*100)+'%';
+ document.getElementById('hpt').textContent='❤️'+Math.ceil(hero.hp)+'/'+hero.maxhp}
+ document.getElementById('prog').style.width=Math.min(100,kills/quota*100)+'%';
+ document.getElementById('kill').textContent=boss?'👑 보스!':'🧟 '+kills+'/'+quota}
+
+function spawnZombie(isBoss){
+ const side=Math.floor(Math.random()*4);let x,y;
+ if(side==0){x=Math.random()*W;y=-30}else if(side==1){x=Math.random()*W;y=H+30}
+ else if(side==2){x=-30;y=Math.random()*H}else{x=W+30;y=Math.random()*H}
+ const r=Math.random(),stage=S.stage;
+ let type='normal';if(!isBoss){if(stage>=2&&r<.18)type='fast';else if(stage>=3&&r<.34)type='tank';else if(stage>=4&&r<.44)type='spit'}
+ const base={normal:{hp:34,sp:1.05,dmg:8,r:20,gold:14},fast:{hp:22,sp:1.9,dmg:6,r:17,gold:18},
+ tank:{hp:150,sp:.55,dmg:18,r:30,gold:55},spit:{hp:40,sp:.8,dmg:10,r:19,gold:30}}[type];
+ const mul=1+(stage-1)*.38;
+ const z={x,y,type,boss:!!isBoss,walk:Math.random()*9,hurt:0,atkCd:0,spitCd:120,
+  hp:isBoss?900*mul:base.hp*mul,maxhp:isBoss?900*mul:base.hp*mul,
+  sp:isBoss?.62:base.sp*(0.9+Math.random()*.25),dmg:isBoss?30:base.dmg+stage*1.2,
+  r:isBoss?46:base.r,gold:isBoss?600+stage*200:Math.round(base.gold*(1+stage*.15)),
+  hue:[95,80,120,60][Math.floor(Math.random()*4)]};
+ zombies.push(z);if(isBoss){boss=z;banner('👑 좀비 대왕 등장!');beep(90,.5,'sawtooth',.09)}return z;
+}
+function drop(x,y,bossKill){
+ const roll=Math.random();
+ if(bossKill||roll<.30)items.push({x,y,kind:'coin',v:bossKill?0:8+Math.floor(Math.random()*18),t:0});
+ if(roll>=.30&&roll<.40)items.push({x:x+14,y,kind:'heart',t:0});
+ else if(roll>=.40&&roll<.47)items.push({x:x-14,y,kind:'potion',t:0});
+ else if(roll>=.47&&roll<.52)items.push({x,y:y+14,kind:'bomb',t:0});
+ else if(roll>=.52&&roll<.57)items.push({x,y:y-14,kind:'star',t:0});
+}
+function burst(x,y,color,n=12,sp=3){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*sp;
+ parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:26+Math.random()*18,color,r:2+Math.random()*3})}}
+function text(x,y,t,color='#fff',size=16){texts.push({x,y,t,color,size,life:55})}
+
+function attack(){
+ if(!playing||hero.atkCd>0)return;
+ // 가장 가까운 좀비 쪽으로 자동 조준
+ let near=null,nd=1e9;for(const z of zombies){const d=Math.hypot(z.x-hero.x,z.y-hero.y);if(d<nd){nd=d;near=z}}
+ const ang=near&&nd<260?Math.atan2(near.y-hero.y,near.x-hero.x):(hero.face>0?0:Math.PI);
+ hero.face=Math.cos(ang)>=0?1:-1;hero.swing=10;hero.atkCd=22;
+ slashes.push({x:hero.x,y:hero.y,ang,t:0});
+ beep(700+Math.random()*300,.07,'sawtooth',.035);
+ const st=stats(),range=118+S.sword*8;let hitAny=false;
+ for(const z of [...zombies]){
+  const d=Math.hypot(z.x-hero.x,z.y-hero.y);if(d>range+z.r)continue;
+  let da=Math.atan2(z.y-hero.y,z.x-hero.x)-ang;while(da>Math.PI)da-=6.28;while(da<-Math.PI)da+=6.28;
+  if(Math.abs(da)>1.25&&d>34)continue;
+  hitAny=true;const crit=Math.random()<st.crit;
+  const dmg=Math.round(st.atk*(0.85+Math.random()*.4)*(crit?2.2:1)*(hero.buff>0?1.6:1));
+  z.hp-=dmg;z.hurt=8;z.x+=Math.cos(ang)*(z.boss?3:16);z.y+=Math.sin(ang)*(z.boss?3:16);
+  burst(z.x,z.y-14,'#7ac74f',crit?18:10,crit?4.5:3);
+  text(z.x,z.y-z.r-16,(crit?'💥':'')+dmg,crit?'#ffd166':'#fff',crit?22:16);
+  if(z.hp<=0)killZombie(z);
+ }
+ if(hitAny){hitstop=3;shake=Math.max(shake,4);beep(180,.09,'square',.06);combo++;comboT=110;
+  if(combo>0&&combo%10==0)text(hero.x,hero.y-70,combo+' 콤보! 🔥','#ffb703',22)}
+}
+function killZombie(z){
+ zombies=zombies.filter(o=>o!==z);kills++;S.gold+=z.gold;
+ burst(z.x,z.y,'#5a9367',z.boss?70:22,z.boss?6:4);burst(z.x,z.y,'#ffd166',10,3);
+ text(z.x,z.y-40,'+🪙'+z.gold,'#ffd166',15);drop(z.x,z.y,z.boss);beep(120,.18,'triangle',.07);
+ if(z.boss){boss=null;shake=14;stageClear()}
+ else if(kills>=quota&&!bossSpawned){bossSpawned=true;spawnZombie(true)}
+ hud();
+}
+function dash(){if(!playing||hero.dashCd>0)return;hero.dashing=11;hero.inv=Math.max(hero.inv,16);hero.dashCd=95;beep(400,.12,'sine',.05);
+ burst(hero.x,hero.y,'#90e0ef',10,2)}
+function stageClear(){
+ playing=false;S.best=Math.max(S.best,S.stage);const bonus=150+S.stage*80;S.gold+=bonus;S.stage++;save();
+ showBase('🎉 스테이지 클리어! 보너스 🪙'+bonus+'원');beep(880,.3,'triangle',.08);
+}
+function gameOver(){playing=false;save();showBase('💀 쓰러졌습니다… 기지에서 강화하고 다시 도전하세요!');beep(80,.6,'sawtooth',.08)}
+
+// ---- 기지/상점 ----
+const SHOP=[
+ ['⚔️ 공격 강화','atk',()=>120+S.atk*90,()=> '공격력 +6 (현재 Lv.'+S.atk+')'],
+ ['❤️ 체력 강화','hpUp',()=>120+S.hpUp*90,()=>'최대체력 +25 (Lv.'+S.hpUp+')'],
+ ['👟 속도 강화','spd',()=>150+S.spd*110,()=>'이동속도 + (Lv.'+S.spd+')'],
+ ['💥 치명타','crit',()=>200+S.crit*160,()=>'치명타 +4% (Lv.'+S.crit+')'],
+ ['🗡️ 새 검 사기','sword',()=>[0,600,1800,4500,10000,0][S.sword+1]||999999,()=>S.sword>=5?'전설의 검 보유 중':SWORDS[S.sword+1]+' (공격 +16)'],
+ ['🧪 완전 회복','heal',()=>80,()=>'다음 스테이지 체력 가득']];
+function showBase(msg){
+ document.getElementById('basemsg').textContent=msg;
+ document.getElementById('gold2').textContent=S.gold.toLocaleString();
+ const shop=document.getElementById('shop');shop.innerHTML='';
+ for(const[name,key,cost,desc]of SHOP){
+  const b=document.createElement('button');const c=cost();
+  b.innerHTML=name+'<br><small>'+desc()+'</small><br><span class="p">🪙 '+c.toLocaleString()+'원</span>';
+  b.disabled=S.gold<c||(key=='sword'&&S.sword>=5);
+  b.onclick=()=>{if(S.gold<c)return;S.gold-=c;if(key!='heal')S[key]++;save();beep(990,.15,'triangle',.07);showBase(msg);hud()};
+  shop.appendChild(b);
+ }
+ document.getElementById('next').textContent='스테이지 '+S.stage+' 시작 ▶';
+ document.getElementById('base').style.display='flex';hud();
+}
+
+// ---- 업데이트 ----
+function update(){
+ frame++;
+ if(bannerT>0)bannerT--;
+ if(comboT>0&&--comboT==0)combo=0;
+ if(!playing)return;
+ if(hitstop>0){hitstop--;return}
+ const st=stats();
+ // 이동
+ let mx=joy.x,my=joy.y;
+ if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
+ if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+ const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
+ const sp=st.spd*(hero.dashing>0?3.4:1);
+ hero.x=Math.max(24,Math.min(W-24,hero.x+mx*sp));hero.y=Math.max(50,Math.min(H-26,hero.y+my*sp));
+ if(mx)hero.face=mx>0?1:-1;
+ if(ml>.1)hero.walk+=hero.dashing>0?.5:.28;
+ if(hero.atkCd>0)hero.atkCd--;if(hero.swing>0)hero.swing--;
+ if(hero.inv>0)hero.inv--;if(hero.dashCd>0)hero.dashCd--;if(hero.dashing>0)hero.dashing--;
+ if(hero.hurt>0)hero.hurt--;if(hero.buff>0)hero.buff--;
+ // 스폰
+ spawnT--;
+ const aliveCap=Math.min(5+S.stage,16);
+ if(!bossSpawned&&spawnT<=0&&zombies.length<aliveCap&&kills+zombies.length<quota){
+  spawnZombie(false);spawnT=Math.max(28,95-S.stage*7)}
+ // 좀비
+ for(const z of zombies){
+  const dx=hero.x-z.x,dy=hero.y-z.y,d=Math.hypot(dx,dy)||1;
+  const stop=z.type=='spit'?170:z.r+16;
+  if(d>stop){z.x+=dx/d*z.sp;z.y+=dy/d*z.sp;z.walk+=.16}
+  if(z.hurt>0)z.hurt--;if(z.atkCd>0)z.atkCd--;
+  if(z.type=='spit'&&--z.spitCd<=0&&d<300){z.spitCd=170;
+   parts.push({x:z.x,y:z.y-20,vx:dx/d*3.4,vy:dy/d*3.4,life:80,color:'#a3e635',r:6,spit:true})}
+  if(d<z.r+20&&z.atkCd<=0){z.atkCd=55;hurtHero(z.dmg)}
+ }
+ // 독침
+ for(const p of parts)if(p.spit&&Math.hypot(p.x-hero.x,p.y-hero.y)<22){p.life=0;hurtHero(9+S.stage)}
+ // 아이템 자석+획득
+ for(const it of items){it.t++;const d=Math.hypot(hero.x-it.x,hero.y-it.y);
+  if(d<110){it.x+=(hero.x-it.x)*.14;it.y+=(hero.y-it.y)*.14}
+  if(d<30){it.got=true;pickup(it)}}
+ items=items.filter(i=>!i.got&&i.t<900);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.spit?0:.12;p.life--}
+ parts=parts.filter(p=>p.life>0);
+ for(const t of texts){t.y-=1;t.life--}texts=texts.filter(t=>t.life>0);
+ for(const s of slashes)s.t++;slashes=slashes.filter(s=>s.t<9);
+ if(shake>0)shake*=.85;
+}
+function hurtHero(dmg){
+ if(hero.inv>0||!playing)return;hero.hp-=dmg;hero.inv=34;hero.hurt=10;shake=Math.max(shake,7);combo=0;
+ burst(hero.x,hero.y-16,'#e63946',12,3);text(hero.x,hero.y-56,'-'+Math.round(dmg),'#ff8fa3',17);
+ beep(140,.15,'sawtooth',.07);hud();if(hero.hp<=0)gameOver();
+}
+function pickup(it){
+ if(it.kind=='coin'){S.gold+=it.v;text(it.x,it.y-20,'+🪙'+it.v,'#ffd166',14);beep(1320,.08,'sine',.05)}
+ if(it.kind=='heart'){hero.hp=Math.min(hero.maxhp,hero.hp+30);text(it.x,it.y-20,'❤️ +30','#ff8fa3',16);beep(880,.12,'sine',.06)}
+ if(it.kind=='potion'){hero.buff=600;text(it.x,it.y-20,'🧪 공격력 UP 10초!','#c77dff',16);beep(660,.2,'triangle',.07)}
+ if(it.kind=='star'){hero.inv=Math.max(hero.inv,300);text(it.x,it.y-20,'⭐ 무적 5초!','#ffe66d',16);beep(1560,.2,'sine',.06)}
+ if(it.kind=='bomb'){text(it.x,it.y-20,'💣 쾅!','#ffb703',20);shake=12;beep(60,.4,'sawtooth',.1);
+  for(const z of[...zombies])if(Math.hypot(z.x-it.x,z.y-it.y)<150){z.hp-=90+S.stage*15;burst(z.x,z.y,'#fb8500',16,4);if(z.hp<=0)killZombie(z)}}
+ save();hud();
+}
+
+// ---- 그리기 ----
+function drawBG(){
+ const th=THEMES[(S.stage-1)%5];
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,th[1]);g.addColorStop(1,th[2]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // 달
+ ctx.fillStyle='#f4f1de';ctx.beginPath();ctx.arc(W-52,52,24,0,6.28);ctx.fill();
+ ctx.fillStyle=th[1];ctx.beginPath();ctx.arc(W-42,44,20,0,6.28);ctx.fill();
+ // 바닥 장식 (결정적 패턴)
+ ctx.fillStyle=th[3];
+ for(let i=0;i<26;i++){const x=(i*137)%W,y=60+(i*89)%Math.max(60,H-80);
+  ctx.beginPath();ctx.ellipse(x,y,16+(i%4)*7,5,0,0,6.28);ctx.fill()}
+ // 비석/나무 실루엣
+ ctx.fillStyle='#00000055';
+ for(let i=0;i<6;i++){const x=24+i*(W/5.4),y=44+(i%2)*16;
+  ctx.fillRect(x,y,22,34);ctx.beginPath();ctx.arc(x+11,y,11,3.14,0);ctx.fill()}
+ // 별
+ ctx.fillStyle='#ffffffaa';for(let i=0;i<40;i++){ctx.fillRect((i*97)%W,8+(i*53)%90,2,2)}
+ // 소나무 실루엣
+ ctx.fillStyle='#0d1f14';
+ for(let i=0;i<7;i++){const x=14+i*(W/6.2),y=86+(i%3)*22,h=64+(i%3)*16;
+  ctx.fillRect(x-3,y,6,18);
+  for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x-22+k*5,y-k*h/3);ctx.lineTo(x,y-h+k*4);ctx.lineTo(x+22-k*5,y-k*h/3);ctx.closePath();ctx.fill()}}
+ // 흙길
+ ctx.fillStyle='#00000030';ctx.beginPath();ctx.ellipse(W/2,H*.72,W*.62,H*.3,0,0,6.28);ctx.fill();
+ // 울타리
+ ctx.fillStyle='#00000066';for(let x=6;x<W;x+=34)ctx.fillRect(x,H-16,5,16);ctx.fillRect(0,H-11,W,4);
+}
+function shadow(x,y,r){ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,6.28);ctx.fill()}
+function drawHero(){
+ const h=hero,bob=Math.sin(h.walk*2)*2,leg=Math.sin(h.walk*2)*9;
+ shadow(h.x,h.y+24,20);
+ if(h.inv>0&&frame%6<3&&h.dashing<=0)ctx.globalAlpha=.45;
+ ctx.save();ctx.translate(h.x,h.y+bob);ctx.scale(h.face*1.5,1.5);
+ // 다리
+ ctx.strokeStyle='#3a4a6b';ctx.lineWidth=8;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(leg,24);ctx.moveTo(0,8);ctx.lineTo(-leg,24);ctx.stroke();
+ // 망토
+ ctx.fillStyle='#8d0801';ctx.beginPath();ctx.moveTo(-6,-24);ctx.quadraticCurveTo(-26,0,-18,20);ctx.lineTo(-2,14);ctx.closePath();ctx.fill();
+ // 갑옷 몸통
+ const ag=ctx.createLinearGradient(0,-28,0,12);ag.addColorStop(0,'#cfd8dc');ag.addColorStop(1,'#78909c');
+ ctx.fillStyle=ag;ctx.beginPath();ctx.roundRect(-13,-28,26,38,9);ctx.fill();
+ ctx.fillStyle='#ffd166';ctx.fillRect(-13,-4,26,5);
+ ctx.fillStyle='#e63946';ctx.beginPath();ctx.arc(0,-17,5,0,6.28);ctx.fill();
+ // 머리+투구
+ ctx.fillStyle='#f2c29b';ctx.beginPath();ctx.arc(2,-40,12,0,6.28);ctx.fill();
+ ctx.fillStyle='#90a4ae';ctx.beginPath();ctx.arc(2,-42,13,3.14,0);ctx.fill();ctx.fillRect(-11,-44,26,5);
+ ctx.fillStyle='#e63946';ctx.beginPath();ctx.moveTo(0,-55);ctx.quadraticCurveTo(-16,-58,-20,-44);ctx.quadraticCurveTo(-8,-48,0,-46);ctx.fill();
+ ctx.fillStyle='#222';ctx.beginPath();ctx.arc(8,-39,2,0,6.28);ctx.fill();
+ // 검 팔 (휘두르기)
+ const sw=h.swing>0?(10-h.swing)/10:0;
+ const ang=h.swing>0?-2.1+sw*3.4:-.5+Math.sin(h.walk)*.12;
+ ctx.save();ctx.translate(11,-20);ctx.rotate(ang);
+ ctx.strokeStyle='#f2c29b';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(13,2);ctx.stroke();
+ const blade=['#b0bec5','#eceff1','#e0f7fa','#ffd166','#ff7043','#c77dff'][S.sword];
+ ctx.fillStyle=blade;ctx.beginPath();ctx.moveTo(15,-3);ctx.lineTo(15+44+S.sword*4,0);ctx.lineTo(15,3);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#6d4c41';ctx.fillRect(11,-2,6,5);ctx.fillStyle='#ffd166';ctx.fillRect(15,-7,4,14);
+ ctx.restore();
+ // 방패 팔
+ ctx.fillStyle='#546e7a';ctx.beginPath();ctx.roundRect(-22,-24,13,24,5);ctx.fill();
+ ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(-15,-12,4,0,6.28);ctx.fill();
+ ctx.restore();ctx.globalAlpha=1;
+ if(h.buff>0){ctx.strokeStyle='#c77dff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y-14,34+Math.sin(frame*.2)*3,0,6.28);ctx.stroke()}
+}
+function drawZombie(z){
+ const bob=Math.sin(z.walk*2)*2,leg=Math.sin(z.walk*2)*(z.boss?6:9),sc=z.boss?2.05:(z.type=='tank'?1.65:z.type=='fast'?.88:1)*1.45;
+ const face=hero&&hero.x<z.x?-1:1;
+ shadow(z.x,z.y+24*sc,20*sc);
+ ctx.save();ctx.translate(z.x,z.y+bob);ctx.scale(face*sc,sc);
+ if(z.hurt>0)ctx.globalAlpha=.65;
+ const skin=z.hurt>0?'#e8f5c8':`hsl(${z.hue},42%,46%)`,cloth=z.boss?'#3b1d5e':z.type=='tank'?'#4a3728':z.type=='fast'?'#6b2737':'#37474f';
+ ctx.strokeStyle='#2e3b2e';ctx.lineWidth=8;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(leg,24);ctx.moveTo(0,8);ctx.lineTo(-leg,24);ctx.stroke();
+ // 몸통 (찢어진 옷)
+ ctx.fillStyle=cloth;ctx.beginPath();ctx.roundRect(-13,-26,26,36,8);ctx.fill();
+ ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(-4,-8);ctx.lineTo(6,-2);ctx.lineTo(-2,8);ctx.closePath();ctx.fill();
+ // 앞으로 뻗은 팔
+ const reach=16+Math.sin(z.walk*2)*4;
+ ctx.strokeStyle=skin;ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(6,-18);ctx.lineTo(reach,-12);ctx.moveTo(4,-8);ctx.lineTo(reach-3,-2);ctx.stroke();
+ // 머리
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(3,-38,12,0,6.28);ctx.fill();
+ ctx.fillStyle='#1b2a1b';ctx.beginPath();ctx.arc(-2,-48,9,3.14,0);ctx.fill();
+ // 눈·입
+ ctx.fillStyle=z.boss?'#ff1744':'#ffeb3b';ctx.beginPath();ctx.arc(9,-39,2.6,0,6.28);ctx.fill();
+ ctx.fillStyle='#263238';ctx.beginPath();ctx.ellipse(10,-30,4,3+Math.sin(frame*.15+z.walk)*1.4,0,0,6.28);ctx.fill();
+ if(z.boss){ctx.fillStyle='#ffd166';ctx.beginPath();ctx.moveTo(-8,-50);ctx.lineTo(-6,-62);ctx.lineTo(0,-52);ctx.lineTo(5,-64);ctx.lineTo(10,-52);ctx.lineTo(15,-60);ctx.lineTo(15,-48);ctx.closePath();ctx.fill()}
+ ctx.restore();
+ // 체력바
+ if(z.hp<z.maxhp){const w=z.r*2;ctx.fillStyle='#000a';ctx.fillRect(z.x-w/2,z.y-z.r-30*sc,w,6);
+  ctx.fillStyle=z.boss?'#ff1744':'#7ac74f';ctx.fillRect(z.x-w/2,z.y-z.r-30*sc,w*Math.max(0,z.hp/z.maxhp),6)}
+}
+function draw(){
+ ctx.save();
+ if(shake>.5)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ drawBG();
+ // 아이템
+ const icons={coin:'🪙',heart:'❤️',potion:'🧪',bomb:'💣',star:'⭐'};
+ for(const it of items){const b=Math.sin(frame*.12+it.x)*4;
+  ctx.fillStyle='#ffd16644';ctx.beginPath();ctx.arc(it.x,it.y+b,17,0,6.28);ctx.fill();
+  ctx.font='24px serif';ctx.textAlign='center';ctx.fillText(icons[it.kind],it.x,it.y+b+8)}
+ const sorted=[...zombies].sort((a,b)=>a.y-b.y);
+ for(const z of sorted)if(hero&&z.y<=hero.y)drawZombie(z);
+ if(hero)drawHero();
+ for(const z of sorted)if(!hero||z.y>hero.y)drawZombie(z);
+ // 검 궤적
+ for(const s of slashes){const p=s.t/9;ctx.save();ctx.translate(s.x,s.y-14);ctx.rotate(s.ang);
+  ctx.strokeStyle=`rgba(190,240,255,${1-p})`;ctx.lineWidth=16*(1-p)+3;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,0,98,-1.15+p*1.5,-.15+p*1.5);ctx.stroke();ctx.restore()}
+ for(const p of parts){ctx.globalAlpha=Math.min(1,p.life/18);ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill()}
+ ctx.globalAlpha=1;
+ for(const t of texts){ctx.globalAlpha=Math.min(1,t.life/25);ctx.font='800 '+t.size+'px system-ui';
+  ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(t.t,t.x,t.y);
+  ctx.fillStyle=t.color;ctx.fillText(t.t,t.x,t.y)}
+ ctx.globalAlpha=1;ctx.restore();
+ if(combo>=3){ctx.font='900 24px system-ui';ctx.textAlign='right';ctx.fillStyle='#ffb703';
+  ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.strokeText(combo+' 콤보 🔥',W-14,34);ctx.fillText(combo+' 콤보 🔥',W-14,34)}
+ if(bannerT>0){ctx.globalAlpha=Math.min(1,bannerT/40);ctx.font='900 27px system-ui';ctx.textAlign='center';
+  ctx.strokeStyle='#000';ctx.lineWidth=6;ctx.strokeText(bannerTxt,W/2,H*.3);
+  ctx.fillStyle='#ffe66d';ctx.fillText(bannerTxt,W/2,H*.3);ctx.globalAlpha=1}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+
+// ---- 입력 ----
+const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
+function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=38;
+ if(d>max){dx*=max/d;dy*=max/d}joy.x=dx/max;joy.y=dy/max;
+ stick.style.left=(32+dx)+'px';stick.style.top=(32+dy)+'px'}
+joyEl.addEventListener('pointerdown',e=>{joy.on=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});
+joyEl.addEventListener('pointermove',e=>{if(joy.on)joyMove(e)});
+const joyEnd=()=>{joy.on=false;joy.x=joy.y=0;stick.style.left='32px';stick.style.top='32px'};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+const press=(id,fn)=>{const el=document.getElementById(id);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();fn()})};
+press('atk',attack);press('dash',dash);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+ if(e.key==' '){e.preventDefault();attack()}if(e.key=='Shift')dash()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('play').onclick=()=>{resize();startStage()};
+document.getElementById('next').onclick=()=>{resize();startStage()};
+const tester=()=>{S.gold+=1000000;save();hud();
+ document.getElementById('gold2').textContent=S.gold.toLocaleString();beep(1560,.2,'sine',.07);
+ if(document.getElementById('base').style.display=='flex')showBase(document.getElementById('basemsg').textContent)};
+document.getElementById('tester').onclick=tester;
+document.getElementById('tester2').onclick=tester;
+
+resize();hero={x:200,y:300,face:1,walk:0,swing:0,inv:0,buff:0,hp:100,maxhp:100};
+quota=18;hud();document.getElementById('start').style.display='flex';loop();
+// 테스트 훅
+window.__game={get S(){return S},startStage,attack,dash,spawnZombie,killZombie,
+ get zombies(){return zombies},get hero(){return hero},get playing(){return playing}};
+</script></body></html>
