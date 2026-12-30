@@ -105,11 +105,26 @@ const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?
 function defaultSave(){return{version:SAVE_VERSION,gold:120,star:0,gem:0,stage:1,kills:0,level:1,weapon:0,skill:0,
  unlocked:DATA.heroes.map(h=>h.unlock===0),eventsDone:[],muted:false,last:Date.now(),started:false}}
 function migrateSave(s){ // 버전이 오르면 여기에 단계별 변환을 추가하세요
- if(!s||typeof s!=='object')return defaultSave();
+ if(!s||typeof s!=='object'||Array.isArray(s))return defaultSave();
  if(!s.version){s.version=1}
  if(s.version<2){s.eventsDone=s.eventsDone||[];s.version=2}
  const d=defaultSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];
- if(s.unlocked.length<DATA.heroes.length)s.unlocked=s.unlocked.concat(DATA.heroes.slice(s.unlocked.length).map(h=>h.unlock===0));
+ // 방어 코드: 깨진 저장값이 몹 스폰/스테이지 진행을 멈추지 않게 안전한 값으로 복구
+ const num=(v,fallback,min)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,n):fallback};
+ s.gold=num(s.gold,d.gold,0);s.star=num(s.star,d.star,0);s.gem=num(s.gem,d.gem,0);
+ s.stage=Math.floor(num(s.stage,d.stage,1));
+ s.level=Math.floor(num(s.level,d.level,1));
+ s.weapon=Math.floor(num(s.weapon,d.weapon,0));
+ s.skill=Math.floor(num(s.skill,d.skill,0));
+ const stageTarget=DATA.stages[(s.stage-1)%DATA.stages.length].kills;
+ s.kills=Math.min(stageTarget-1,Math.floor(num(s.kills,d.kills,0)));
+ if(!Array.isArray(s.unlocked))s.unlocked=d.unlocked.slice();
+ s.unlocked=DATA.heroes.map((h,i)=>i<s.unlocked.length?!!s.unlocked[i]:h.unlock===0);
+ if(!s.unlocked.some(Boolean))s.unlocked[0]=true;
+ if(!Array.isArray(s.eventsDone))s.eventsDone=[];
+ s.muted=!!s.muted;s.started=!!s.started;
+ s.last=num(s.last,Date.now(),0);
+ s.version=SAVE_VERSION;
  return s}
 let S=defaultSave();
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=migrateSave(JSON.parse(raw))}catch(e){}
@@ -174,7 +189,7 @@ function onKill(m){
  if(m.boss){shake=7;toast('👑 보스 처치! 보석 +3');nextStage()}
  else{S.kills++;if(S.kills>=stageDef().kills)nextStage()}
  checkEvents();updateHUD()}
-function nextStage(){S.stage++;S.kills=0;monsters.forEach(m=>m.dead=true);monsters=[];
+function nextStage(){S.stage++;S.kills=0;monsters.forEach(m=>m.dead=true);monsters=[];spawnT=0;
  toast(isBossStage()?'👑 10단계 보스전!':(stageIndex()===1&&S.stage>1?'📖 '+chapter()+'장 시작! ':'✨ ')+stageLabel()+' 진입!');beep(880,0.2,'triangle',0.07);save();updateHUD()}
 function stageLabel(){return chapter()+'장 · '+stageIndex()+'/10단계 '+stageDef().name+(isBossStage()?' · 보스':'')}
 function checkEvents(){for(const ev of DATA.events){if(!S.eventsDone.includes(ev.id)&&ev.when(S)){
@@ -201,7 +216,7 @@ function update(dt){
  time+=dt;if(shake>0)shake*=Math.exp(-dt*7);if(shake<0.05)shake=0;if(skillCd>0)skillCd-=dt;
  spawnT-=dt;
  const want=isBossStage()?1:Math.min(5,3+Math.floor(stageIndex()/3));
- if(playing&&monsters.filter(m=>!m.dead).length<want&&spawnT<=0){spawnMonster(isBossStage());spawnT=isBossStage()?999:0.62}
+ if(playing&&monsters.filter(m=>!m.dead).length<want&&spawnT<=0){spawnMonster(isBossStage());spawnT=0.62}
  heroes.forEach(h=>{if(!S.unlocked[h.i])return;const home=heroHome(h);
   if(!h.x){h.x=home.x;h.y=home.y;h.tx=home.x;h.ty=home.y}
   h.wanderT-=dt;
@@ -372,10 +387,10 @@ $('skillBtn').onclick=castSkill;
 $('testerBtn').onclick=()=>{S.gold+=100000;toast('🧪 +100,000원');beep(1320,0.15,'triangle',0.07);save();renderActions();updateHUD()};
 $('speedBtn').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('speedBtn').textContent='×'+speed};
 $('soundBtn').onclick=()=>{S.muted=!S.muted;$('soundBtn').textContent=S.muted?'🔇':'🔊';save()};
-$('resetBtn').onclick=()=>{if(confirm('처음부터 다시 시작할까요?')){S=defaultSave();S.started=true;buildHeroes();monsters=[];save();renderCards();renderActions();updateHUD();toast('새 모험 시작!')}};
+$('resetBtn').onclick=()=>{if(confirm('처음부터 다시 시작할까요?')){S=defaultSave();S.started=true;buildHeroes();monsters=[];spawnT=0;save();renderCards();renderActions();updateHUD();toast('새 모험 시작!')}};
 $('offlineOk').onclick=()=>{$('offlineModal').style.display='none'};
 $('startBtn').onclick=()=>{
- $('title').style.display='none';playing=true;beep(880,0.2,'triangle',0.07);
+ $('title').style.display='none';playing=true;spawnT=Math.min(spawnT,0);beep(880,0.2,'triangle',0.07);
  const away=(Date.now()-S.last)/1000;
  if(S.started&&away>120){const hrs=Math.min(12,away/3600);
   const gain=Math.floor(hrs*3600*(2.6*Math.pow(1.68,chapter()-1)*stageDef().rewardMul)*(1+S.level*0.1));
