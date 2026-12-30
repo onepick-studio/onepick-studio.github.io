@@ -4,19 +4,19 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}body{margin:0;background:#060b24;font-family:'Malgun Gothic',sans-serif;color:#fff;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none}
 #wrap{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100svh;height:100dvh;margin:0;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));display:flex;gap:6px;align-items:center;z-index:5}
-.pill{background:rgba(10,16,48,.78);border:1.5px solid #d9a441;border-radius:999px;padding:5px 11px;font-weight:800;font-size:14px;box-shadow:0 2px 8px #0008}
+#hud{position:absolute;top:0;left:0;right:0;padding:calc(5px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 3px calc(6px + env(safe-area-inset-left));display:flex;gap:5px;align-items:center;z-index:5}
+.pill{background:rgba(10,16,48,.72);border:1px solid #d9a441;border-radius:999px;padding:3px 8px;font-weight:800;font-size:11.5px;line-height:1.25;box-shadow:0 1px 5px #0008}
 .pill small{color:#ffd76e;font-weight:700}
-#hud .sp{flex:1}.iconbtn{background:rgba(10,16,48,.78);border:1.5px solid #d9a441;color:#fff;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer}
-#stagebar{position:absolute;top:calc(52px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));z-index:5;background:rgba(10,16,48,.7);border:1px solid #d9a44188;border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
-#panel{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(#0a1030e6,#060a22f2);border-top:2px solid #d9a441;padding:7px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
-#cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.card{flex:0 0 clamp(92px,26vw,118px);min-width:0;background:linear-gradient(#1b2560,#101842);border:1.5px solid #d9a441;border-radius:14px;padding:8px 6px;text-align:center}
-.card .ic{font-size:clamp(22px,7vw,30px);line-height:1.15}.card .nm{font-weight:800;font-size:13.5px;margin:2px 0}.card .lv{color:#ffd76e;font-size:11.5px;font-weight:700}
-.card button{margin-top:6px;width:100%;border:0;border-radius:9px;padding:7px 2px;font-weight:900;font-size:12.5px;background:linear-gradient(#ffd76e,#e89b1c);color:#4a2c00;cursor:pointer}
+#hud .sp{flex:1}.iconbtn{background:rgba(10,16,48,.72);border:1px solid #d9a441;color:#fff;border-radius:50%;width:34px;height:34px;min-width:34px;padding:0;font-size:14px;cursor:pointer}
+#stagebar{position:absolute;top:calc(39px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left));right:calc(6px + env(safe-area-inset-right));z-index:5;background:rgba(10,16,48,.62);border:1px solid #d9a44166;border-radius:8px;padding:3px 8px;font-size:11px;line-height:1.3;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(rgba(10,16,48,.88),rgba(6,10,34,.94));border-top:1px solid #d9a441;padding:5px calc(6px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+#cards{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#cards::-webkit-scrollbar{display:none}
+.card{flex:0 0 clamp(78px,22.5vw,92px);min-width:0;background:linear-gradient(#1b2560,#101842);border:1px solid #d9a441;border-radius:10px;padding:5px 4px 4px;text-align:center;cursor:pointer}
+.card .top{display:flex;align-items:center;justify-content:center;gap:3px;line-height:1.2}.card .ic{font-size:16px;line-height:1}.card .nm{font-weight:800;font-size:11.5px;white-space:nowrap}.card .lv{color:#ffd76e;font-size:9.5px;line-height:1.35;font-weight:700;white-space:nowrap;overflow:hidden}
+.card button{margin-top:3px;width:100%;min-height:27px;border:0;border-radius:7px;padding:4px 1px;font-weight:900;font-size:10.5px;line-height:1.2;background:linear-gradient(#ffd76e,#e89b1c);color:#4a2c00;cursor:pointer}
 .card button:disabled{background:#3a4066;color:#9aa3c7}
-#actions{display:flex;gap:8px;margin-top:6px}
-#actions button{flex:1;border:1.5px solid #d9a441;border-radius:11px;padding:9px;font-weight:900;font-size:13.5px;cursor:pointer;color:#fff;background:linear-gradient(#7a3fd1,#4b21a8)}
+#actions{display:flex;gap:5px;margin-top:4px}
+#actions button{flex:1;border:1px solid #d9a441;border-radius:8px;min-height:34px;padding:5px 4px;font-weight:900;font-size:11.5px;line-height:1.2;cursor:pointer;color:#fff;background:linear-gradient(#7a3fd1,#4b21a8)}
 #actions button.alt{background:linear-gradient(#1c8a5a,#0e5c3a)}
 .overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,6,26,.45);text-align:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 .overlay h1{font-size:44px;margin:0;text-shadow:0 3px 0 #7a4a00,0 6px 24px #000;color:#ffe9a8}
@@ -27,7 +27,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .pop{position:absolute;z-index:7;font-weight:900;color:#ffd76e;text-shadow:0 2px 4px #000;pointer-events:none;animation:up 1.4s forwards;font-size:16px}
 @keyframes up{to{transform:translateY(-52px);opacity:0}}
 @media(min-width:900px){#hud,#stagebar{left:calc(50% - 480px);right:calc(50% - 480px)}#cards,#actions{max-width:960px;margin-left:auto;margin-right:auto}}
-#toast{position:absolute;top:calc(96px + env(safe-area-inset-top));max-width:92vw;left:50%;transform:translateX(-50%);z-index:9;background:rgba(10,16,48,.92);border:1.5px solid #ffd76e;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;display:none;white-space:nowrap}
+#toast{position:absolute;top:calc(70px + env(safe-area-inset-top));max-width:92vw;left:50%;transform:translateX(-50%);z-index:9;background:rgba(10,16,48,.9);border:1px solid #ffd76e;border-radius:9px;padding:6px 11px;font-weight:800;font-size:12px;display:none;white-space:nowrap}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -110,7 +110,7 @@ const stage=()=>Math.min(STAGES.length-1,Math.floor(totalLv()/6));
 const WP=[[.14,.72],[.30,.70],[.44,.64],[.50,.56],[.44,.46],[.34,.38],[.22,.34],[.30,.44],[.46,.40],[.62,.47],[.72,.54],[.78,.66],[.64,.71],[.48,.73]];
 const NAMES=['하늘이','도윤','서연','지호','아린','민준','채원','할머니','태오','유나','건우','소율'];
 let villagers=[];
-function syncVillagers(){const n=Math.min(CONFIG.maxVillagers,pop());while(villagers.length<n){const i=villagers.length;villagers.push({sp:i%8,x:WP[i%WP.length][0],y:WP[i%WP.length][1],t:Math.random()*WP.length|0,spd:.018+Math.random()*.014,ph:Math.random()*9,name:NAMES[i%NAMES.length],wait:0})}villagers.length=n}
+function syncVillagers(){const n=Math.min(CONFIG.maxVillagers,pop());while(villagers.length<n){const i=villagers.length;const route=i%2?1:-1,start=(i*3)%WP.length;villagers.push({sp:i%8,x:WP[start][0],y:WP[start][1],t:(start+route+WP.length)%WP.length,route,pace:.84+Math.random()*.30,ph:Math.random()*9,gait:Math.random()*6.28,name:NAMES[i%NAMES.length],wait:Math.random()*1.2,vx:0,vy:0,face:route,moveAmt:0,ox:(Math.random()-.5)*.022,oy:(Math.random()-.5)*.014})}villagers.length=n}
 syncVillagers();
 let flies=Array.from({length:70},()=>({x:Math.random(),y:.15+Math.random()*.75,ph:Math.random()*9,sp:.2+Math.random()*.6}));
 let sparks=[];
@@ -119,8 +119,8 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.sty
 function popup(x,y,t){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=Math.min(88,Math.max(4,x*100))+'%';e.style.top=Math.max(9,y*100)+'%';document.getElementById('wrap').appendChild(e);setTimeout(()=>e.remove(),1450)}
 // cards
 const cardsEl=document.getElementById('cards');
-B.forEach((b,i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<div class="ic">${b.ic}</div><div class="nm">${b.nm}</div><div class="lv" id="lv${i}"></div><button id="buy${i}"></button>`;cardsEl.appendChild(d);
- d.querySelector('button').onclick=()=>{const c=cost(i);if(S.gold<c)return;S.gold-=c;const first=S.lv[i]===0;S.lv[i]++;syncVillagers();save();beep(first?880:660,.18,'triangle',.16);if(first){toast(`🎉 ${b.nm} 완성! 새 주민이 이사 왔어요`);popup(b.x,b.y-.06,b.ic+' 완성!');for(let k=0;k<26;k++)sparks.push({x:b.x,y:b.y,vx:(Math.random()-.5)*.25,vy:-Math.random()*.25,life:1})}else toast(`${b.nm} Lv.${S.lv[i]} 강화!`);refresh()}});
+B.forEach((b,i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<div class="top"><span class="ic">${b.ic}</span><span class="nm">${b.nm}</span></div><div class="lv" id="lv${i}"></div><button id="buy${i}"></button>`;cardsEl.appendChild(d);
+ d.onclick=()=>{const c=cost(i);if(S.gold<c)return;S.gold-=c;const first=S.lv[i]===0;S.lv[i]++;syncVillagers();save();beep(first?880:660,.18,'triangle',.16);if(first){toast(`🎉 ${b.nm} 완성! 새 주민이 이사 왔어요`);popup(b.x,b.y-.06,b.ic+' 완성!');for(let k=0;k<26;k++)sparks.push({x:b.x,y:b.y,vx:(Math.random()-.5)*.25,vy:-Math.random()*.25,life:1})}else toast(`${b.nm} Lv.${S.lv[i]} 강화!`);refresh()}});
 function refresh(){
  document.getElementById('gold').textContent=fmt(S.gold);
  document.getElementById('persec').textContent='+'+fmt(income())+'/초';
@@ -150,7 +150,41 @@ document.getElementById('offok').onclick=()=>{document.getElementById('offline')
 setInterval(()=>{if(!started)return;S.gold+=income()/4;refresh()},250);
 setInterval(save,5000);addEventListener('beforeunload',save);
 // draw
-let lastT=performance.now();
+let lastT=performance.now(),accT=0;
+// 주민 이동: 일정 간격(60Hz)으로 갱신하고, 속도를 서서히 바꿔 방향 전환을 부드럽게 합니다.
+// 다리 주기는 실제 이동 거리에서 계산해 발이 미끄러지지 않게 맞춥니다.
+function updateVillagers(dt){
+ villagers.forEach(v=>{
+  const vh=VIEW.h*.062*(0.82+v.y*.36); // 화면상 주민 키(px)
+  let desVx=0,desVy=0;
+  if(started&&v.wait>0){v.wait-=dt}
+  else if(started){
+   const tx=WP[v.t][0]+v.ox,ty=WP[v.t][1]+v.oy;
+   const dxPx=(tx-v.x)*VIEW.w,dyPx=(ty-v.y)*VIEW.h,dist=Math.hypot(dxPx,dyPx);
+   if(dist<Math.max(9*DPR,vh*.16)){ // 길 지점 도착: 같은 방향으로 다음 지점
+    v.t=(v.t+v.route+WP.length)%WP.length;
+    if(Math.random()<.22)v.wait=.7+Math.random()*1.6; // 가끔만 잠깐 멈춤
+    if(Math.random()<.14&&income()>0)popup(v.x,v.y-.05,'+'+fmt(Math.max(1,income()*.4)));
+   }else{
+    const speedPx=vh*1.02*v.pace; // 주민 키에 비례한 걷기 속도, 주민마다 조금씩 다름
+    desVx=dxPx/dist*speedPx;desVy=dyPx/dist*speedPx;
+   }
+  }
+  // 가속·감속과 방향 전환을 완만하게 (급격히 꺾지 않음). 방향이 크게 바뀌면 잠시 속도를 줄여 둥글게 돕니다.
+  const alpha=1-Math.exp(-dt*2.4);
+  let vxPx=(v.vx||0)*VIEW.w,vyPx=(v.vy||0)*VIEW.h;
+  const curSp=Math.hypot(vxPx,vyPx),desSp=Math.hypot(desVx,desVy);
+  if(curSp>4&&desSp>0){const cos=(vxPx*desVx+vyPx*desVy)/(curSp*desSp);const slow=.42+.58*Math.max(0,cos);desVx*=slow;desVy*=slow}
+  vxPx+=(desVx-vxPx)*alpha;vyPx+=(desVy-vyPx)*alpha;
+  v.vx=VIEW.w?vxPx/VIEW.w:0;v.vy=VIEW.h?vyPx/VIEW.h:0;
+  v.x+=v.vx*dt;v.y+=v.vy*dt;
+  const actual=Math.hypot(vxPx,vyPx),full=vh*1.02*v.pace;
+  v.moveAmt+=((full?Math.min(1,actual/full):0)-v.moveAmt)*(1-Math.exp(-dt*5));
+  v.gait=(v.gait||0)+actual/(vh*.92)*Math.PI*2*dt; // 이동 거리만큼만 걸음 위상 진행
+  if(Math.abs(vxPx)>vh*.08){const targetFace=vxPx<0?-1:1;v.face+=(targetFace-v.face)*(1-Math.exp(-dt*7))}
+ });
+}
+
 // 화면 비율 대응: 핸드폰 세로는 배경 cover로 꽉 채우고, 넓은 화면은 흐린 배경으로 채운 뒤 마을 전체가 보이게 맞춥니다.
 let VIEW={x:0,y:0,w:1,h:1};
 function calcView(){
@@ -166,8 +200,9 @@ function calcView(){
 }
 const PX=x=>VIEW.x+x*VIEW.w, PY=y=>VIEW.y+y*VIEW.h, U=()=>VIEW.w; // U = 마을 가로 기준 단위
 function draw(now){
- const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
+ const frameDt=Math.min(.1,(now-lastT)/1000);lastT=now;const t=now/1000;const dt=frameDt;
  calcView();
+ accT+=frameDt;const STEP=1/60;let steps=0;while(accT>=STEP&&steps<6){updateVillagers(STEP);accT-=STEP;steps++}if(steps===6)accT=0;
  if(bgImg.complete&&bgImg.naturalWidth){
   if(W/H>0.72){const sc=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight)*1.08;ctx.save();ctx.filter='blur(28px) brightness(.55) saturate(1.15)';ctx.drawImage(bgImg,(W-bgImg.naturalWidth*sc)/2,(H-bgImg.naturalHeight*sc)/2,bgImg.naturalWidth*sc,bgImg.naturalHeight*sc);ctx.restore()}
   ctx.drawImage(bgImg,VIEW.x,VIEW.y,VIEW.w,VIEW.h);
@@ -177,49 +212,31 @@ function draw(now){
  B.forEach((b,i)=>{const x=PX(b.x),y=PY(b.y);
   if(S.lv[i]){const r=U()*.13*(1+Math.sin(t*2+i)*.05);const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,190,80,.34)');g.addColorStop(1,'rgba(255,190,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
    // label
-   ctx.font=`800 ${Math.max(11*DPR,U()*.026)}px sans-serif`;ctx.textAlign='center';const label=`${b.ic} ${b.nm} Lv.${S.lv[i]}`;const tw=ctx.measureText(label).width+16;const lx=Math.min(Math.max(x,tw/2+6*DPR),W-tw/2-6*DPR);
-   ctx.fillStyle='rgba(8,12,40,.72)';ctx.beginPath();ctx.roundRect(lx-tw/2,y-U()*.085,tw,U()*.042,9);ctx.fill();ctx.strokeStyle='#d9a441';ctx.stroke();ctx.fillStyle='#ffe9a8';ctx.fillText(label,lx,y-U()*.085+U()*.031);
+   ctx.font=`800 ${Math.max(10*DPR,U()*.022)}px sans-serif`;ctx.textAlign='center';const label=`${b.ic} ${b.nm} Lv.${S.lv[i]}`;const tw=ctx.measureText(label).width+16;const lx=Math.min(Math.max(x,tw/2+6*DPR),W-tw/2-6*DPR);
+   ctx.fillStyle='rgba(8,12,40,.72)';ctx.beginPath();ctx.roundRect(lx-tw/2,y-U()*.075,tw,U()*.035,8);ctx.fill();ctx.strokeStyle='#d9a441';ctx.stroke();ctx.fillStyle='#ffe9a8';ctx.fillText(label,lx,y-U()*.075+U()*.026);
   }else{ctx.fillStyle='rgba(4,6,26,.45)';ctx.beginPath();ctx.ellipse(x,y,U()*.105,U()*.07,0,0,7);ctx.fill();
    ctx.font=`${U()*.05}px sans-serif`;ctx.textAlign='center';ctx.fillText('🔒',x,y+U()*.018);
    ctx.font=`800 ${Math.max(11*DPR,U()*.024)}px sans-serif`;ctx.fillStyle='#cfe0ff';ctx.fillText(b.nm,x,y+U()*.062)}
  });
- // villagers: 마을 길을 따라 실제로 걸어다닙니다 (다리 스윙·몸 기울기·발 그림자 이동)
- villagers.sort((a,b)=>a.y-b.y).forEach(v=>{
-  let moving=false;
-  if(started){
-   if(v.wait>0)v.wait-=dt;
-   else{
-    const[tx,ty]=WP[v.t];const dx=tx-v.x,dy=ty-v.y,d=Math.hypot(dx,dy);
-    if(d<.014){ // 다음 길 지점으로 이어서 걷기 (가끔만 잠깐 멈춤)
-     v.t=(v.t+1+((Math.random()*3)|0))%WP.length;
-     if(Math.random()<.28)v.wait=.5+Math.random()*1.4;
-     if(Math.random()<.18&&income()>0)popup(v.x,v.y-.05,'+'+fmt(Math.max(1,income()*.4)));
-    }else{
-     const sp=v.spd*1.9; // 눈에 보이게 걷는 속도
-     v.x+=dx/d*sp*dt;v.y+=dy/d*sp*dt;v.dir=dx<-0.001?-1:dx>0.001?1:(v.dir||1);
-     v.walk=(v.walk||0)+dt*11; // 걸음 위상
-     moving=true;
-    }
-   }
-  }
+ // villagers: 길을 따라 실제로 걸어다닙니다 (이동은 updateVillagers에서 일정 간격으로 계산)
+ [...villagers].sort((a,b)=>a.y-b.y).forEach(v=>{
   const img=spImgs[v.sp];if(!img.complete||!img.naturalWidth)return;
   const vh=VIEW.h*.062*(0.82+v.y*.36),vw=vh*img.naturalWidth/img.naturalHeight; // 아래쪽 주민일수록 크게(원근)
-  const ph=v.walk||0;
-  const bob=moving?Math.abs(Math.sin(ph))*vh*.055:Math.sin(t*2+v.ph)*vh*.012;
-  const tilt=moving?Math.sin(ph)*.07:Math.sin(t*1.6+v.ph)*.015; // 몸 기울기
+  const ph=v.gait||0,amt=v.moveAmt||0;
+  const bob=amt*Math.abs(Math.sin(ph))*vh*.016+(1-amt)*Math.sin(t*1.7+v.ph)*vh*.005;
+  const tilt=amt*Math.sin(ph)*.022+(1-amt)*Math.sin(t*1.3+v.ph)*.007; // 몸 기울기는 살짝만
   const x=PX(v.x),groundY=PY(v.y),y=groundY-bob;
-  // 발 그림자: 걸음에 맞춰 좌우로 이동하고 크기가 변합니다
-  const shX=x+(moving?Math.sin(ph)*vw*.10:0),shW=vw*(moving?.30+Math.abs(Math.cos(ph))*.07:.34);
-  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(shX,groundY+vh*.015,shW,vh*.055,0,0,7);ctx.fill();
-  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);if(v.dir<0)ctx.scale(-1,1);
-  const iw=img.naturalWidth,ih=img.naturalHeight,split=.62; // 허리 아래를 다리로 보고 좌/우 번갈아 들어 올립니다
-  // 상체
-  ctx.drawImage(img,0,0,iw,ih*split,-vw/2,-vh,vw,vh*split);
-  // 다리: 왼쪽/오른쪽 절반을 걸음 위상에 맞춰 번갈아 올리고 앞뒤로 흔듭니다
-  const liftL=moving?Math.max(0,Math.sin(ph))*vh*.085:0;
-  const liftR=moving?Math.max(0,Math.sin(ph+Math.PI))*vh*.085:0;
-  const swingL=moving?Math.cos(ph)*vw*.055:0;
-  const swingR=moving?Math.cos(ph+Math.PI)*vw*.055:0;
+  // 발 그림자: 걸음에 맞춰 아주 조금만 움직입니다
+  const shX=x+amt*Math.sin(ph)*vw*.025,shW=vw*(.33-amt*Math.abs(Math.cos(ph))*.025);
+  ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(shX,groundY+vh*.015,shW,vh*.05,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);const fs=v.face||1;ctx.scale(Math.sign(fs||1)*Math.max(.42,Math.abs(fs)),1); // 방향 전환 중에도 몸이 가늘게 눌리지 않게
+  const iw=img.naturalWidth,ih=img.naturalHeight,split=.66; // 허리 아래를 다리로 보고 좌/우 번갈아 살짝 들어 올립니다
+  // 상체 (다리와 겹치는 부분을 조금 남겨 이음새가 보이지 않게)
+  ctx.drawImage(img,0,0,iw,ih*(split+.012),-vw/2,-vh,vw,vh*(split+.012));
+  const liftL=amt*Math.max(0,Math.sin(ph))*vh*.032;
+  const liftR=amt*Math.max(0,Math.sin(ph+Math.PI))*vh*.032;
+  const swingL=amt*Math.cos(ph)*vw*.028;
+  const swingR=amt*Math.cos(ph+Math.PI)*vw*.028;
   ctx.drawImage(img,0,ih*split,iw/2,ih*(1-split),-vw/2+swingL,-vh+vh*split-liftL,vw/2,vh*(1-split));
   ctx.drawImage(img,iw/2,ih*split,iw/2,ih*(1-split),swingR,-vh+vh*split-liftR,vw/2,vh*(1-split));
   ctx.restore();

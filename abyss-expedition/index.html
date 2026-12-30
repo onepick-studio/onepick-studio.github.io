@@ -6,28 +6,28 @@ html,body{width:100%;height:100%;overscroll-behavior:none}body{background:#07071
 #app{width:100vw;height:100svh;height:100dvh;position:relative;overflow:hidden;background:#0b0b22}
 @media(min-width:700px){#app{width:min(520px,calc(100dvh*.5625));box-shadow:0 0 60px #000}}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-.bar{position:absolute;left:8px;right:8px;display:flex;gap:6px;z-index:5}
-#top{top:calc(8px + env(safe-area-inset-top))}.pill{flex:1;background:linear-gradient(#2b2b5ecc,#151532dd);border:2px solid #c9a44c;border-radius:999px;padding:5px 8px;font-weight:800;font-size:14px;text-align:center;text-shadow:0 2px 2px #000;white-space:nowrap}
-.pill b{color:#ffd94d}.iconbtn{width:40px;border-radius:50%;border:2px solid #c9a44c;background:#22224d;color:#fff;font-size:17px;cursor:pointer}
-#depthbar{top:calc(52px + env(safe-area-inset-top));align-items:center;background:#10102add;border:2px solid #7a5cff;border-radius:12px;padding:5px 10px;font-weight:800;font-size:13px}
-#depthfill{flex:1;height:12px;background:#222;border-radius:99px;overflow:hidden}#depthfill i{display:block;height:100%;background:linear-gradient(90deg,#39c6ff,#b45cff,#ff5c8a);width:10%}
-#bottom{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,#08081acc 22%);padding:26px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
-#cards{display:flex;gap:6px;margin-bottom:7px}.card{flex:1;background:linear-gradient(#34346e,#14142f);border:2px solid #c9a44c;border-radius:12px;text-align:center;padding:4px 2px;cursor:pointer;position:relative}
-.card img{height:clamp(44px,7dvh,58px);object-fit:contain;filter:drop-shadow(0 4px 4px #000)}.card .nm{font-size:11px;font-weight:800}.card .lv{font-size:11px;color:#ffd94d;font-weight:800}
-.card .up{position:absolute;top:-7px;right:-4px;background:#37d94d;color:#063006;border-radius:50%;width:20px;height:20px;font-weight:900;display:none}
+.bar{position:absolute;left:6px;right:6px;display:flex;gap:4px;z-index:5}
+#top{top:calc(6px + env(safe-area-inset-top))}.pill{flex:1;background:linear-gradient(#2b2b5eb8,#151532c9);border:1px solid #c9a44c99;border-radius:999px;padding:2px 5px;font-weight:800;font-size:10px;line-height:1.25;text-align:center;text-shadow:0 2px 2px #000;white-space:nowrap}
+.pill b{color:#ffd94d}.iconbtn{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid #c9a44c99;background:#22224dcc;color:#fff;font-size:11px;cursor:pointer}
+#depthbar{top:calc(35px + env(safe-area-inset-top));align-items:center;background:#10102ab8;border:1px solid #7a5cff88;border-radius:9px;padding:2px 7px;font-weight:800;font-size:10px;line-height:1.25}
+#depthfill{flex:1;height:7px;background:#222;border-radius:99px;overflow:hidden}#depthfill i{display:block;height:100%;background:linear-gradient(90deg,#39c6ff,#b45cff,#ff5c8a);width:10%}
+#bottom{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,#08081acc 22%);padding:8px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+#cards{display:flex;gap:4px;margin-bottom:5px}.card{flex:1;background:linear-gradient(#34346ed9,#14142fe0);border:1px solid #c9a44c99;border-radius:10px;text-align:center;padding:3px 2px;cursor:pointer;position:relative}
+.card{white-space:nowrap}.card img{display:block;margin:0 auto;height:clamp(24px,3.4dvh,30px);object-fit:contain;filter:drop-shadow(0 4px 4px #000)}.card .nm{display:inline;font-size:9px;font-weight:800;line-height:1.15;margin-right:3px}.card .lv{display:inline;font-size:9px;line-height:1.15;color:#ffd94d;font-weight:800}
+.card .up{position:absolute;top:-6px;right:-3px;background:#37d94d;color:#063006;border-radius:50%;width:16px;height:16px;font-size:11px;line-height:16px;font-weight:900;display:none}
 .card.can .up{display:block;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
-#btns{display:flex;gap:6px}.big{flex:1.4;border:0;border-radius:14px;padding:13px 4px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(#ffb52e,#f06414);box-shadow:0 4px 0 #8a3405,0 8px 16px #0009;text-shadow:0 2px 2px #0006}
-.small{flex:1;border:2px solid #8f7bff;border-radius:14px;padding:10px 2px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(#5b4bd6,#2c2470);font-size:13px}
+#btns{display:flex;gap:4px}.big{flex:1.4;border:0;border-radius:11px;padding:9px 4px;font-size:14px;min-height:44px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(#ffb52e,#f06414);box-shadow:0 4px 0 #8a3405,0 8px 16px #0009;text-shadow:0 2px 2px #0006}
+.small{flex:1;border:1px solid #8f7bff99;border-radius:11px;padding:7px 2px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(#5b4bd6,#2c2470);font-size:11px;line-height:1.25;min-height:44px}
 .big:active,.small:active{transform:translateY(3px)}
-#tester{position:absolute;top:calc(96px + env(safe-area-inset-top));right:8px;z-index:6;background:#123d1acc;border:2px solid #37d94d;color:#b6ffb6;border-radius:10px;padding:6px 8px;font-weight:800;cursor:pointer;font-size:12px}
+#tester{position:absolute;top:calc(60px + env(safe-area-inset-top));right:6px;z-index:6;background:#123d1aa8;border:1px solid #37d94d88;color:#b6ffb6;border-radius:8px;padding:3px 5px;font-weight:800;cursor:pointer;font-size:9px;opacity:.85}
 .overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#05051a66,#05051acc);text-align:center;padding:24px}
 .overlay h1{font-size:clamp(38px,12vw,56px);letter-spacing:2px;background:linear-gradient(#fff6c9,#ffb52e 55%,#ff5c8a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #000)}
 .overlay h2{font-size:17px;letter-spacing:5px;color:#bfe9ff;margin:4px 0 14px}.overlay p{color:#e8e8ff;line-height:1.6;font-weight:700;text-shadow:0 2px 3px #000}
-.overlay .big{flex:none;width:82%;margin-top:20px;font-size:20px;padding:16px}
+.overlay .big{flex:none;width:76%;margin-top:18px;font-size:17px;padding:12px}
 .hidden{display:none!important}
 #toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:8;background:#10102ae6;border:2px solid #ffd94d;border-radius:14px;padding:10px 16px;font-weight:900;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:90%}
-#bossbar{position:absolute;left:12%;right:12%;bottom:196px;z-index:5;text-align:center;font-weight:900;text-shadow:0 2px 3px #000;display:none}
-#bossbar .track{height:16px;background:#300;border:2px solid #ff8a8a;border-radius:99px;overflow:hidden}#bossfill{height:100%;background:linear-gradient(90deg,#ff2e4d,#ff8a2e);width:100%}
+#bossbar{position:absolute;left:14%;right:14%;bottom:138px;font-size:13px;z-index:5;text-align:center;font-weight:900;text-shadow:0 2px 3px #000;display:none}
+#bossbar .track{height:11px;background:#300;border:2px solid #ff8a8a;border-radius:99px;overflow:hidden}#bossfill{height:100%;background:linear-gradient(90deg,#ff2e4d,#ff8a2e);width:100%}
 </style></head><body><div id="app">
 <canvas id="cv"></canvas>
 <div class="bar" id="top"><div class="pill">🪙 <b id="gold">0</b></div><div class="pill">💎 <b id="gem">0</b></div><div class="pill">🧰 <b id="loot">0</b></div><button class="iconbtn" id="mute">🔊</button></div>
@@ -83,6 +83,8 @@ let AC=null;function beep(f,d=.09,type='sine',v=.12){if(S.muted)return;try{AC=AC
 const FLOORS=[.175,.30,.425,.55,.68,.81]; // platform surface y fractions
 let camY=0,bgH=0;
 let mode='idle',partyX=.36,floorIdx=0,dir=1,walkT=0,mon=null,parts=[],floats=[],lootTimer=0,expeditionT=0,bossMode=false,phase='walk',partyY=null,descendT=0,monWalkT=0,moving=false;
+let partyVel=0,monVel=0,camVel=0;const followerX=[.36,.275,.19,.105],followerPhase=[0,.6,1.2,1.8];
+const smooth=(cur,target,dt,k)=>cur+(target-cur)*(1-Math.exp(-dt*k)); // 프레임 간격이 흔들려도 일정한 가속/감속
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
 function spawnMon(){const boss=S.floor%CONFIG.bossEvery===0;bossMode=boss;
  const pool=CONFIG.monsters.filter(m=>S.floor>=(m.minFloor||1));const pick=boss?CONFIG.bosses[Math.floor(S.floor/CONFIG.bossEvery-1)%CONFIG.bosses.length]:pool[Math.floor(Math.random()*pool.length)];
@@ -93,15 +95,15 @@ function burst(x,y,c,n=14){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()
 function float(x,y,t,c='#ffd94d',s=17){floats.push({x,y,t,c,s,life:1})}
 function gainLoot(boss){const g=Math.floor((30+S.floor*16)*(boss?12:1)*(0.8+Math.random()*.6));S.gold+=g;S.loot+=boss?5:1;if(Math.random()<.3||boss)S.gem+=boss?5:1;
  float(.7,FLOORS[floorIdx]-.09,'+'+fmt(g)+' 🪙');burst(.72,FLOORS[floorIdx]-.04,'#ffd94d',boss?36:16);beep(boss?880:660,.12,'triangle',.14);if(boss)setTimeout(()=>beep(1174,.18,'triangle',.14),110)}
-function nextFloor(){S.floor++;S.best=Math.max(S.best,S.floor);floorIdx=(floorIdx+1)%FLOORS.length;partyX=.36;partyY=null;spawnMon();toast('⛏️ 지하 '+S.floor+'층 도착!');save();refresh()}
+function nextFloor(){S.floor++;S.best=Math.max(S.best,S.floor);floorIdx=(floorIdx+1)%FLOORS.length;partyX=.36;partyVel=0;monVel=0;for(let i=0;i<4;i++)followerX[i]=partyX-i*.085;partyY=null;spawnMon();toast('⛏️ 지하 '+S.floor+'층 도착!');save();refresh()}
 let lastT=performance.now(),atkT=0;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!W)resize();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,Math.max(.001,(now-lastT)/1000));lastT=now;if(!W)resize();
  // bg cover
  const bi=imgs.bg;
  if(bi.complete&&bi.naturalWidth){bgH=Math.max(H*1.40,W/bi.naturalWidth*bi.naturalHeight);const bw=bgH*bi.naturalWidth/bi.naturalHeight;
    const focusF=(partyY!==null?partyY:FLOORS[floorIdx]);
    const targetCam=Math.max(0,Math.min(bgH-H,focusF*bgH-H*.42));
-   camY+=(targetCam-camY)*Math.min(1,dt*3.2);
+   camY=smooth(camY,targetCam,dt,2.0);if(Math.abs(targetCam-camY)<.05)camY=targetCam;
    ctx.drawImage(bi,(W-bw)/2,-camY,bw,bgH)}
  else{bgH=H;camY=0;ctx.fillStyle='#141432';ctx.fillRect(0,0,W,H)}
  // ambient particles
@@ -109,23 +111,36 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)
  const heroH=Math.min(W*.19,H*.092);
  let surfY=(partyY!==null?partyY:FLOORS[floorIdx])*bgH-camY;
  moving=false;
+ // 걷기 프레임 속도를 실제 이동 거리에 맞춘다 (발 미끄러짐 방지)
+ const stridePx=Math.max(7,heroH*.14); // 프레임 1장당 전진 거리
  if(mode==='explore'){
    expeditionT+=dt;
-   if(phase==='walk'&&mon){ // 파티와 몬스터가 서로 걸어와 만난다
-     if(mon.x-partyX>.32){partyX+=dt*.055;mon.x-=dt*.03;walkT+=dt*10;monWalkT+=dt*10;moving=true}
-     else phase='battle';
+   if(phase==='walk'&&mon){ // 서로 걸어와 만난다. 가까워지면 서서히 감속
+     const gap=mon.x-partyX;
+     if(gap>.30){const ease=Math.min(1,(gap-.30)/.18+.25);
+       partyVel=smooth(partyVel,.085*ease,dt,3.2);monVel=smooth(monVel,.05*ease,dt,3.2);
+       partyX+=partyVel*dt;mon.x-=monVel*dt;moving=true}
+     else{partyVel=smooth(partyVel,0,dt,6);monVel=smooth(monVel,0,dt,6);
+       partyX+=partyVel*dt;mon.x-=monVel*dt;
+       if(partyVel<.006&&monVel<.004){partyVel=0;monVel=0;phase='battle'}else moving=true}
+     walkT+=partyVel*dt*W/stridePx;monWalkT+=monVel*dt*W/stridePx;
    }
-   else if(phase==='toLadder'){ // 처치 후 사다리까지 걸어간다
-     if(partyX<.78){partyX+=dt*.11;walkT+=dt*11;moving=true}
-     else{phase='descend';descendT=0;partyY=FLOORS[floorIdx]}
+   else if(phase==='toLadder'){ // 사다리까지 걸어가며 도착 전 감속
+     const remain=.78-partyX;
+     if(remain>.004){partyVel=smooth(partyVel,.115*Math.min(1,remain/.16+.2),dt,3.2);
+       partyX+=Math.min(remain,partyVel*dt);walkT+=partyVel*dt*W/stridePx;moving=true}
+     else{partyVel=0;phase='descend';descendT=0;partyY=FLOORS[floorIdx]}
    }
-   else if(phase==='descend'){ // 사다리를 타고 다음 층으로 내려간다
-     descendT+=dt;walkT+=dt*7;moving=true;
+   else if(phase==='descend'){ // 사다리 하강: easeInOut으로 부드럽게
+     descendT+=dt;moving=true;
+     const t=Math.min(1,descendT/1.15),ez=t*t*(3-2*t);
      const ny=FLOORS[(floorIdx+1)%FLOORS.length],cy=FLOORS[floorIdx];
-     partyY=cy+(ny-cy)*Math.min(1,descendT/.9);surfY=partyY*bgH-camY;
-     if(descendT>=.9)nextFloor();
+     partyY=cy+(ny-cy)*ez;surfY=partyY*bgH-camY;
+     walkT+=dt*3.2*Math.sin(Math.PI*t); // 중간에 빠르고 양끝에서 느리게
+     if(t>=1)nextFloor();
    }
    else if(phase==='battle'&&mon){ // battle
+     partyVel=smooth(partyVel,0,dt,6);monVel=smooth(monVel,0,dt,6);
      atkT+=dt;
      if(atkT>.55){atkT=0;const dmg=power()*(0.7+Math.random()*.7);mon.hp-=dmg;float(mon.x,FLOORS[floorIdx]-.13,fmt(dmg),'#fff',mon.boss?22:17);
        burst(mon.x,FLOORS[floorIdx]-.05,mon.boss?'#ff5c8a':'#b45cff',10);beep(220+Math.random()*160,.06,'square',.05);
@@ -137,7 +152,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)
  if(mon){const mh=heroH*(mon.boss?2.0:1.05);const mSurf=FLOORS[floorIdx]*bgH-camY;
    const mRow={slime:0,goblin:1,skeleton:2,boss:3}[mon.type]??0;
    const mFrame=phase==='walk'?Math.floor(monWalkT)%4:0;
-   const mBob=phase==='walk'?Math.abs(Math.sin(monWalkT*Math.PI/2))*mh*.045:Math.sin(now/280)*2;
+   const mBob=phase==='walk'?Math.abs(Math.sin(monWalkT*Math.PI/2))*mh*.02:Math.sin(now/700)*1;
    ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(mon.x*W,mSurf+3,mh*.30,6,0,0,7);ctx.fill();
    const ws=imgs.walkMonsters;
    if(ws.complete&&ws.naturalWidth){const cell=ws.naturalWidth/4;ctx.drawImage(ws,mFrame*cell,mRow*cell,cell,cell,mon.x*W-mh*.5,mSurf-mh-mBob,mh,mh)}
@@ -145,12 +160,17 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)
    if(!mon.boss){ctx.fillStyle='#000a';ctx.fillRect(mon.x*W-26,mSurf-mh-12,52,7);ctx.fillStyle='#ff4757';ctx.fillRect(mon.x*W-25,mSurf-mh-11,50*Math.max(0,mon.hp/mon.max),5)}
    else document.getElementById('bossfill').style.width=Math.max(0,mon.hp/mon.max*100)+'%';}
  // party (followers)
- if(moving&&Math.random()<.35)parts.push({x:partyX-.05-Math.random()*.18,y:(partyY!==null?partyY:FLOORS[floorIdx])-.004,vx:-.02,vy:-.008,life:.55,c:'#cbb8ff',r:2.2});
- for(let i=3;i>=0;i--){const hx=(partyX-i*.095)*W;
-   const frame=moving?Math.floor(walkT+i*.55)%4:0;
-   const bob=moving?Math.abs(Math.sin((walkT+i*.55)*Math.PI/2))*heroH*.05:Math.sin(now/600+i)*1.5;
-   const lean=moving?Math.sin((walkT+i*.55)*Math.PI/2)*.045:0;
-   ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(hx+(moving?Math.sin((walkT+i*.55)*Math.PI/2)*4:0),surfY+3,heroH*.27,6,0,0,7);ctx.fill();
+ if(moving&&Math.random()<.12)parts.push({x:partyX-.05-Math.random()*.18,y:(partyY!==null?partyY:FLOORS[floorIdx])-.004,vx:-.02,vy:-.008,life:.55,c:'#cbb8ff',r:2.2});
+ for(let i=0;i<4;i++){ // 뒤 영웅은 앞 영웅을 살짝 늦게 따라간다 (줄이 자연스럽게 늘어남)
+   const tx=partyX-i*.085,prev=followerX[i];
+   followerX[i]=i===0?partyX:smooth(followerX[i],tx,dt,5.5);
+   const movedPx=Math.abs(followerX[i]-prev)*W;
+   followerPhase[i]+=movedPx/stridePx;}
+ for(let i=3;i>=0;i--){const hx=followerX[i]*W,ph=followerPhase[i];
+   const frame=moving||Math.abs(followerX[i]-(partyX-i*.085))>.002?Math.floor(ph)%4:0;
+   const bob=moving?Math.abs(Math.sin(ph*Math.PI/2))*heroH*.022:Math.sin(now/800+i*1.3)*.8;
+   const lean=moving?Math.sin(ph*Math.PI/2)*.018:0;
+   ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(hx+(moving?Math.sin(ph*Math.PI/2)*2:0),surfY+3,heroH*.27,5,0,0,7);ctx.fill();
    const ws=imgs.walkHeroes;
    ctx.save();ctx.translate(hx,surfY);ctx.rotate(lean);
    if(ws.complete&&ws.naturalWidth){const cell=ws.naturalWidth/4;ctx.drawImage(ws,frame*cell,i*cell,cell,cell,-heroH*.5,-heroH-bob,heroH,heroH)}
@@ -178,7 +198,7 @@ function startExpedition(){mode='explore';expeditionT=0;if(!mon)spawnMon();docum
 document.getElementById('mainBtn').onclick=()=>{if(mode!=='explore')startExpedition();else toast('파티가 탐험 중입니다 ⚔️')};
 document.getElementById('returnBtn').onclick=()=>{if(mode!=='explore'){toast('먼저 원정을 보내 주세요');return}
  const bonus=Math.floor(S.loot*25+S.floor*40);S.gold+=bonus;mode='idle';mon=null;document.getElementById('bossbar').style.display='none';
- document.getElementById('mainBtn').textContent='⛏️ 원정 시작';toast('🏠 귀환 정산 +'+fmt(bonus)+'원! 전리품 '+S.loot+'개');S.loot=0;S.floor=Math.max(1,S.floor-2);floorIdx=0;partyX=.36;partyY=null;phase='walk';beep(1046,.16,'triangle');save();refresh()};
+ document.getElementById('mainBtn').textContent='⛏️ 원정 시작';toast('🏠 귀환 정산 +'+fmt(bonus)+'원! 전리품 '+S.loot+'개');S.loot=0;S.floor=Math.max(1,S.floor-2);floorIdx=0;partyX=.36;partyVel=0;monVel=0;for(let i=0;i<4;i++)followerX[i]=partyX-i*.085;partyY=null;phase='walk';beep(1046,.16,'triangle');save();refresh()};
 document.getElementById('tester').onclick=()=>{S.gold+=CONFIG.testerGold;toast('테스터 +100,000원 지급!');beep(1318,.15,'triangle');save();refresh()};
 document.getElementById('mute').onclick=()=>{S.muted=!S.muted;save();refresh()};
 document.getElementById('startBtn').onclick=()=>{document.getElementById('title').classList.add('hidden');S.started=true;startExpedition();save()};
@@ -190,5 +210,5 @@ document.getElementById('offlineBtn').onclick=()=>{document.getElementById('offl
   document.getElementById('offline').classList.remove('hidden');save()}})();
 setInterval(()=>{if(mode==='explore')save()},5000);addEventListener('beforeunload',()=>{if(!window.__skipSave)save()});
 resize();refresh();requestAnimationFrame(loop);
-window.__game={get S(){return S},CONFIG,start:startExpedition,nextFloor,gainLoot,spawnMon,get mode(){return mode},get partyX(){return partyX},get phase(){return phase},get monX(){return mon?mon.x:null},setFloor:f=>{S.floor=f;spawnMon();refresh()},forceOffline:sec=>{S.last=Date.now()-sec*1000;try{localStorage.setItem('abyss-expedition',JSON.stringify(S))}catch(e){};window.__skipSave=true}};
+window.__game={get S(){return S},CONFIG,start:startExpedition,nextFloor,gainLoot,spawnMon,get mode(){return mode},get partyX(){return partyX},get phase(){return phase},get monX(){return mon?mon.x:null},get partyVel(){return partyVel},get monVel(){return monVel},get walkT(){return walkT},get camY(){return camY},get followerX(){return followerX.slice()},setFloor:f=>{S.floor=f;spawnMon();refresh()},forceOffline:sec=>{S.last=Date.now()-sec*1000;try{localStorage.setItem('abyss-expedition',JSON.stringify(S))}catch(e){};window.__skipSave=true}};
 </script></body></html>
