@@ -28,33 +28,59 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @keyframes up{to{transform:translateY(-52px);opacity:0}}
 @media(min-width:900px){#hud,#stagebar{left:calc(50% - 480px);right:calc(50% - 480px)}#cards,#actions{max-width:960px;margin-left:auto;margin-right:auto}}
 #toast{position:absolute;top:calc(70px + env(safe-area-inset-top));max-width:92vw;left:50%;transform:translateX(-50%);z-index:9;background:rgba(10,16,48,.9);border:1px solid #ffd76e;border-radius:9px;padding:6px 11px;font-weight:800;font-size:12px;display:none;white-space:nowrap}
+
+.tagline{font-size:16px;font-weight:900;color:#fff;margin:2px 0 10px;text-shadow:0 2px 5px #000}
+.howbox{background:rgba(8,10,38,.78);border:1px solid #ffd76e99;border-radius:14px;padding:10px 13px;max-width:340px;width:92%;text-align:left;box-shadow:0 8px 24px #0009}
+.howbox b{display:block;text-align:center;color:#ffd76e;font-size:13px;margin-bottom:6px}
+.howbox p{font-size:13px!important;line-height:1.55!important;margin:3px 0!important;font-weight:700}
+.goalbar{position:absolute;left:6px;right:6px;z-index:6;background:rgba(8,10,38,.82);border:1px solid #ffd76e88;border-radius:999px;padding:3px 9px;font-size:11px;line-height:1.3;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;pointer-events:none}
+.goalbar span{color:#ffd76e}
+#guide{z-index:20;background:rgba(3,4,20,.72)}
+.guidecard{background:linear-gradient(#23235e,#10102e);border:2px solid #ffd76e;border-radius:18px;padding:18px 16px 14px;width:min(92%,340px);box-shadow:0 14px 36px #000c}
+.guidecard .step{color:#ffd76e;font-weight:900;font-size:12px;letter-spacing:1px}
+.guidecard h3{font-size:22px;margin:6px 0 8px;color:#fff}
+.guidecard p{font-size:14px!important;line-height:1.65!important;min-height:70px}
+.guidebtns{display:flex;gap:7px;margin-top:12px}
+.guidebtns button{flex:1;border-radius:11px;padding:11px 4px;font-weight:900;font-size:14px;cursor:pointer}
+#guideSkip{background:#2a2a55;color:#dfe4ff;border:1px solid #8f9bff88}
+#guideNext{background:linear-gradient(#ffb52e,#f06414);color:#fff;border:0;text-shadow:0 1px 2px #0007}
+.helpbtn{margin-top:10px;background:rgba(8,10,38,.75);border:1px solid #ffd76e99;color:#ffe9a8;border-radius:999px;padding:7px 14px;font-weight:900;font-size:12px;cursor:pointer}
+#goalbar{top:calc(68px + env(safe-area-inset-top))}#toast{top:calc(100px + env(safe-area-inset-top))}.iconbtn{width:auto;min-width:54px;border-radius:999px;padding:0 8px;font-size:11px;font-weight:900}.overlay .bigbtn{margin-top:14px}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv"></canvas>
 <div id="hud">
- <div class="pill">🪙 <span id="gold">0</span> <small id="persec"></small></div>
- <div class="pill">👥 <span id="pop">0</span></div>
+ <div class="pill">🪙 마을 돈 <span id="gold">0</span>원 <small id="persec"></small></div>
+ <div class="pill">👥 주민 <span id="pop">0</span>명</div>
  <div class="sp"></div>
- <button class="iconbtn" id="mute">🔊</button>
+ <button class="iconbtn" id="mute">🔊 소리</button>
 </div>
 <div id="stagebar"><span id="stagename">🏡 오두막촌</span><span id="stageprog"></span></div>
+<div class="goalbar" id="goalbar">🎯 <span>목표</span> 첫 건물 짓기</div>
 <div id="toast"></div>
 <div id="panel">
  <div id="cards"></div>
  <div id="actions">
-  <button id="festival">🎆 반딧불 축제</button>
-  <button id="tester" class="alt">🧪 테스터 +100,000원</button>
+  <button id="festival">🎆 축제 열기 · 30초 수익 3배</button>
+  <button id="tester" class="alt">🧪 테스터 돈 +100,000원 받기</button>
  </div>
 </div>
 <div class="overlay" id="title">
  <h1>반딧불 마을</h1><h2>FIREFLY VILLAGE</h2>
- <p>달밤 마을에서 주민들이 알아서 돌아다니며 일합니다.<br>건물을 지어 마을을 넓히고, 반딧불 축제를 열어 보세요.<br>꺼 두어도 마을은 자랍니다.</p>
- <button class="bigbtn" id="start">마을 열기</button>
+ <div class="tagline">주민이 일하고 건물을 지어 키우는 방치형 마을 게임</div>
+ <div class="howbox"><b>어떻게 노는 게임인가요?</b>
+ <p>1. 주민이 알아서 돌아다니며 일하고 마을 돈을 법니다.</p>
+ <p>2. 모은 돈으로 아래 건물 카드의 [짓기]와 [강화]를 누르세요.</p>
+ <p>3. 건물이 늘면 주민과 수입이 늘고 마을 단계가 올라갑니다.</p></div>
+ <button class="bigbtn" id="start">마을 시작하기</button>
+ <button class="helpbtn" id="helpBtn">게임 방법 다시 보기</button>
+ <p style="margin-top:10px;font-size:12px;color:#cdd6ff">꺼 두어도 마을은 자랍니다 · 오프라인 최대 12시간</p>
 </div>
+<div class="overlay" id="guide" style="display:none"><div class="guidecard"><div class="step" id="guideStep">안내 1 / 3</div><h3 id="guideTitle"></h3><p id="guideText"></p><div class="guidebtns"><button id="guideSkip">건너뛰기</button><button id="guideNext">다음</button></div></div></div>
 <div class="overlay" id="offline">
  <h1 style="font-size:32px">🌙 그동안 마을에서는</h1>
  <p id="offtext"></p>
- <button class="bigbtn" id="offok">받기</button>
+ <button class="bigbtn" id="offok">마을 돈 받기</button>
 </div>
 </div>
 <script>
@@ -90,7 +116,7 @@ const B=[
  {nm:'성채',ic:'🏰',x:.47,y:.16,cost:170000,inc:3400,pop:6},
 ];
 const STAGES=['오두막촌','작은 마을','북적이는 마을','읍내','반딧불 도시','왕도']; // 단계 추가는 이름만 뒤에 붙이면 됩니다
-let S={version:CONFIG.version,gold:120,lv:B.map(()=>0),muted:false,last:Date.now(),fest:0,eventId:null};
+let S={version:CONFIG.version,gold:120,lv:B.map(()=>0),muted:false,last:Date.now(),fest:0,eventId:null,guideDone:false};
 function migrate(s){ // 저장 버전 마이그레이션: 새 필드는 기본값으로 채우고 건물 수 변화에 맞춤
  if(!s||typeof s!=='object')return S;
  const out=Object.assign({},S,s);out.version=CONFIG.version;
@@ -123,14 +149,31 @@ B.forEach((b,i)=>{const d=document.createElement('div');d.className='card';d.inn
  d.onclick=()=>{const c=cost(i);if(S.gold<c)return;S.gold-=c;const first=S.lv[i]===0;S.lv[i]++;syncVillagers();save();beep(first?880:660,.18,'triangle',.16);if(first){toast(`🎉 ${b.nm} 완성! 새 주민이 이사 왔어요`);popup(b.x,b.y-.06,b.ic+' 완성!');for(let k=0;k<26;k++)sparks.push({x:b.x,y:b.y,vx:(Math.random()-.5)*.25,vy:-Math.random()*.25,life:1})}else toast(`${b.nm} Lv.${S.lv[i]} 강화!`);refresh()}});
 function refresh(){
  document.getElementById('gold').textContent=fmt(S.gold);
- document.getElementById('persec').textContent='+'+fmt(income())+'/초';
+ document.getElementById('persec').textContent='· 초당 +'+fmt(income())+'원';
  document.getElementById('pop').textContent=pop();
  document.getElementById('stagename').textContent='🏡 '+STAGES[stage()]+' · '+season().ic+' '+season().nm;
  const next=(stage()+1)*6;document.getElementById('stageprog').textContent=stage()>=5?'최고 단계':`다음 단계까지 건물 레벨 ${Math.max(0,next-totalLv())}`;
  B.forEach((b,i)=>{document.getElementById('lv'+i).textContent=S.lv[i]?`Lv.${S.lv[i]} · +${fmt(b.inc*S.lv[i]*(1+S.lv[i]*.12))}/초`:'미건축';
   const btn=document.getElementById('buy'+i);btn.textContent=(S.lv[i]?'강화 ':'짓기 ')+'🪙'+fmt(cost(i));btn.disabled=S.gold<cost(i)});
- document.getElementById('mute').textContent=S.muted?'🔇':'🔊';
+ document.getElementById('mute').textContent=S.muted?'🔇 무음':'🔊 소리';updateGoal();
 }
+
+let lastGoal='';
+function updateGoal(){let best=0;for(let i=1;i<B.length;i++)if(cost(i)<cost(best))best=i;
+ const c=cost(best),act=S.lv[best]?'강화하기':'짓기';
+ const t=S.gold>=c?'🎯 <span>목표</span> '+B[best].nm+' '+act+' · 돈 충분해요':'🎯 <span>목표</span> '+B[best].nm+' '+act+'까지 '+fmt(c-S.gold)+'원 모으기';
+ if(t!==lastGoal){lastGoal=t;document.getElementById('goalbar').innerHTML=t}}
+const GUIDE=[
+ ['주민이 알아서 일해요','마을을 시작하면 주민이 길을 걸어다니며 일하고, 위쪽 마을 돈이 조금씩 늘어납니다. 직접 조작하지 않아도 됩니다.'],
+ ['건물 짓고 강화하기','돈이 모이면 아래 건물 카드에서 [짓기]를 누르세요. 이미 지은 건물은 [강화]할수록 초당 수입이 늘어납니다.'],
+ ['마을 키우기','건물을 지으면 새 주민이 이사 오고 마을 단계가 올라갑니다. [축제 열기]를 누르면 30초 동안 수익이 3배가 됩니다.']];
+let guideIdx=0;
+function showGuide(){guideIdx=0;renderGuide();document.getElementById('guide').style.display='flex'}
+function renderGuide(){document.getElementById('guideStep').textContent='안내 '+(guideIdx+1)+' / 3';document.getElementById('guideTitle').textContent=GUIDE[guideIdx][0];document.getElementById('guideText').textContent=GUIDE[guideIdx][1];document.getElementById('guideNext').textContent=guideIdx===2?'시작하기':'다음'}
+function closeGuide(){document.getElementById('guide').style.display='none';S.guideDone=true;save();refresh()}
+document.getElementById('guideNext').onclick=()=>{if(guideIdx<2){guideIdx++;renderGuide()}else closeGuide()};
+document.getElementById('guideSkip').onclick=closeGuide;
+document.getElementById('helpBtn').onclick=showGuide;
 document.getElementById('tester').onclick=()=>{S.gold+=100000;save();refresh();toast('🧪 테스터 +100,000원');beep(990,.15,'triangle')};
 document.getElementById('mute').onclick=()=>{S.muted=!S.muted;save();refresh()};
 function runEvent(id){const ev=CONFIG.events.find(e=>e.id===id)||CONFIG.events[0];if(Date.now()<S.fest){toast('이벤트가 진행 중이에요 '+ev.ic);return}S.eventId=ev.id;S.fest=Date.now()+ev.dur*1000;save();refresh();toast(ev.ic+' '+ev.msg);beep(784,.3,'triangle',.16);setTimeout(()=>beep(1046,.35,'triangle',.16),180);
@@ -138,8 +181,8 @@ function runEvent(id){const ev=CONFIG.events.find(e=>e.id===id)||CONFIG.events[0
 document.getElementById('festival').onclick=()=>runEvent('festival');;
 // offline
 let started=false;
-document.getElementById('start').onclick=()=>{
- document.getElementById('title').style.display='none';started=true;beep(660,.2,'triangle');
+document.getElementById('start').onclick=()=>{const first=!S.guideDone&&totalLv()===0;
+ document.getElementById('title').style.display='none';started=true;beep(660,.2,'triangle');if(first)showGuide();
  const away=(Date.now()-(S.last||Date.now()))/1000;
  if(away>120&&income()>0){const gain=Math.floor(income()*Math.min(away,CONFIG.offlineCapHours*3600)*CONFIG.offlineRate);S.gold+=gain;
   document.getElementById('offtext').innerHTML=`${Math.floor(away/60)}분 동안 주민들이 일했어요.<br><b style="color:#ffd76e;font-size:20px">🪙 +${fmt(gain)}원</b>을 모았습니다.`;
@@ -253,5 +296,5 @@ function draw(now){
  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);refresh();
-window.__game={get S(){return S},get villagers(){return villagers},income,pop,cost,B,CONFIG,season,runEvent,migrate,refresh,syncVillagers};
+window.__game={get S(){return S},get villagers(){return villagers},income,pop,cost,B,CONFIG,season,runEvent,migrate,refresh,syncVillagers,showGuide,updateGoal};
 </script></body></html>
