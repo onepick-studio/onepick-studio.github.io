@@ -73,7 +73,7 @@ button.skill{background:linear-gradient(180deg,#8a3b2e,#5c2418)}
  <h1>적군이 몰려온다</h1>
  <div class="sub">조선 성벽을 지키는 세로 방치형 웨이브 방어 게임</div>
  <div id="titleHeroes"></div>
- <div class="how">🏹 궁수·창수·검사·포수·화차병이 알아서 뛰어다니며 싸웁니다.<br>
+ <div class="how">🏹 한결·무쇠·서릿발·천둥·불꽃이 알아서 뛰어다니며 싸웁니다.<br>
  🪙 모은 돈으로 병사와 무기, 성벽을 강화하고 동료를 영입하세요.<br>
  🚀 신기전 일제사격과 비격진천뢰로 적군 무리를 쓸어버리세요.<br>🦸 영웅 8종 중 주력을 고르고, 미션·퀘스트 보상으로 새 영웅을 뽑아 합성해 키우세요.</div>
  <div id="offline"></div>
@@ -92,14 +92,14 @@ const ASSETS={"archer": "data:image/webp;base64,UklGRgpIAABXRUJQVlA4WAoAAAAQAAAA
 /* ===== 데이터 표 (확장: 항목만 추가하면 늘어남) ===== */
 const DATA={
  heroes:[
-  {id:'archer',asset:'archer',name:'궁수',weapon:'각궁·편전',role:'ranged',range:300,atk:34,hp:120,cd:.65,unlock:0,home:0.1,lane:0.18,trait:'빠른 화살 연사 · 원거리'},
-  {id:'spear',asset:'spear',name:'창수',weapon:'장창·당파',role:'melee',range:92,atk:64,hp:220,cd:.7,unlock:0,home:0.045,lane:0.38,trait:'긴 창으로 일직선 관통'},
-  {id:'swordsman',asset:'swordsman',name:'검사',weapon:'환도',role:'melee',range:66,atk:88,hp:260,cd:.6,unlock:0,home:0.04,lane:0.55,trait:'빠른 칼질 · 높은 공격력'},
-  {id:'cannon',asset:'cannon',name:'포수',weapon:'천자총통',role:'lob',range:340,atk:70,hp:150,cd:2.4,unlock:900,home:0.13,lane:0.1,trait:'대포 포탄 범위 폭발'},
-  {id:'hwacha',asset:'hwacha',name:'화차병',weapon:'화차·신기전',role:'rocket',range:320,atk:13,hp:140,cd:1.5,unlock:2600,home:0.11,lane:0.82,trait:'신기전 3발 동시 발사'},
-  {id:'medic',asset:'archer',tint:'hue-rotate(95deg) saturate(1.3)',name:'의원',weapon:'약초·침',role:'heal',range:220,atk:46,hp:170,cd:1.4,unlock:1800,home:0.12,lane:0.68,trait:'아군 회복 · 성벽 수리'},
-  {id:'cavalry',asset:'swordsman',tint:'hue-rotate(210deg) saturate(1.4)',name:'기병',weapon:'기창 돌격',role:'charge',range:74,atk:96,hp:300,cd:.9,unlock:4200,home:0.05,lane:0.72,trait:'빠르게 돌격해 무리 충돌'},
-  {id:'monk',asset:'spear',tint:'hue-rotate(-55deg) saturate(1.5)',name:'승병',weapon:'월도',role:'melee',range:80,atk:78,hp:320,cd:.85,unlock:3400,home:0.045,lane:0.28,trait:'월도 넓은 범위 베기'},
+  {id:'archer',pname:'한결',cls:'궁수',asset:'archer',name:'한결 · 궁수',weapon:'각궁·편전',role:'ranged',range:300,atk:34,hp:120,cd:.65,unlock:0,home:0.1,lane:0.18,trait:'빠른 화살 연사 · 원거리'},
+  {id:'spear',pname:'무쇠',cls:'창수',asset:'spear',name:'무쇠 · 창수',weapon:'장창·당파',role:'melee',range:92,atk:64,hp:220,cd:.7,unlock:0,home:0.045,lane:0.38,trait:'긴 창으로 일직선 관통'},
+  {id:'swordsman',pname:'서릿발',cls:'검사',asset:'swordsman',name:'서릿발 · 검사',weapon:'환도',role:'melee',range:66,atk:88,hp:260,cd:.6,unlock:0,home:0.04,lane:0.55,trait:'빠른 칼질 · 높은 공격력'},
+  {id:'cannon',pname:'천둥',cls:'포수',asset:'cannon',name:'천둥 · 포수',weapon:'천자총통',role:'lob',range:340,atk:70,hp:150,cd:2.4,unlock:900,home:0.13,lane:0.1,trait:'대포 포탄 범위 폭발'},
+  {id:'hwacha',pname:'불꽃',cls:'화차병',asset:'hwacha',name:'불꽃 · 화차병',weapon:'화차·신기전',role:'rocket',range:320,atk:13,hp:140,cd:1.5,unlock:2600,home:0.11,lane:0.82,trait:'신기전 3발 동시 발사'},
+  {id:'medic',pname:'다온',cls:'의원',asset:'archer',tint:'hue-rotate(95deg) saturate(1.3)',name:'다온 · 의원',weapon:'약초·침',role:'heal',range:220,atk:46,hp:170,cd:1.4,unlock:1800,home:0.12,lane:0.68,trait:'아군 회복 · 성벽 수리'},
+  {id:'cavalry',pname:'질풍',cls:'기병',asset:'swordsman',tint:'hue-rotate(210deg) saturate(1.4)',name:'질풍 · 기병',weapon:'기창 돌격',role:'charge',range:74,atk:96,hp:300,cd:.9,unlock:4200,home:0.05,lane:0.72,trait:'빠르게 돌격해 무리 충돌'},
+  {id:'monk',pname:'법운',cls:'승병',asset:'spear',tint:'hue-rotate(-55deg) saturate(1.5)',name:'법운 · 승병',weapon:'월도',role:'melee',range:80,atk:78,hp:320,cd:.85,unlock:3400,home:0.045,lane:0.28,trait:'월도 넓은 범위 베기'},
  ],
  grades:[{name:'일반',mul:1,color:'#cfd6e4'},{name:'고급',mul:1.35,color:'#5dff7a'},{name:'희귀',mul:1.8,color:'#5cc8ff'},{name:'영웅',mul:2.5,color:'#c77dff'},{name:'전설',mul:3.6,color:'#ffd76a'}],
  gacha:{ticketCost:1,gemCost:30,goldCost:6000,weights:[55,28,12,4,1]},
@@ -476,7 +476,7 @@ function armAngleHero(h){if(h.atkAnim<=0)return 0;const p=1-h.atkAnim,def=DATA.h
  if(def.role==='heal')return -1.2*Math.sin(p*Math.PI);
  if(def.role==='ranged')return -.35*Math.sin(p*Math.PI);
  return -.9*Math.sin(p*Math.PI)}
-function drawWall(){const y=wallY(),hgt=30*U,ratio=Math.max(0,wallHp/wallMax);
+function drawWall(){const y=wallY(),hgt=40*U,ratio=Math.max(0,wallHp/wallMax);
  const fall=gameOver?Math.min(1,collapseT/1.8):0;
  ctx.save();
  ctx.fillStyle='rgba(24,16,34,.30)';ctx.fillRect(0,y+hgt/2,W,playBottom-(y+hgt/2));
@@ -494,7 +494,7 @@ function drawWall(){const y=wallY(),hgt=30*U,ratio=Math.max(0,wallHp/wallMax);
   ctx.moveTo(i%2?segW/5:-segW/5,-hgt/6);ctx.lineTo(i%2?segW/5:-segW/5,hgt/6);ctx.stroke();
   ctx.fillStyle='#8a7c68';ctx.fillRect(-segW/2,-hgt/2-8*U,segW*.42,9*U);
   ctx.restore()}
- if(!gameOver){
+ if(!gameOver){ctx.fillStyle='rgba(60,50,40,.55)';ctx.fillRect(0,y-hgt/2,W,7*U);ctx.fillStyle='rgba(200,185,160,.5)';ctx.fillRect(0,y+hgt/2-6*U,W,6*U);
   // 성문
   ctx.fillStyle='#33241a';ctx.beginPath();
   ctx.moveTo(W/2-24*U,y+hgt/2);ctx.lineTo(W/2-24*U,y-4*U);
@@ -526,13 +526,36 @@ function drawCannon(){const x=W*.10,y=wallY()+22*U;
  ctx.fillStyle='#22201c';ctx.fillRect(30*U,-12*U,7*U,16*U);ctx.restore();
  ctx.font='800 '+Math.max(9,10*U)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
  ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText('천자총통',2*U,30*U);ctx.shadowBlur=0;ctx.restore()}
+
+function drawGround(){ // 위에서 내려다보는 탑다운 전장: 풀밭·흙길·돌길
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5d7a3a');g.addColorStop(.55,'#6d8a42');g.addColorStop(1,'#7a8a4a');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // 흙길 (위에서 성문까지 이어지는 길)
+ ctx.fillStyle='#9a7d55';ctx.beginPath();
+ ctx.moveTo(W*.18,0);ctx.lineTo(W*.82,0);ctx.lineTo(W*.66,wallY());ctx.lineTo(W*.34,wallY());ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(122,95,62,.55)';ctx.beginPath();
+ ctx.moveTo(W*.30,0);ctx.lineTo(W*.70,0);ctx.lineTo(W*.60,wallY());ctx.lineTo(W*.40,wallY());ctx.closePath();ctx.fill();
+ // 길 가장자리 돌
+ ctx.fillStyle='rgba(90,82,70,.8)';
+ for(let i=0;i<26;i++){const f=i/25,y=f*wallY(),lx=W*(.18+.16*f),rx=W*(.82-.16*f);
+  ctx.beginPath();ctx.ellipse(lx,y,7*U,4.5*U,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(rx,y+9*U,7*U,4.5*U,0,0,7);ctx.fill()}
+ // 땅 질감: 풀·흙·돌 (고정 패턴)
+ for(let i=0;i<260;i++){const x=((i*137.5)%100)/100*W,y=((i*89.3)%100)/100*H;
+  ctx.fillStyle=i%3?'rgba(46,74,28,.35)':'rgba(140,112,74,.4)';
+  ctx.beginPath();ctx.ellipse(x,y,(2+(i%5))*U,(1.4+(i%3))*U,i,0,7);ctx.fill()}
+ for(let i=0;i<90;i++){const x=((i*61.7+13)%100)/100*W,y=((i*47.9+7)%100)/100*H;
+  ctx.strokeStyle='rgba(60,96,36,.55)';ctx.lineWidth=1.4;ctx.beginPath();
+  ctx.moveTo(x,y);ctx.lineTo(x-3*U,y-6*U);ctx.moveTo(x,y);ctx.lineTo(x+3*U,y-7*U);ctx.stroke()}
+ // 성 안쪽 마당 (성벽 아래)
+ ctx.fillStyle='#8a7a5c';ctx.fillRect(0,wallY()+16*U,W,H-wallY());
+ ctx.fillStyle='rgba(110,94,66,.6)';
+ for(let i=0;i<40;i++){const x=((i*53.3)%100)/100*W,y=wallY()+20*U+((i*31.7)%100)/100*(H-wallY()-24*U);
+  ctx.beginPath();ctx.ellipse(x,y,9*U,4*U,0,0,7);ctx.fill()}
+}
 function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);
  ctx.save();if(shake>0&&S.shakeOn)ctx.translate(Math.sin(time*47)*shake,Math.cos(time*39)*shake*.6);
- if(IMG.bg&&IMG.bg.complete){const sx=IMG.bg.naturalWidth*.315,sw=IMG.bg.naturalWidth-sx,sh=IMG.bg.naturalHeight;
-  const s=Math.max(W/sw,H/sh);
-  ctx.drawImage(IMG.bg,sx,0,sw,sh,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s)}
- const grad=ctx.createLinearGradient(0,H*.55,0,H);grad.addColorStop(0,'rgba(30,16,8,0)');grad.addColorStop(1,'rgba(30,16,8,.42)');
- ctx.fillStyle=grad;ctx.fillRect(0,H*.6,W,H*.4);
+ drawGround();
  drawWall();
  drawCannon();
  const actors=[];
