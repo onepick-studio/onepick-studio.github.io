@@ -1387,6 +1387,1270 @@ const AUDIO = (() => {
 
 const AudioFX = AUDIO;
 </script>
+<script>// ===== 광야의 독립군 v3 — 충돌 판정 · 1920 목책/철조망/벽돌담장 · A* 길찾기 엔진 =====
+const CollisionNav = (() => {
+  const CELL = 32;
+  let zoneW = 1280, zoneH = 960;
+  let cols = 0, rows = 0;
+  let grid = null;        // Uint8Array: 0=walkable, 1=blocked
+  let colliders = [];     // [{ kind:"box"|"ellipse"|"circle", x, y, w, h, rx, ry, r, tag, prop }]
+  let walls = [];         // rendered wall segments [{ x1, y1, x2, y2, thick, style, horiz, sortY }]
+  let debugMode = false;
+
+  try {
+    if (typeof location !== "undefined" && /[?&]debug=1/.test(location.search)) {
+      debugMode = true;
+    }
+  } catch (e) {}
+
+  function setDebug(v) { debugMode = !!v; }
+  function getDebug() { return debugMode; }
+  function getColliders() { return colliders; }
+  function getWalls() { return walls; }
+
+  // Build perimeter walls & zone-appropriate fences/barricades with explicit gate gaps for exits
+  function buildZoneWalls(zone) {
+    const out = [];
+    const M = 56; // perimeter inset from zone edge
+    const T = 24; // wall thickness
+    const style =
+      zone.id === "base" ? "palisade_wall" :
+      zone.id === "gyeongseong" ? "brick_wall" :
+      "barbed_fence";
+
+    const exits = zone.exits || [];
+    const GATE_HALF = 104; // 208px wide gate opening
+
+    function addHoriz(y, xStart, xEnd, st, thick) {
+      const gaps = [];
+      for (const ex of exits) {
+        if (Math.abs(ex.y - y) < 175) gaps.push([ex.x - GATE_HALF, ex.x + GATE_HALF]);
+      }
+      gaps.sort((a, b) => a[0] - b[0]);
+      let cur = xStart;
+      for (const [g0, g1] of gaps) {
+        if (g0 > cur + 28) out.push({ x1: cur, y1: y, x2: Math.min(g0, xEnd), y2: y, thick: thick || T, style: st || style, horiz: true });
+        cur = Math.max(cur, g1);
+      }
+      if (cur < xEnd - 28) out.push({ x1: cur, y1: y, x2: xEnd, y2: y, thick: thick || T, style: st || style, horiz: true });
+    }
+
+    function addVert(x, yStart, yEnd, st, thick) {
+      const gaps = [];
+      for (const ex of exits) {
+        if (Math.abs(ex.x - x) < 185) gaps.push([ex.y - GATE_HALF, ex.y + GATE_HALF]);
+      }
+      gaps.sort((a, b) => a[0] - b[0]);
+      let cur = yStart;
+      for (const [g0, g1] of gaps) {
+        if (g0 > cur + 28) out.push({ x1: x, y1: cur, x2: x, y2: Math.min(g0, yEnd), thick: thick || T, style: st || style, horiz: false });
+        cur = Math.max(cur, g1);
+      }
+      if (cur < yEnd - 28) out.push({ x1: x, y1: cur, x2: x, y2: yEnd, thick: thick || T, style: st || style, horiz: false });
+    }
+
+    // Outer perimeter walls (with explicit gate gaps for exits)
+    addHoriz(M, M, zone.width - M);
+    addHoriz(zone.height - M, M, zone.width - M);
+    addVert(M, M, zone.height - M);
+    addVert(zone.width - M, M, zone.height - M);
+
+    // Interior tactical walls / camp fences clearly visible on screen
+    if (zone.id === "base") {
+      // Flanking wooden palisade fences around southern camp gate (wide central gate 535..745)
+      out.push({ x1: 230, y1: 685, x2: 410, y2: 685, thick: 20, style: "palisade_wall", horiz: true });
+      out.push({ x1: 870, y1: 685, x2: 1050, y2: 685, thick: 20, style: "palisade_wall", horiz: true });
+    } else if (zone.id === "bongodong") {
+      // Japanese barbed-wire trench fences flanking valley chokepoints
+      out.push({ x1: 270, y1: 675, x2: 430, y2: 675, thick: 18, style: "barbed_fence", horiz: true });
+      out.push({ x1: 1090, y1: 580, x2: 1260, y2: 580, thick: 18, style: "barbed_fence", horiz: true });
+    } else if (zone.id === "cheongsanri") {
+      // Snow-covered barbed-wire perimeter barricades
+      out.push({ x1: 280, y1: 640, x2: 410, y2: 640, thick: 18, style: "barbed_fence", horiz: true });
+      out.push({ x1: 1110, y1: 620, x2: 1250, y2: 620, thick: 18, style: "barbed_fence", horiz: true });
+    } else if (zone.id === "gyeongseong") {
+      // 1920s brick alley walls creating urban cover corridors
+      out.push({ x1: 240, y1: 640, x2: 420, y2: 640, thick: 22, style: "brick_wall", horiz: true });
+      out.push({ x1: 1100, y1: 620, x2: 1280, y2: 620, thick: 22, style: "brick_wall", horiz: true });
+    }
+
+    return out;
+  }
+
+  function buildFromZone(zone) {
+    zoneW = zone.width;
+    zoneH = zone.height;
+    colliders = [];
+    walls = [];
+
+    // 1) Perimeter & interior walls
+    const rawWalls = buildZoneWalls(zone);
+    if (zone.walls) {
+      for (const w of zone.walls) rawWalls.push(w);
+    }
+
+    for (const w of rawWalls) {
+      const xMin = Math.min(w.x1, w.x2) - (w.horiz ? 0 : w.thick * 0.5);
+      const xMax = Math.max(w.x1, w.x2) + (w.horiz ? 0 : w.thick * 0.5);
+      const yMin = Math.min(w.y1, w.y2) - (w.horiz ? w.thick * 0.5 : 0);
+      const yMax = Math.max(w.y1, w.y2) + (w.horiz ? w.thick * 0.5 : 0);
+      colliders.push({
+        kind: "box",
+        x: xMin, y: yMin,
+        w: Math.max(14, xMax - xMin),
+        h: Math.max(14, yMax - yMin),
+        tag: w.style || "wall",
+      });
+
+      if (!w.horiz && (w.y2 - w.y1) > 140) {
+        const segs = Math.ceil((w.y2 - w.y1) / 120);
+        const step = (w.y2 - w.y1) / segs;
+        for (let i = 0; i < segs; i++) {
+          const sy1 = w.y1 + i * step;
+          const sy2 = w.y1 + (i + 1) * step;
+          walls.push({ x1: w.x1, y1: sy1, x2: w.x2, y2: sy2, thick: w.thick, style: w.style, horiz: false, sortY: sy2 + 4 });
+        }
+      } else {
+        walls.push({ ...w, sortY: Math.max(w.y1, w.y2) + (w.horiz ? w.thick * 0.45 : 4) });
+      }
+    }
+
+    // 2) Per-prop exact base-footprint colliders (calibrated to actual WebP sizes)
+    for (const pr of zone.props || []) {
+      const sc = pr.scale || 0.75;
+      if (pr.type === "prop_cabin") {
+        // Log cabin (333x270): solid timber foundation box; roof walkable-behind with Y-occlusion!
+        const fw = 226 * sc;
+        const fh = 96 * sc;
+        colliders.push({
+          kind: "box",
+          x: pr.x - fw * 0.5,
+          y: pr.y - fh - 4 * sc,
+          w: fw,
+          h: fh,
+          tag: "cabin",
+          prop: pr,
+        });
+      } else if (pr.type === "prop_sandbag") {
+        // Sandbag & barbed-wire bunker (235x170): solid horizontal barricade box
+        const fw = 182 * sc;
+        const fh = 54 * sc;
+        colliders.push({
+          kind: "box",
+          x: pr.x - fw * 0.5,
+          y: pr.y - fh - 2 * sc,
+          w: fw,
+          h: fh,
+          tag: "sandbag",
+          prop: pr,
+        });
+      } else if (pr.type === "prop_crate") {
+        // Stacked wooden crates (160x152)
+        const fw = 112 * sc;
+        const fh = 58 * sc;
+        colliders.push({
+          kind: "box",
+          x: pr.x - fw * 0.5,
+          y: pr.y - fh,
+          w: fw,
+          h: fh,
+          tag: "crate",
+          prop: pr,
+        });
+      } else if (pr.type === "prop_rock") {
+        // Jagged boulder cluster (196x160): base ellipse
+        colliders.push({
+          kind: "ellipse",
+          x: pr.x,
+          y: pr.y - 16 * sc,
+          rx: 64 * sc,
+          ry: 32 * sc,
+          tag: "rock",
+          prop: pr,
+        });
+      } else if (pr.type === "prop_pine" || pr.type === "prop_pine_snow") {
+        // Pine tree (200x300 / 181x300): trunk-only circle collider (canopy overhangs freely)
+        colliders.push({
+          kind: "circle",
+          x: pr.x,
+          y: pr.y - 8 * sc,
+          r: 22 * sc,
+          tag: "tree",
+          prop: pr,
+        });
+      } else if (pr.type === "prop_lamp") {
+        // Iron street lamp (67x260): pole base circle
+        colliders.push({
+          kind: "circle",
+          x: pr.x,
+          y: pr.y - 4 * sc,
+          r: 12 * sc,
+          tag: "lamp",
+          prop: pr,
+        });
+      } else {
+        colliders.push({
+          kind: "circle",
+          x: pr.x,
+          y: pr.y - 6,
+          r: pr.colR || 24,
+          tag: pr.type || "prop",
+          prop: pr,
+        });
+      }
+    }
+
+    // 3) Campfire pit collider in base camp
+    if (zone.campfire) {
+      colliders.push({
+        kind: "circle",
+        x: zone.campfire.x,
+        y: zone.campfire.y,
+        r: 28,
+        tag: "campfire",
+      });
+    }
+
+    // 4) Bake 32px navigation grid
+    cols = Math.ceil(zoneW / CELL);
+    rows = Math.ceil(zoneH / CELL);
+    grid = new Uint8Array(cols * rows);
+    const AGENT_PAD = 15;
+    for (let gy = 0; gy < rows; gy++) {
+      const cy = (gy + 0.5) * CELL;
+      for (let gx = 0; gx < cols; gx++) {
+        const cx = (gx + 0.5) * CELL;
+        if (cx < 38 || cx > zoneW - 38 || cy < 48 || cy > zoneH - 38) {
+          grid[gy * cols + gx] = 1;
+          continue;
+        }
+        if (pointHitsAny(cx, cy, AGENT_PAD)) {
+          grid[gy * cols + gx] = 1;
+        }
+      }
+    }
+  }
+
+  function pointHitsCollider(px, py, r, c) {
+    if (c.kind === "box") {
+      const cx = Math.max(c.x, Math.min(px, c.x + c.w));
+      const cy = Math.max(c.y, Math.min(py, c.y + c.h));
+      const dx = px - cx, dy = py - cy;
+      return dx * dx + dy * dy < r * r;
+    }
+    if (c.kind === "circle") {
+      const dx = px - c.x, dy = py - c.y;
+      const rr = c.r + r;
+      return dx * dx + dy * dy < rr * rr;
+    }
+    if (c.kind === "ellipse") {
+      const nx = (px - c.x) / (c.rx + r);
+      const ny = (py - c.y) / (c.ry + r);
+      return nx * nx + ny * ny < 1;
+    }
+    return false;
+  }
+
+  function pointHitsAny(px, py, r) {
+    for (let i = 0; i < colliders.length; i++) {
+      if (pointHitsCollider(px, py, r, colliders[i])) return true;
+    }
+    return false;
+  }
+
+  // Push circle (x, y, r) out of all solid colliders (3 relaxation passes, zero jitter)
+  function resolvePosition(x, y, r) {
+    const padX = Math.max(32, r + 12);
+    const padYTop = Math.max(48, r + 20);
+    const padYBot = Math.max(32, r + 12);
+    x = Math.max(padX, Math.min(zoneW - padX, x));
+    y = Math.max(padYTop, Math.min(zoneH - padYBot, y));
+
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        if (c.kind === "box") {
+          const cx = Math.max(c.x, Math.min(x, c.x + c.w));
+          const cy = Math.max(c.y, Math.min(y, c.y + c.h));
+          const dx = x - cx, dy = y - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < r * r) {
+            if (d2 > 0.0001) {
+              const d = Math.sqrt(d2);
+              const push = r - d + 0.05;
+              x += (dx / d) * push;
+              y += (dy / d) * push;
+            } else {
+              // Inside box: push to nearest edge
+              const dL = x - c.x;
+              const dR = (c.x + c.w) - x;
+              const dT = y - c.y;
+              const dB = (c.y + c.h) - y;
+              const m = Math.min(dL, dR, dT, dB);
+              if (m === dL) x = c.x - r - 0.1;
+              else if (m === dR) x = c.x + c.w + r + 0.1;
+              else if (m === dT) y = c.y - r - 0.1;
+              else y = c.y + c.h + r + 0.1;
+            }
+          }
+        } else if (c.kind === "circle") {
+          const dx = x - c.x, dy = y - c.y;
+          const rr = c.r + r;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < rr * rr) {
+            const d = Math.sqrt(d2);
+            if (d > 0.0001) {
+              const push = rr - d + 0.05;
+              x += (dx / d) * push;
+              y += (dy / d) * push;
+            } else {
+              y += rr + 0.1;
+            }
+          }
+        } else if (c.kind === "ellipse") {
+          const rx = c.rx + r, ry = c.ry + r;
+          const nx = (x - c.x) / rx, ny = (y - c.y) / ry;
+          const nd2 = nx * nx + ny * ny;
+          if (nd2 < 1) {
+            const nd = Math.sqrt(nd2);
+            if (nd > 0.0001) {
+              const scale = (1 / nd) + 0.002;
+              x = c.x + (x - c.x) * scale;
+              y = c.y + (y - c.y) * scale;
+            } else {
+              y = c.y + ry + 0.1;
+            }
+          }
+        }
+      }
+      x = Math.max(padX, Math.min(zoneW - padX, x));
+      y = Math.max(padYTop, Math.min(zoneH - padYBot, y));
+    }
+    return { x, y };
+  }
+
+  function moveWithSlide(x, y, dx, dy, r) {
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(1, Math.ceil(dist / 8));
+    let cx = x, cy = y;
+    const sx = dx / steps, sy = dy / steps;
+    for (let i = 0; i < steps; i++) {
+      const res = resolvePosition(cx + sx, cy + sy, r);
+      cx = res.x; cy = res.y;
+    }
+    return { x: cx, y: cy };
+  }
+
+  function findSafePoint(x, y, r) {
+    if (!pointHitsAny(x, y, r)) return { x, y };
+    for (let rad = 16; rad <= 220; rad += 18) {
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const tx = Math.max(48, Math.min(zoneW - 48, x + Math.cos(ang) * rad));
+        const ty = Math.max(58, Math.min(zoneH - 48, y + Math.sin(ang) * rad));
+        if (!pointHitsAny(tx, ty, r + 2)) return { x: tx, y: ty };
+      }
+    }
+    return resolvePosition(x, y, r);
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2, r) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(2, Math.ceil(dist / 14));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (pointHitsAny(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r)) return false;
+    }
+    return true;
+  }
+
+  function isCellWalkable(gx, gy) {
+    if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) return false;
+    return grid[gy * cols + gx] === 0;
+  }
+
+  function nearestWalkableCell(gx, gy) {
+    gx = Math.max(0, Math.min(cols - 1, gx));
+    gy = Math.max(0, Math.min(rows - 1, gy));
+    if (isCellWalkable(gx, gy)) return { gx, gy };
+    for (let rad = 1; rad <= 8; rad++) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (Math.abs(dx) !== rad && Math.abs(dy) !== rad) continue;
+          if (isCellWalkable(gx + dx, gy + dy)) return { gx: gx + dx, gy: gy + dy };
+        }
+      }
+    }
+    return { gx, gy };
+  }
+
+  // 8-direction binary-heap A* with corner-cutting disabled + string-pull smoothing
+  function findPath(sx, sy, gx, gy, agentR) {
+    if (!grid) return [{ x: gx, y: gy }];
+    if (hasLineOfSight(sx, sy, gx, gy, agentR || 15)) {
+      return [{ x: gx, y: gy }];
+    }
+
+    const startC = nearestWalkableCell(Math.floor(sx / CELL), Math.floor(sy / CELL));
+    const goalC = nearestWalkableCell(Math.floor(gx / CELL), Math.floor(gy / CELL));
+    const scx = startC.gx, scy = startC.gy;
+    const gcx = goalC.gx, gcy = goalC.gy;
+    if (scx === gcx && scy === gcy) return [{ x: gx, y: gy }];
+
+    const total = cols * rows;
+    const gScore = new Float32Array(total);
+    gScore.fill(1e9);
+    const parent = new Int32Array(total);
+    parent.fill(-1);
+    const closed = new Uint8Array(total);
+
+    const startIdx = scy * cols + scx;
+    const goalIdx = gcy * cols + gcx;
+    gScore[startIdx] = 0;
+
+    const heapIdx = [startIdx];
+    const heapF = [Math.hypot(gcx - scx, gcy - scy)];
+
+    function pushHeap(idx, f) {
+      heapIdx.push(idx); heapF.push(f);
+      let i = heapIdx.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= heapF[i]) break;
+        const ti = heapIdx[p], tf = heapF[p];
+        heapIdx[p] = heapIdx[i]; heapF[p] = heapF[i];
+        heapIdx[i] = ti; heapF[i] = tf;
+        i = p;
+      }
+    }
+
+    function popHeap() {
+      const top = heapIdx[0];
+      const lastI = heapIdx.pop(), lastF = heapF.pop();
+      if (heapIdx.length > 0) {
+        heapIdx[0] = lastI; heapF[0] = lastF;
+        let i = 0;
+        const n = heapIdx.length;
+        while (true) {
+          let s = i;
+          const l = (i << 1) + 1, r = l + 1;
+          if (l < n && heapF[l] < heapF[s]) s = l;
+          if (r < n && heapF[r] < heapF[s]) s = r;
+          if (s === i) break;
+          const ti = heapIdx[s], tf = heapF[s];
+          heapIdx[s] = heapIdx[i]; heapF[s] = heapF[i];
+          heapIdx[i] = ti; heapF[i] = tf;
+          i = s;
+        }
+      }
+      return top;
+    }
+
+    const dirs = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, 1.414], [-1, 1, 1.414], [1, -1, 1.414], [-1, -1, 1.414],
+    ];
+
+    let expanded = 0;
+    let found = false;
+    while (heapIdx.length > 0 && expanded < 900) {
+      const cur = popHeap();
+      if (cur === goalIdx) { found = true; break; }
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      expanded++;
+
+      const cx = cur % cols;
+      const cy = (cur - cx) / cols;
+      const cg = gScore[cur];
+
+      for (let d = 0; d < 8; d++) {
+        const nx = cx + dirs[d][0];
+        const ny = cy + dirs[d][1];
+        if (!isCellWalkable(nx, ny)) continue;
+        if (d >= 4 && (!isCellWalkable(cx + dirs[d][0], cy) || !isCellWalkable(cx, cy + dirs[d][1]))) {
+          continue;
+        }
+        const nIdx = ny * cols + nx;
+        if (closed[nIdx]) continue;
+        const ng = cg + dirs[d][2];
+        if (ng < gScore[nIdx]) {
+          gScore[nIdx] = ng;
+          parent[nIdx] = cur;
+          pushHeap(nIdx, ng + Math.hypot(gcx - nx, gcy - ny));
+        }
+      }
+    }
+
+    if (!found) return [{ x: gx, y: gy }];
+
+    const raw = [];
+    let cur = goalIdx;
+    while (cur !== -1 && cur !== startIdx) {
+      const cx = cur % cols;
+      const cy = (cur - cx) / cols;
+      raw.push({ x: (cx + 0.5) * CELL, y: (cy + 0.5) * CELL });
+      cur = parent[cur];
+    }
+    raw.reverse();
+    if (raw.length > 0) raw[raw.length - 1] = { x: gx, y: gy };
+    else raw.push({ x: gx, y: gy });
+
+    // String-pull smoothing
+    const smooth = [];
+    let anchorX = sx, anchorY = sy;
+    let i = 0;
+    while (i < raw.length) {
+      let best = i;
+      for (let j = Math.min(raw.length - 1, i + 6); j > i; j--) {
+        if (hasLineOfSight(anchorX, anchorY, raw[j].x, raw[j].y, agentR || 15)) {
+          best = j;
+          break;
+        }
+      }
+      smooth.push(raw[best]);
+      anchorX = raw[best].x;
+      anchorY = raw[best].y;
+      i = best + 1;
+    }
+    return smooth;
+  }
+
+  // Render 1920s 2.5D palisade timber fence, barbed-wire barricade, or Gyeongseong brick wall
+  function drawWallSegment(ctx, w) {
+    const isBrick = w.style === "brick_wall";
+    const isBarbed = w.style === "barbed_fence";
+    const wallH = isBrick ? 44 : (isBarbed ? 30 : 38);
+    const x1 = w.x1, y1 = w.y1, x2 = w.x2, y2 = w.y2;
+
+    ctx.save();
+    if (w.horiz) {
+      const len = Math.abs(x2 - x1);
+      const lx = Math.min(x1, x2);
+      const by = y1 + w.thick * 0.45;
+
+      // Ground drop shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+      ctx.fillRect(lx - 3, by - 2, len + 6, 10);
+
+      if (isBrick) {
+        // 1920s Gyeongseong dark red-gray brick wall
+        const g = ctx.createLinearGradient(0, by - wallH, 0, by);
+        g.addColorStop(0, "#665249");
+        g.addColorStop(0.6, "#493a34");
+        g.addColorStop(1, "#2a211e");
+        ctx.fillStyle = g;
+        ctx.fillRect(lx, by - wallH, len, wallH);
+
+        ctx.strokeStyle = "rgba(18, 13, 10, 0.55)";
+        ctx.lineWidth = 1.1;
+        const rowsN = 4;
+        const rh = (wallH - 6) / rowsN;
+        for (let r = 0; r < rowsN; r++) {
+          const ry = by - (r + 1) * rh;
+          ctx.beginPath(); ctx.moveTo(lx, ry); ctx.lineTo(lx + len, ry); ctx.stroke();
+          const off = (r % 2) * 12;
+          for (let bx = lx + off; bx < lx + len - 4; bx += 24) {
+            ctx.beginPath(); ctx.moveTo(bx, ry); ctx.lineTo(bx, ry + rh); ctx.stroke();
+          }
+        }
+        // Stone coping top
+        ctx.fillStyle = "#595550";
+        ctx.fillRect(lx - 3, by - wallH - 6, len + 6, 8);
+        ctx.fillStyle = "rgba(255, 224, 175, 0.18)";
+        ctx.fillRect(lx - 3, by - wallH - 6, len + 6, 2);
+        ctx.strokeStyle = "#14100d";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx, by - wallH, len, wallH);
+      } else if (isBarbed) {
+        // Wooden X-posts + coiled metallic barbed wire
+        ctx.fillStyle = "#4d3927";
+        ctx.fillRect(lx, by - 14, len, 12);
+        ctx.strokeStyle = "#1a130d";
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(lx, by - 14, len, 12);
+        for (let px = lx + 6; px <= lx + len - 6; px += 28) {
+          ctx.fillStyle = "#614730";
+          ctx.fillRect(px - 3, by - wallH, 6, wallH);
+          ctx.strokeRect(px - 3, by - wallH, 6, wallH);
+        }
+        // Barbed wire coils
+        ctx.strokeStyle = "#9aa4ab";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let wx = lx; wx < lx + len; wx += 14) {
+          ctx.moveTo(wx, by - wallH + 6);
+          ctx.quadraticCurveTo(wx + 7, by - wallH - 6, wx + 14, by - wallH + 10);
+          ctx.moveTo(wx, by - wallH + 14);
+          ctx.quadraticCurveTo(wx + 7, by - wallH + 2, wx + 14, by - wallH + 18);
+        }
+        ctx.stroke();
+      } else {
+        // Manchurian mountain hideout sharpened log palisade
+        const postW = 11;
+        for (let px = lx; px < lx + len - 2; px += postW) {
+          const pw = Math.min(postW - 1, lx + len - px);
+          const ph = wallH + ((Math.floor(px / postW) % 3) - 1) * 3;
+          const pg = ctx.createLinearGradient(px, 0, px + pw, 0);
+          pg.addColorStop(0, "#75583c");
+          pg.addColorStop(0.55, "#543e29");
+          pg.addColorStop(1, "#2f2216");
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.moveTo(px, by);
+          ctx.lineTo(px, by - ph + 6);
+          ctx.lineTo(px + pw * 0.5, by - ph);
+          ctx.lineTo(px + pw, by - ph + 6);
+          ctx.lineTo(px + pw, by);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#1a130c";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+        // Horizontal lash timber beam
+        ctx.fillStyle = "#3f2e1e";
+        ctx.fillRect(lx, by - wallH * 0.45, len, 6);
+        ctx.strokeStyle = "#140e09";
+        ctx.strokeRect(lx, by - wallH * 0.45, len, 6);
+      }
+    } else {
+      // Vertical wall segment
+      const ty = Math.min(y1, y2);
+      const by = Math.max(y1, y2);
+      const hLen = by - ty;
+      const tw = w.thick;
+      const lx = x1 - tw * 0.5;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.30)";
+      ctx.fillRect(lx + tw - 2, ty - 4, 10, hLen + 8);
+
+      const g = ctx.createLinearGradient(lx, 0, lx + tw, 0);
+      if (isBrick) {
+        g.addColorStop(0, "#634f47");
+        g.addColorStop(0.5, "#453731");
+        g.addColorStop(1, "#241c19");
+      } else {
+        g.addColorStop(0, "#6e5237");
+        g.addColorStop(0.5, "#4b3724");
+        g.addColorStop(1, "#281d13");
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(lx, ty - wallH * 0.5, tw, hLen + wallH * 0.5);
+      ctx.strokeStyle = "#15100c";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(lx, ty - wallH * 0.5, tw, hLen + wallH * 0.5);
+
+      if (isBarbed) {
+        ctx.strokeStyle = "#9aa4ab";
+        ctx.lineWidth = 1.4;
+        for (let wy = ty; wy < by; wy += 16) {
+          ctx.beginPath();
+          ctx.ellipse(x1, wy, tw * 0.45, 6, 0.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawDebug(ctx, cam, viewW, viewH, entities) {
+    if (!debugMode) return;
+    ctx.save();
+    if (grid) {
+      const gx0 = Math.max(0, Math.floor(cam.x / CELL));
+      const gy0 = Math.max(0, Math.floor(cam.y / CELL));
+      const gx1 = Math.min(cols - 1, Math.ceil((cam.x + viewW) / CELL));
+      const gy1 = Math.min(rows - 1, Math.ceil((cam.y + viewH) / CELL));
+      ctx.fillStyle = "rgba(255, 165, 0, 0.20)";
+      for (let gy = gy0; gy <= gy1; gy++) {
+        for (let gx = gx0; gx <= gx1; gx++) {
+          if (grid[gy * cols + gx]) {
+            ctx.fillRect(gx * CELL + 2, gy * CELL + 2, CELL - 4, CELL - 4);
+          }
+        }
+      }
+    }
+    for (const c of colliders) {
+      ctx.fillStyle = "rgba(255, 45, 45, 0.24)";
+      ctx.strokeStyle = "rgba(255, 85, 85, 0.92)";
+      ctx.lineWidth = 2;
+      if (c.kind === "box") {
+        ctx.fillRect(c.x, c.y, c.w, c.h);
+        ctx.strokeRect(c.x, c.y, c.w, c.h);
+      } else if (c.kind === "circle") {
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (c.kind === "ellipse") {
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    for (const ent of entities || []) {
+      if (ent.dead) continue;
+      ctx.strokeStyle = "#5cff8d";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(ent.x, ent.y, ent.radius || 16, 0, Math.PI * 2); ctx.stroke();
+      if (ent.path && ent.path.length) {
+        ctx.strokeStyle = "rgba(80, 235, 255, 0.88)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ent.x, ent.y);
+        for (const wp of ent.path) ctx.lineTo(wp.x, wp.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  return {
+    CELL,
+    setDebug, getDebug,
+    getColliders, getWalls,
+    buildFromZone,
+    pointHitsAny, resolvePosition, moveWithSlide, findSafePoint,
+    hasLineOfSight, findPath,
+    drawWallSegment, drawDebug,
+  };
+})();
+</script>
+<script>// ===== 광야의 독립군 v3 — Spine식 2.5D 회화 파츠 분할 골격(Cutout Rig) 엔진 =====
+const RigRenderer = (() => {
+  // nativeFacing: +1 = sprite drawn facing RIGHT, -1 = sprite drawn facing LEFT
+  // atkStyle: "gun" | "mg" | "throw" | "pistol_heal" | "officer" | "vehicle" | "npc"
+  // muzzle: normalized (x, y) in source image where gun barrel tip sits
+  const META = {
+    // Heroes (face RIGHT)
+    hero_leader:      { nativeFacing:  1, wSide: "R", cxRatio: 0.36, atkStyle: "gun",         muzzle: { x: 0.94, y: 0.25 }, trail: "rgba(255, 224, 130, 0.92)" },
+    hero_sniper:      { nativeFacing:  1, wSide: "R", cxRatio: 0.36, atkStyle: "gun",         muzzle: { x: 0.95, y: 0.28 }, trail: "rgba(150, 232, 255, 0.92)" },
+    hero_bomber:      { nativeFacing:  1, wSide: "L", cxRatio: 0.49, atkStyle: "throw",       muzzle: { x: 0.16, y: 0.24 }, trail: "rgba(255, 152, 72, 0.92)" },
+    hero_medic:       { nativeFacing:  1, wSide: "R", cxRatio: 0.45, atkStyle: "pistol_heal", muzzle: { x: 0.90, y: 0.25 }, trail: "rgba(110, 240, 165, 0.90)" },
+    hero_intel:       { nativeFacing:  1, wSide: "R", cxRatio: 0.54, atkStyle: "gun",         muzzle: { x: 0.92, y: 0.37 }, trail: "rgba(255, 230, 135, 0.90)" },
+    hero_gunner:      { nativeFacing:  1, wSide: "R", cxRatio: 0.35, atkStyle: "mg",          muzzle: { x: 0.96, y: 0.37 }, trail: "rgba(255, 198, 90, 0.95)" },
+
+    // NPCs (face RIGHT / front)
+    npc_hong:         { nativeFacing:  1, wSide: "R", cxRatio: 0.50, atkStyle: "npc",         trail: "rgba(255,220,140,0.5)" },
+    npc_kim:          { nativeFacing:  1, wSide: "R", cxRatio: 0.50, atkStyle: "npc",         trail: "rgba(255,220,140,0.5)" },
+    npc_contact:      { nativeFacing:  1, wSide: "R", cxRatio: 0.50, atkStyle: "npc",         trail: "rgba(255,220,140,0.5)" },
+    npc_armorer:      { nativeFacing:  1, wSide: "R", cxRatio: 0.50, atkStyle: "npc",         trail: "rgba(255,220,140,0.5)" },
+
+    // Enemies (face LEFT)
+    enemy_scout:      { nativeFacing: -1, wSide: "L", cxRatio: 0.50, atkStyle: "gun",         muzzle: { x: 0.25, y: 0.42 }, trail: "rgba(255, 168, 98, 0.88)" },
+    enemy_infantry:   { nativeFacing: -1, wSide: "L", cxRatio: 0.63, atkStyle: "gun",         muzzle: { x: 0.05, y: 0.30 }, trail: "rgba(255, 160, 92, 0.90)" },
+    enemy_mp:         { nativeFacing: -1, wSide: "L", cxRatio: 0.60, atkStyle: "gun",         muzzle: { x: 0.14, y: 0.26 }, trail: "rgba(255, 148, 86, 0.90)" },
+    enemy_sniper:     { nativeFacing: -1, wSide: "L", cxRatio: 0.58, atkStyle: "gun",         muzzle: { x: 0.04, y: 0.33 }, trail: "rgba(255, 180, 100, 0.92)" },
+    enemy_grenadier:  { nativeFacing: -1, wSide: "L", cxRatio: 0.58, atkStyle: "throw",       muzzle: { x: 0.18, y: 0.32 }, trail: "rgba(255, 130, 62, 0.92)" },
+    enemy_officer:    { nativeFacing: -1, wSide: "L", cxRatio: 0.58, atkStyle: "officer",     muzzle: { x: 0.24, y: 0.26 }, trail: "rgba(255, 112, 82, 0.92)" },
+
+    // Bosses (face LEFT)
+    boss_bongodong:   { nativeFacing: -1, wSide: "L", cxRatio: 0.46, atkStyle: "officer",     muzzle: { x: 0.08, y: 0.22 }, trail: "rgba(255, 96, 68, 0.95)" },
+    boss_cheongsanri: { nativeFacing: -1, wSide: "L", cxRatio: 0.55, atkStyle: "vehicle",     muzzle: { x: 0.04, y: 0.44 }, trail: "rgba(255, 178, 72, 0.96)" },
+    boss_gyeongseong: { nativeFacing: -1, wSide: "L", cxRatio: 0.51, atkStyle: "officer",     muzzle: { x: 0.14, y: 0.58 }, trail: "rgba(255, 90, 76, 0.95)" },
+  };
+
+  const rigCache = {};
+
+  function makePartCanvas(img, x0, y0, x1, y1, fL, fR, fT, fB) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const rx0 = Math.max(0, Math.floor(x0));
+    const ry0 = Math.max(0, Math.floor(y0));
+    const rx1 = Math.min(W, Math.ceil(x1));
+    const ry1 = Math.min(H, Math.ceil(y1));
+    const pw = Math.max(2, rx1 - rx0);
+    const ph = Math.max(2, ry1 - ry0);
+    const c = document.createElement("canvas");
+    c.width = pw;
+    c.height = ph;
+    const g = c.getContext("2d");
+    g.drawImage(img, rx0, ry0, pw, ph, 0, 0, pw, ph);
+
+    g.globalCompositeOperation = "destination-out";
+    if (fL > 0) {
+      const gr = g.createLinearGradient(0, 0, fL, 0);
+      gr.addColorStop(0, "rgba(0,0,0,1)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, fL, ph);
+    }
+    if (fR > 0) {
+      const gr = g.createLinearGradient(pw - fR, 0, pw, 0);
+      gr.addColorStop(0, "rgba(0,0,0,0)");
+      gr.addColorStop(1, "rgba(0,0,0,1)");
+      g.fillStyle = gr;
+      g.fillRect(pw - fR, 0, fR, ph);
+    }
+    if (fT > 0) {
+      const gr = g.createLinearGradient(0, 0, 0, fT);
+      gr.addColorStop(0, "rgba(0,0,0,1)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, pw, fT);
+    }
+    if (fB > 0) {
+      const gr = g.createLinearGradient(0, ph - fB, 0, ph);
+      gr.addColorStop(0, "rgba(0,0,0,0)");
+      gr.addColorStop(1, "rgba(0,0,0,1)");
+      g.fillStyle = gr;
+      g.fillRect(0, ph - fB, pw, fB);
+    }
+    g.globalCompositeOperation = "source-over";
+    return { canvas: c, ox: rx0, oy: ry0, w: pw, h: ph };
+  }
+
+  function getRig(spriteKey, img) {
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    if (rigCache[spriteKey]) return rigCache[spriteKey];
+
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const meta = META[spriteKey] || { nativeFacing: 1, wSide: "R", cxRatio: 0.5, atkStyle: "gun", muzzle: { x: 0.9, y: 0.3 }, trail: "rgba(255,215,120,0.9)" };
+    const cx = W * (meta.cxRatio || 0.5);
+
+    // Special 3-part armored vehicle rig for boss_cheongsanri
+    if (meta.atkStyle === "vehicle") {
+      const rig = {
+        W, H, cx, meta, isVehicle: true,
+        pivots: {
+          chassis:   { x: cx, y: H * 0.85 },
+          turret:    { x: W * 0.42, y: H * 0.46 },
+          commander: { x: W * 0.64, y: H * 0.38 },
+        },
+        parts: {
+          chassis:   makePartCanvas(img, W * 0.24, H * 0.30, W, H, 10, 0, 12, 0),
+          turret:    makePartCanvas(img, 0, H * 0.30, W * 0.52, H * 0.66, 0, 14, 8, 8),
+          commander: makePartCanvas(img, W * 0.44, 0, W * 0.88, H * 0.42, 10, 10, 0, 12),
+        },
+      };
+      rigCache[spriteKey] = rig;
+      return rig;
+    }
+
+    // Humanoid 8-part Spine-style cutout rig
+    const neckY = H * 0.22;
+    const shY   = H * 0.29;
+    const hipY  = H * 0.57;
+    const kneeY = H * 0.77;
+    const shOff = H * 0.11;
+    const hipOff = H * 0.085;
+    const kneeOff = H * 0.11;
+
+    // For rifle/gun sprites, keep weapon barrel attached cleanly to the forward weapon arm!
+    const isGunRight = meta.wSide === "R" && (meta.atkStyle === "gun" || meta.atkStyle === "mg" || meta.atkStyle === "pistol_heal");
+    const isGunLeft  = meta.wSide === "L" && (meta.atkStyle === "gun" || meta.atkStyle === "mg" || meta.atkStyle === "officer");
+
+    const armLX1 = isGunLeft  ? Math.min(W, cx + H * 0.05) : Math.max(4, cx - H * 0.05);
+    const armRX0 = isGunRight ? Math.max(0, cx - H * 0.05) : Math.min(W - 4, cx + H * 0.05);
+
+    const rig = {
+      W, H, cx, meta, isVehicle: false,
+      pivots: {
+        head:  { x: cx, y: neckY },
+        torso: { x: cx, y: hipY },
+        armL:  { x: cx - shOff, y: shY },
+        armR:  { x: cx + shOff, y: shY },
+        hipL:  { x: cx - hipOff, y: hipY },
+        hipR:  { x: cx + hipOff, y: hipY },
+        kneeL: { x: cx - kneeOff, y: kneeY },
+        kneeR: { x: cx + kneeOff, y: kneeY },
+      },
+      parts: {
+        head:   makePartCanvas(img, cx - H * 0.22, 0, cx + H * 0.22, H * 0.265, 10, 10, 0, 12),
+        torso:  makePartCanvas(img, cx - H * 0.185, H * 0.19, cx + H * 0.185, H * 0.63, 14, 14, 10, 14),
+        armL:   makePartCanvas(img, 0, H * 0.04, armLX1, H * 0.72, 0, 16, 0, 10),
+        armR:   makePartCanvas(img, armRX0, H * 0.04, W, H * 0.74, 16, 0, 0, 10),
+        thighL: makePartCanvas(img, 0, H * 0.51, cx + H * 0.03, H * 0.80, 0, 10, 12, 12),
+        shinL:  makePartCanvas(img, 0, H * 0.73, cx + H * 0.035, H, 0, 10, 12, 0),
+        thighR: makePartCanvas(img, cx - H * 0.03, H * 0.51, W, H * 0.80, 10, 0, 12, 12),
+        shinR:  makePartCanvas(img, cx - H * 0.035, H * 0.73, W, H, 10, 0, 12, 0),
+      },
+    };
+    rigCache[spriteKey] = rig;
+    return rig;
+  }
+
+  function drawPart(ctx, part, pivX, pivY, tx, ty, rot, sx, sy, filterStr) {
+    ctx.save();
+    ctx.translate(tx, ty);
+    if (rot) ctx.rotate(rot);
+    if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+    if (filterStr) ctx.filter = filterStr;
+    ctx.drawImage(part.canvas, part.ox - pivX, part.oy - pivY);
+    if (filterStr) ctx.filter = "none";
+    ctx.restore();
+  }
+
+  function drawMuzzleStar(ctx, mx, my, radius, intensity, color) {
+    if (intensity <= 0.05) return;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.globalAlpha = Math.min(1, intensity);
+    // Outer warm bloom
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 1.4);
+    g.addColorStop(0, "rgba(255,255,245,0.98)");
+    g.addColorStop(0.35, color || "rgba(255,212,110,0.92)");
+    g.addColorStop(1, "rgba(255,140,40,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4-point crisp flash spikes
+    ctx.fillStyle = "#fffbe6";
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const r = i % 2 === 0 ? radius * 1.15 : radius * 0.30;
+      const px = Math.cos(ang) * r;
+      const py = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCharacter(ctx, opts) {
+    const img = opts.img;
+    const rig = getRig(opts.sprite, img);
+    const x = opts.x, y = opts.y;
+    const drawH = opts.drawH || 94;
+    const viewDir = opts.dir || "side"; // "side" | "down" | "up"
+    const facing = opts.facing >= 0 ? 1 : -1;
+    const moving = !!opts.moving;
+    const walkPhase = opts.walkPhase || 0;
+    const animT = opts.animTime || 0;
+    const attackProg = opts.attackProg || 0;
+    const isAttacking = opts.isAttacking && attackProg > 0 && attackProg < 1;
+    const hitFlash = opts.hitFlash || 0;
+    const healAnim = opts.healAnim || 0;
+    const dead = !!opts.dead;
+    const deathProg = opts.deathProg || 0;
+    const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+
+    // 1) Dynamic Ground Contact Shadow
+    const bob = moving ? Math.abs(Math.sin(walkPhase)) * 5.0 : Math.sin(animT * 3.0 + x * 0.05) * 1.1;
+    const stride = moving ? Math.sin(walkPhase) : 0;
+    const strideCos = moving ? Math.cos(walkPhase) : 0;
+    const shadowScale = Math.max(0.76, 1 - bob * 0.022);
+    const baseShadowR = rig && rig.isVehicle ? drawH * 0.48 : drawH * 0.27;
+
+    ctx.save();
+    ctx.globalAlpha = alpha * (dead ? Math.max(0.18, 1 - deathProg * 0.65) : 1);
+    const sg = ctx.createRadialGradient(x, y + 2, 2, x, y + 2, baseShadowR * shadowScale);
+    sg.addColorStop(0, "rgba(0, 0, 0, 0.56)");
+    sg.addColorStop(0.65, "rgba(0, 0, 0, 0.28)");
+    sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.ellipse(
+      x + (dead ? facing * deathProg * 16 : 0),
+      y + 2,
+      (dead ? baseShadowR * 1.35 : baseShadowR) * shadowScale,
+      (dead ? 12 : (rig && rig.isVehicle ? 16 : 10)) * shadowScale,
+      0, 0, Math.PI * 2
+    );
+    ctx.fill();
+
+    // Foot shadows shifting with stride
+    if (moving && !dead && !(rig && rig.isVehicle)) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+      const fs = stride * (viewDir === "side" ? 13 : 6);
+      ctx.beginPath();
+      ctx.ellipse(x + fs, y + 3, 7, 3.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(x - fs, y + 2, 7, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (!rig) return;
+
+    const unitScale = drawH / rig.H;
+    const m = rig.meta;
+    const flipX = viewDir === "side" ? (facing * (m.nativeFacing || 1)) : 1;
+    const baseFilter = hitFlash > 0.08
+      ? "brightness(" + (1 + hitFlash * 0.95).toFixed(2) + ") saturate(1.25)"
+      : (viewDir === "up" ? "brightness(0.84) contrast(1.06)" : "");
+
+    // ===== SPECIAL VEHICLE RIG (boss_cheongsanri Armored Twin-Gun Car) =====
+    if (rig.isVehicle) {
+      const rumble = moving ? Math.sin(animT * 28) * 1.8 : Math.sin(animT * 10) * 0.5;
+      let gunKick = 0, flashInt = 0;
+      if (isAttacking) {
+        if (attackProg < 0.35) {
+          const t = attackProg / 0.35;
+          gunKick = Math.sin(t * Math.PI) * 14;
+          flashInt = Math.sin(t * Math.PI);
+        } else if (attackProg < 0.70) {
+          const t = (attackProg - 0.35) / 0.35;
+          gunKick = Math.sin(t * Math.PI) * 14;
+          flashInt = Math.sin(t * Math.PI);
+        }
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y - Math.abs(rumble));
+      if (dead) {
+        const dp = Math.min(1, deathProg);
+        ctx.rotate(facing * dp * 0.25);
+        ctx.globalAlpha = Math.max(0.15, alpha * (1 - dp * 0.7));
+      }
+      ctx.scale(flipX * unitScale, unitScale);
+      ctx.translate(0, -rig.H);
+
+      const P = rig.pivots;
+      drawPart(ctx, rig.parts.commander, P.commander.x, P.commander.y, P.commander.x - rig.cx, P.commander.y + Math.sin(animT * 3) * 2.5, Math.sin(animT * 2.2) * 0.04, 1, 1, baseFilter);
+      drawPart(ctx, rig.parts.chassis, P.chassis.x, P.chassis.y, P.chassis.x - rig.cx, P.chassis.y, moving ? Math.sin(animT * 14) * 0.015 : 0, 1, 1, baseFilter);
+      // Twin gun turret kicks back along +X in native left-facing space
+      drawPart(ctx, rig.parts.turret, P.turret.x, P.turret.y, P.turret.x - rig.cx + gunKick, P.turret.y, -gunKick * 0.004, 1, 1, baseFilter);
+
+      if (flashInt > 0.1 && m.muzzle) {
+        const mx = m.muzzle.x * rig.W - rig.cx;
+        const my = m.muzzle.y * rig.H;
+        drawMuzzleStar(ctx, mx, my - 8, 28, flashInt, m.trail);
+        drawMuzzleStar(ctx, mx + 4, my + 10, 24, flashInt * 0.9, m.trail);
+      }
+      ctx.restore();
+      return;
+    }
+
+    // ===== HUMANOID 8-PART SKELETAL RIG =====
+    let sqX = moving ? 1 + Math.cos(walkPhase * 2) * 0.036 : 1 + Math.sin(animT * 3.1 + x) * 0.014;
+    let sqY = moving ? 1 - Math.cos(walkPhase * 2) * 0.036 : 1 - Math.sin(animT * 3.1 + x) * 0.014;
+    let bodyTilt = moving ? (viewDir === "side" ? 0.075 : stride * 0.045) : 0;
+    let kickX = 0;
+
+    if (hitFlash > 0.05) {
+      bodyTilt -= 0.22 * hitFlash;
+      sqX *= 1 + hitFlash * 0.08;
+      sqY *= 1 - hitFlash * 0.08;
+    }
+
+    // Attack choreography tailored to gun / mg / throw / pistol_heal / officer!
+    let atkArmRot = 0;
+    let offArmRot = 0;
+    let muzzleFlash = 0;
+    let strikeGlow = 0;
+    const style = m.atkStyle || "gun";
+
+    if (isAttacking) {
+      const p = attackProg;
+      if (style === "throw") {
+        // Grenade / mortar throw arc: wind-up -> explosive whip -> follow-through
+        if (p < 0.30) {
+          const t = p / 0.30;
+          atkArmRot = -1.25 * t;
+          bodyTilt -= 0.16 * t;
+          kickX = -5 * t;
+        } else if (p < 0.62) {
+          const t = (p - 0.30) / 0.32;
+          const ease = 1 - Math.pow(1 - t, 2.2);
+          atkArmRot = -1.25 + 2.35 * ease;
+          bodyTilt += 0.20 * ease;
+          kickX = -5 + 16 * ease;
+          strikeGlow = Math.sin(t * Math.PI);
+        } else {
+          const t = (p - 0.62) / 0.38;
+          atkArmRot = 1.10 * (1 - t);
+          kickX = 11 * (1 - t);
+        }
+      } else if (style === "officer") {
+        // Pistol shot + officer saber flourish
+        if (p < 0.22) {
+          const t = p / 0.22;
+          atkArmRot = -0.35 * t;
+          bodyTilt -= 0.08 * t;
+        } else if (p < 0.52) {
+          const t = (p - 0.22) / 0.30;
+          atkArmRot = -0.35 + 1.05 * Math.sin(t * Math.PI * 0.85);
+          bodyTilt += 0.14 * Math.sin(t * Math.PI);
+          kickX = -6 * Math.sin(t * Math.PI);
+          muzzleFlash = Math.sin(t * Math.PI);
+          strikeGlow = Math.sin(t * Math.PI) * 0.8;
+        } else {
+          const t = (p - 0.52) / 0.48;
+          atkArmRot = 0.35 * (1 - t);
+        }
+      } else {
+        // Gun / MG / Pistol: aim brace -> crisp recoil kick + muzzle flash -> smooth recovery
+        if (p < 0.16) {
+          const t = p / 0.16;
+          atkArmRot = -0.05 * t;
+          bodyTilt += 0.05 * t;
+        } else if (p < 0.48) {
+          const t = (p - 0.16) / 0.32;
+          const kick = Math.sin(t * Math.PI);
+          const mult = style === "mg" ? 1.35 : 1.0;
+          atkArmRot = -0.30 * kick * mult;
+          bodyTilt -= 0.14 * kick * mult;
+          kickX = -7 * kick * mult;
+          sqX *= 1 + 0.05 * kick;
+          sqY *= 1 - 0.04 * kick;
+          muzzleFlash = style === "mg" ? (0.55 + 0.45 * Math.abs(Math.sin(t * Math.PI * 3))) : kick;
+        } else {
+          const t = (p - 0.48) / 0.52;
+          atkArmRot = -0.08 * (1 - t);
+        }
+      }
+    }
+
+    // Medic heal gesture (raises medical kit / arm with emerald glow)
+    if (healAnim > 0.05) {
+      offArmRot = -0.85 * Math.sin(healAnim * Math.PI);
+      bodyTilt += 0.06 * Math.sin(healAnim * Math.PI);
+    }
+
+    // Leg & arm skeletal angles
+    const hipSwing = moving ? stride * 0.62 : 0; // +/- 35 deg unmistakable stride!
+    const lLegAng = hipSwing;
+    const rLegAng = -hipSwing;
+    const lKneeBend = moving ? Math.max(0.06, (strideCos * 0.5 + 0.5) * 0.76) : 0;
+    const rKneeBend = moving ? Math.max(0.06, (-strideCos * 0.5 + 0.5) * 0.76) : 0;
+
+    const baseArmL = moving ? -stride * 0.40 : Math.sin(animT * 2.5 + x * 0.04) * 0.05;
+    const baseArmR = moving ?  stride * 0.40 : Math.sin(animT * 2.5 + x * 0.04 + 1.2) * 0.05;
+
+    // Weapon arm gets attack rotation; off-arm gets counter-swing or heal gesture
+    const isRightWeapon = m.wSide === "R";
+    const armRRot = isRightWeapon
+      ? (isAttacking ? atkArmRot : baseArmR * 0.55)
+      : (healAnim > 0.05 ? offArmRot : baseArmR);
+    const armLRot = !isRightWeapon
+      ? (isAttacking ? -atkArmRot : baseArmL * 0.55)
+      : (healAnim > 0.05 ? offArmRot : baseArmL);
+
+    const headBobRot = moving ? -stride * 0.055 : Math.sin(animT * 2.3 + x) * 0.03;
+    const breatheY = moving ? Math.sin(walkPhase * 2) * 2.0 : Math.sin(animT * 3.0 + x * 0.04) * 2.3;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x + (viewDir === "side" ? facing * kickX : 0), y - bob);
+
+    if (dead) {
+      const dp = Math.min(1, deathProg);
+      ctx.translate(0, dp * 14);
+      ctx.rotate(facing * dp * 1.44);
+    } else {
+      ctx.rotate(viewDir === "side" ? facing * bodyTilt : bodyTilt);
+    }
+
+    ctx.scale(flipX * unitScale * sqX, unitScale * sqY);
+    ctx.translate(0, -rig.H);
+
+    const farFilter = hitFlash > 0.08 ? baseFilter : "brightness(0.74)";
+    const P = rig.pivots;
+    const parts = rig.parts;
+
+    function renderPaintedLeg(thighPart, shinPart, hipPiv, kneePiv, hipAng, kneeBend, depthFilter, stepScale) {
+      const hx = hipPiv.x - rig.cx;
+      const hy = hipPiv.y;
+      const dxK = kneePiv.x - hipPiv.x;
+      const dyK = kneePiv.y - hipPiv.y;
+      const cosA = Math.cos(hipAng), sinA = Math.sin(hipAng);
+      const kx = hx + dxK * cosA - dyK * sinA;
+      const ky = hy + dxK * sinA + dyK * cosA;
+
+      const s = stepScale || 1;
+      const liftY = viewDir === "side" ? 0 : -Math.max(0, -hipAng) * 13;
+
+      drawPart(ctx, thighPart, hipPiv.x, hipPiv.y, hx, hy + liftY * 0.5, viewDir === "side" ? hipAng : hipAng * 0.22, s, s, depthFilter);
+      drawPart(ctx, shinPart, kneePiv.x, kneePiv.y, kx, ky + liftY, viewDir === "side" ? (hipAng + kneeBend) : hipAng * 0.12, s, s, depthFilter);
+    }
+
+    // Back arm behind torso (for right-facing sprites armL is back; for left-facing sprites armR is back!)
+    if (isRightWeapon) {
+      drawPart(ctx, parts.armL, P.armL.x, P.armL.y, P.armL.x - rig.cx, P.armL.y + breatheY, armLRot, 1, 1, farFilter);
+    } else {
+      drawPart(ctx, parts.armR, P.armR.x, P.armR.y, P.armR.x - rig.cx, P.armR.y + breatheY, armRRot, 1, 1, farFilter);
+    }
+
+    // Back leg then front leg
+    if (lLegAng <= rLegAng) {
+      renderPaintedLeg(parts.thighL, parts.shinL, P.hipL, P.kneeL, lLegAng, lKneeBend, farFilter, viewDir === "side" ? 1 : 0.96);
+      renderPaintedLeg(parts.thighR, parts.shinR, P.hipR, P.kneeR, rLegAng, rKneeBend, baseFilter, viewDir === "side" ? 1 : 1.03);
+    } else {
+      renderPaintedLeg(parts.thighR, parts.shinR, P.hipR, P.kneeR, rLegAng, rKneeBend, farFilter, viewDir === "side" ? 1 : 0.96);
+      renderPaintedLeg(parts.thighL, parts.shinL, P.hipL, P.kneeL, lLegAng, lKneeBend, baseFilter, viewDir === "side" ? 1 : 1.03);
+    }
+
+    // Torso & Head
+    drawPart(ctx, parts.torso, P.torso.x, P.torso.y, 0, P.torso.y + breatheY * 0.7, 0, 1, 1, baseFilter);
+    drawPart(ctx, parts.head, P.head.x, P.head.y, 0, P.head.y + breatheY, headBobRot, 1, 1, baseFilter);
+
+    // Front / Weapon arm in front of torso
+    if (isRightWeapon) {
+      drawPart(ctx, parts.armR, P.armR.x, P.armR.y, P.armR.x - rig.cx, P.armR.y + breatheY, armRRot, 1, 1, baseFilter);
+    } else {
+      drawPart(ctx, parts.armL, P.armL.x, P.armL.y, P.armL.x - rig.cx, P.armL.y + breatheY, armLRot, 1, 1, baseFilter);
+    }
+
+    // (Back-view depth shading is applied cleanly via per-part filter with zero bounding-box artifacts)
+
+    // Muzzle flash right at the gun tip!
+    if (muzzleFlash > 0.08 && m.muzzle) {
+      const mx = m.muzzle.x * rig.W - rig.cx;
+      const my = m.muzzle.y * rig.H + breatheY;
+      drawMuzzleStar(ctx, mx, my, style === "mg" ? 30 : 24, muzzleFlash, m.trail);
+    }
+
+    // Throw / officer slash arc
+    if (strikeGlow > 0.08) {
+      ctx.save();
+      const sideSign = isRightWeapon ? 1 : -1;
+      const sx = sideSign * (rig.H * 0.14);
+      const sy = P.armR.y + rig.H * 0.04;
+      const rad = rig.H * 0.44;
+      const tg = ctx.createRadialGradient(sx, sy, rad * 0.35, sx, sy, rad * 1.1);
+      tg.addColorStop(0, "rgba(255,255,255,0)");
+      tg.addColorStop(0.65, m.trail);
+      tg.addColorStop(1, "rgba(255,255,255,0.9)");
+      ctx.fillStyle = tg;
+      ctx.globalAlpha = strikeGlow * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      if (sideSign > 0) ctx.arc(sx, sy, rad, -1.2, 0.85);
+      else ctx.arc(sx, sy, rad, Math.PI - 0.85, Math.PI + 1.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Medic heal aura cross
+    if (healAnim > 0.08) {
+      ctx.save();
+      ctx.globalAlpha = Math.sin(healAnim * Math.PI) * 0.9;
+      ctx.fillStyle = "#6ef0a5";
+      ctx.fillRect(-16, rig.H * 0.06, 32, 8);
+      ctx.fillRect(-4, rig.H * 0.06 - 12, 8, 32);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // Hero occlusion silhouette (golden outline when behind cabin roof / pine tree / wall)
+  function drawSilhouette(ctx, x, y, sc) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc || 1, sc || 1);
+    ctx.strokeStyle = "rgba(255, 224, 130, 0.65)";
+    ctx.fillStyle = "rgba(255, 214, 110, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -72, 10, 0, Math.PI * 2);
+    ctx.moveTo(-14, -58);
+    ctx.lineTo(14, -58);
+    ctx.lineTo(11, -24);
+    ctx.lineTo(13, -2);
+    ctx.lineTo(-13, -2);
+    ctx.lineTo(-11, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  return { META, drawCharacter, drawSilhouette };
+})();
+</script>
 <script>/* ============================================================================
  * [광야의 독립군] v2 실시간 2.5D 쿼터뷰 MMORPG 필드 엔진 (WorldEngine)
  * ============================================================================ */
@@ -1556,6 +2820,7 @@ const WorldEngine = (() => {
   function loadZone(zoneId, spawnOverride) {
     const z = GAME_DATA.zones[zoneId] || GAME_DATA.zones.base;
     zone = z;
+    CollisionNav.buildFromZone(z);
     focusEnemyUid = null;
     bossEntity = null;
     bossTriggered = false;
@@ -1577,9 +2842,10 @@ const WorldEngine = (() => {
         if (!def) return;
         const ang = (idx / Math.max(1, spz.enemies.length)) * Math.PI * 2 + 0.4;
         const dist = 35 + (idx % 3) * 26;
-        const ex = clamp(spz.x + Math.cos(ang) * dist, 90, z.width - 90);
-        const ey = clamp(spz.y + Math.sin(ang) * dist, 90, z.height - 90);
-        enemies.push(makeEnemy(uidSeq++, def, spz.id, ex, ey, false));
+        const rx = clamp(spz.x + Math.cos(ang) * dist, 90, z.width - 90);
+        const ry = clamp(spz.y + Math.sin(ang) * dist, 90, z.height - 90);
+        const safeE = CollisionNav.findSafePoint(rx, ry, 18);
+        enemies.push(makeEnemy(uidSeq++, def, spz.id, safeE.x, safeE.y, false));
       });
     }
 
@@ -1605,9 +2871,11 @@ const WorldEngine = (() => {
     return {
       uid, def, spawnId, homeX: x, homeY: y,
       x, y, hp: def.hp, maxHp: def.hp,
-      facing: -1, vx: 0, vy: 0, walkT: Math.random() * 6,
+      facing: -1, dir: "side", vx: 0, vy: 0, walkT: Math.random() * 6, walkPhase: Math.random() * 6,
       recoil: 0, hitFlash: 0, fireCd: 0.6 + Math.random() * 0.8,
+      isAttacking: false, attackProg: 0, attackDur: 0.44, deathProg: 0,
       state: "patrol", patrolX: x, patrolY: y, patrolWait: 1 + Math.random() * 2,
+      path: [], pathTimer: 0, stuckT: 0, radius: isBoss ? 24 : 16,
       stunT: 0, burnT: 0, burnTick: 0, aggroPop: 0,
       dead: false, fadeT: 0, respawnT: 0,
       isBoss: !!isBoss, bossPatternCd: 2.8, patternIdx: 0,
@@ -1635,14 +2903,18 @@ const WorldEngine = (() => {
       const off = offsets[idx] || { ox: 0, oy: 40 };
       const maxHp = Math.round(stats.hp);
       const hp = (fullHeal || !prev) ? maxHp : Math.min(maxHp, Math.max(1, prev.hp));
+      const sx = clamp(baseX + off.ox, 70, (zone ? zone.width : 1280) - 70);
+      const sy = clamp(baseY + off.oy, 70, (zone ? zone.height : 960) - 70);
+      const safeP = zone ? CollisionNav.findSafePoint(sx, sy, idx === 0 ? 17 : 15) : { x: sx, y: sy };
       return {
         id: cid, comp, stats, slot: idx,
-        x: clamp(baseX + off.ox, 70, (zone ? zone.width : 1280) - 70),
-        y: clamp(baseY + off.oy, 70, (zone ? zone.height : 960) - 70),
+        x: safeP.x, y: safeP.y,
         hp, maxHp,
         shield: 0, shieldT: 0, atkBuffT: 0,
-        facing: 1, vx: 0, vy: 0, walkT: idx * 1.1,
+        facing: 1, dir: "side", vx: 0, vy: 0, walkT: idx * 1.1, walkPhase: idx * 1.1,
         recoil: 0, hitFlash: 0, fireCd: 0.25 + idx * 0.15,
+        isAttacking: false, attackProg: 0, attackDur: 0.40, healAnim: 0, deathProg: 0,
+        path: [], pathTimer: 0, stuckT: 0, radius: idx === 0 ? 17 : 15,
         cd: prev ? Math.min(prev.cd, comp.skill.cooldown) : 0,
         maxCd: comp.skill.cooldown,
         dead: false, respawnT: 0,
@@ -1698,56 +2970,54 @@ const WorldEngine = (() => {
       hero.vx = mx * spd;
       hero.vy = my * spd;
       if (Math.hypot(hero.vx, hero.vy) > 8) {
-        moveWithCollisions(hero, hero.vx * dt, hero.vy * dt, 20);
-        hero.walkT += dt * 11;
-        if (Math.abs(hero.vx) > 6) hero.facing = hero.vx > 0 ? 1 : -1;
-        if (Math.random() < dt * 9) {
-          particles.push({
-            kind: "dust", x: hero.x + (Math.random() - 0.5) * 14, y: hero.y + 2,
-            vx: (Math.random() - 0.5) * 16, vy: -8 - Math.random() * 10,
-            r: 3 + Math.random() * 3, life: 0.45, maxLife: 0.45,
-            color: zone.weather === "snow" ? "rgba(220,235,248,0.55)" : "rgba(180,152,118,0.45)",
-          });
-        }
+        const moved = moveEntityWithSlide(hero, hero.vx * dt, hero.vy * dt, hero.radius || 17);
+        updateLocomotion(hero, hero.vx, hero.vy, moved, dt);
       } else {
         hero.vx = 0; hero.vy = 0;
       }
     }
 
-    // 2. Companions follow in MMORPG formation
+    // 2. Companions follow in MMORPG formation using A* pathfinding around cabins/walls/rocks!
     const formOffsets = [
       { ox: 0, oy: 0 },
-      { ox: -48, oy: 26 },
-      { ox: 48, oy: 26 },
-      { ox: 0, oy: 54 },
+      { ox: -52, oy: 28 },
+      { ox: 52, oy: 28 },
+      { ox: 0, oy: 56 },
     ];
     for (let i = 1; i < party.length; i++) {
       const m = party[i];
       if (m.dead) {
+        m.deathProg = Math.min(1, (m.deathProg || 0) + dt * 2.4);
         m.respawnT -= dt;
         if (m.respawnT <= 0) {
-          m.dead = false;
+          m.dead = false; m.deathProg = 0;
           m.hp = Math.round(m.maxHp * 0.5);
-          m.x = hero.x + formOffsets[i].ox;
-          m.y = hero.y + formOffsets[i].oy;
+          const sp = CollisionNav.findSafePoint(hero.x + formOffsets[i].ox, hero.y + formOffsets[i].oy, m.radius || 15);
+          m.x = sp.x; m.y = sp.y; m.path = []; m.stuckT = 0;
           addEffect({ kind: "ring", x: m.x, y: m.y, r: 8, maxR: 36, dur: 0.4, color: "#4cb97a" });
         }
         continue;
       }
       const off = formOffsets[i] || { ox: 0, oy: 48 };
-      const tx = clamp(hero.x + off.ox * (hero.facing >= 0 ? 1 : -1) * 0.85, 65, zone.width - 65);
-      const ty = clamp(hero.y + off.oy, 65, zone.height - 65);
-      const dx = tx - m.x, dy = ty - m.y;
-      const d = Math.hypot(dx, dy);
-      if (d > 14) {
-        const cSpd = Math.min(235, (m.stats.spd || 190) * (d > 110 ? 1.25 : 1.0));
-        m.vx = (dx / d) * cSpd;
-        m.vy = (dy / d) * cSpd;
-        moveWithCollisions(m, m.vx * dt, m.vy * dt, 18);
-        m.walkT += dt * 11;
-        if (Math.abs(m.vx) > 6) m.facing = m.vx > 0 ? 1 : -1;
+      const rawTx = clamp(hero.x + off.ox * (hero.facing >= 0 ? 1 : -1) * 0.85, 65, zone.width - 65);
+      const rawTy = clamp(hero.y + off.oy, 65, zone.height - 65);
+      const goal = CollisionNav.findSafePoint(rawTx, rawTy, m.radius || 15);
+      const dGoal = Math.hypot(goal.x - m.x, goal.y - m.y);
+
+      if (dGoal > 480 || m.stuckT > 2.6) {
+        const sp = CollisionNav.findSafePoint(hero.x + off.ox * 0.7, hero.y + off.oy * 0.7, m.radius || 15);
+        m.x = sp.x; m.y = sp.y; m.path = []; m.stuckT = 0;
+        addEffect({ kind: "ring", x: m.x, y: m.y, r: 6, maxR: 28, dur: 0.35, color: "#9ee8ff" });
+        continue;
+      }
+
+      if (dGoal > 18) {
+        const cSpd = Math.min(240, (m.stats.spd || 190) * (dGoal > 110 ? 1.26 : 1.0));
+        const moved = steerAlongPath(m, goal.x, goal.y, cSpd, dt, m.radius || 15);
+        if (moved < 0.8) m.stuckT += dt;
+        else m.stuckT = Math.max(0, m.stuckT - dt * 2);
       } else {
-        m.vx = 0; m.vy = 0;
+        m.vx = 0; m.vy = 0; m.path = []; m.stuckT = 0;
       }
     }
 
@@ -1756,6 +3026,11 @@ const WorldEngine = (() => {
       if (m.cd > 0) m.cd = Math.max(0, m.cd - dt);
       if (m.recoil > 0) m.recoil = Math.max(0, m.recoil - dt * 5);
       if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt * 4);
+      if (m.healAnim > 0) m.healAnim = Math.max(0, m.healAnim - dt * 1.4);
+      if (m.isAttacking) {
+        m.attackProg += dt / (m.attackDur || 0.40);
+        if (m.attackProg >= 1) { m.isAttacking = false; m.attackProg = 0; }
+      }
       if (m.shieldT > 0) { m.shieldT -= dt; if (m.shieldT <= 0) m.shield = 0; }
       if (m.atkBuffT > 0) m.atkBuffT -= dt;
       if (zone.safe && !m.dead && m.hp < m.maxHp) {
@@ -1806,7 +3081,8 @@ const WorldEngine = (() => {
     // 5. Enemies AI (patrol, aggro, fire, boss telegraphs, respawn)
     for (const en of enemies) {
       if (en.dead) {
-        if (en.fadeT < 1) en.fadeT = Math.min(1, en.fadeT + dt * 2.2);
+        en.deathProg = Math.min(1, (en.deathProg || 0) + dt * 2.5);
+        if (en.deathProg >= 0.65 && en.fadeT < 1) en.fadeT = Math.min(1, en.fadeT + dt * 1.6);
         if (!en.isBoss) {
           en.respawnT -= dt;
           if (en.respawnT <= 0 && Math.hypot(hero.x - en.homeX, hero.y - en.homeY) > 360) {
@@ -1819,6 +3095,10 @@ const WorldEngine = (() => {
 
       if (en.recoil > 0) en.recoil = Math.max(0, en.recoil - dt * 5);
       if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt * 4.5);
+      if (en.isAttacking) {
+        en.attackProg += dt / (en.attackDur || 0.44);
+        if (en.attackProg >= 1) { en.isAttacking = false; en.attackProg = 0; }
+      }
       if (en.aggroPop > 0) en.aggroPop = Math.max(0, en.aggroPop - dt);
       if (en.burnT > 0) {
         en.burnT -= dt; en.burnTick -= dt;
@@ -1853,12 +3133,8 @@ const WorldEngine = (() => {
               en.patrolWait = 1.4 + Math.random() * 2.2;
             }
           } else {
-            const pSpd = (en.def.spd || 90) * 0.45;
-            en.vx = ((en.patrolX - en.x) / pd) * pSpd;
-            en.vy = ((en.patrolY - en.y) / pd) * pSpd;
-            moveWithCollisions(en, en.vx * dt, en.vy * dt, 18);
-            en.walkT += dt * 7;
-            if (Math.abs(en.vx) > 4) en.facing = en.vx > 0 ? 1 : -1;
+            const pSpd = (en.def.spd || 90) * 0.48;
+            steerAlongPath(en, en.patrolX, en.patrolY, pSpd, dt, en.radius || 16);
           }
         }
       } else {
@@ -1874,15 +3150,14 @@ const WorldEngine = (() => {
         en.facing = dx >= 0 ? 1 : -1;
 
         const prefRange = (en.def.range || 220) * 0.78;
-        if (d > prefRange) {
+        const hasLOS = CollisionNav.hasLineOfSight(en.x, en.y, tgt.x, tgt.y, 12);
+        if (d > prefRange || !hasLOS) {
           const eSpd = en.def.spd || 92;
-          en.vx = (dx / d) * eSpd;
-          en.vy = (dy / d) * eSpd;
-          moveWithCollisions(en, en.vx * dt, en.vy * dt, en.isBoss ? 28 : 18);
-          en.walkT += dt * 9;
+          steerAlongPath(en, tgt.x, tgt.y, eSpd, dt, en.radius || (en.isBoss ? 24 : 16));
         } else {
-          en.vx = 0; en.vy = 0;
+          en.vx = 0; en.vy = 0; en.path = [];
         }
+        en.facing = dx >= 0 ? 1 : -1;
 
         // Boss telegraphed attacks
         if (en.isBoss) {
@@ -1902,6 +3177,9 @@ const WorldEngine = (() => {
         }
       }
     }
+
+    // 5b. Soft character-vs-character separation (re-clamped against solid colliders)
+    applySoftSeparation();
 
     // 6. Projectiles
     for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -2034,21 +3312,95 @@ const WorldEngine = (() => {
     return { mx: 0, my: 0 };
   }
 
-  function moveWithCollisions(ent, dx, dy, rad) {
-    let nx = clamp(ent.x + dx, 44, zone.width - 44);
-    let ny = clamp(ent.y + dy, 54, zone.height - 44);
-    for (const pr of zone.props || []) {
-      const cr = (pr.colR || 24) + rad;
-      const ox = nx - pr.x;
-      const oy = ny - pr.y;
-      const d = Math.hypot(ox, oy);
-      if (d > 0.01 && d < cr) {
-        nx = pr.x + (ox / d) * cr;
-        ny = pr.y + (oy / d) * cr;
+  function moveEntityWithSlide(ent, dx, dy, rad) {
+    const ox = ent.x, oy = ent.y;
+    const res = CollisionNav.moveWithSlide(ox, oy, dx, dy, rad || ent.radius || 16);
+    ent.x = res.x;
+    ent.y = res.y;
+    return Math.hypot(ent.x - ox, ent.y - oy);
+  }
+
+  function updateLocomotion(ent, vx, vy, movedDist, dt) {
+    const prevPhase = ent.walkPhase || 0;
+    ent.walkPhase = prevPhase + movedDist / 16.0;
+    ent.walkT = (ent.walkT || 0) + dt * 10;
+
+    if (Math.abs(vy) > Math.abs(vx) * 1.18) {
+      ent.dir = vy < 0 ? "up" : "down";
+    } else if (Math.abs(vx) > 5) {
+      ent.dir = "side";
+      ent.facing = vx > 0 ? 1 : -1;
+    }
+
+    if (movedDist > 0.5 && Math.sin(prevPhase) * Math.sin(ent.walkPhase) <= 0) {
+      particles.push({
+        kind: "dust",
+        x: ent.x + (Math.random() - 0.5) * 12,
+        y: ent.y + 2,
+        vx: -vx * 0.08 + (Math.random() - 0.5) * 14,
+        vy: -10 - Math.random() * 10,
+        r: 3.2 + Math.random() * 2.5,
+        life: 0.42,
+        maxLife: 0.42,
+        color: zone.weather === "snow" ? "rgba(225,238,250,0.62)" : "rgba(188,160,124,0.52)",
+      });
+    }
+  }
+
+  function steerAlongPath(ent, gx, gy, spd, dt, rad) {
+    ent.pathTimer = (ent.pathTimer || 0) - dt;
+    if (ent.pathTimer <= 0 || !ent.path || ent.path.length === 0) {
+      ent.path = CollisionNav.findPath(ent.x, ent.y, gx, gy, rad || 16);
+      ent.pathTimer = 0.35 + Math.random() * 0.15;
+    }
+    while (ent.path.length > 1 && Math.hypot(ent.path[0].x - ent.x, ent.path[0].y - ent.y) < 18) {
+      ent.path.shift();
+    }
+    const wp = ent.path[0] || { x: gx, y: gy };
+    const dx = wp.x - ent.x, dy = wp.y - ent.y;
+    const d = Math.hypot(dx, dy) || 1;
+    ent.vx = (dx / d) * spd;
+    ent.vy = (dy / d) * spd;
+    const moved = moveEntityWithSlide(ent, ent.vx * dt, ent.vy * dt, rad || 16);
+    updateLocomotion(ent, ent.vx, ent.vy, moved, dt);
+    return moved;
+  }
+
+  function applySoftSeparation() {
+    const actors = [];
+    for (const p of party) if (!p.dead) actors.push(p);
+    for (const e of enemies) if (!e.dead) actors.push(e);
+    for (let i = 0; i < actors.length; i++) {
+      for (let j = i + 1; j < actors.length; j++) {
+        const a = actors[i], b = actors[j];
+        const minD = (a.radius || 16) + (b.radius || 16) - 2;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 0.001 && d2 < minD * minD) {
+          const d = Math.sqrt(d2);
+          const push = (minD - d) * 0.32;
+          const nx = dx / d, ny = dy / d;
+          const ra = CollisionNav.resolvePosition(a.x - nx * push, a.y - ny * push, a.radius || 16);
+          const rb = CollisionNav.resolvePosition(b.x + nx * push, b.y + ny * push, b.radius || 16);
+          a.x = ra.x; a.y = ra.y;
+          b.x = rb.x; b.y = rb.y;
+        }
       }
     }
-    ent.x = clamp(nx, 44, zone.width - 44);
-    ent.y = clamp(ny, 54, zone.height - 44);
+  }
+
+  function emitShellCasing(x, y, facing) {
+    particles.push({
+      kind: "casing",
+      x, y: y - 34,
+      groundY: y + 2,
+      vx: -facing * (35 + Math.random() * 30) + (Math.random() - 0.5) * 16,
+      vy: -85 - Math.random() * 45,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 18,
+      life: 0.72,
+      maxLife: 0.72,
+    });
   }
 
   function pickEnemyTarget(ally, range) {
@@ -2076,6 +3428,11 @@ const WorldEngine = (() => {
   }
 
   function fireAllyAttack(m, tgt) {
+    m.isAttacking = true;
+    m.attackProg = 0;
+    m.attackDur = m.comp.projType === "grenade" ? 0.48 : (m.comp.projType === "mg" ? 0.36 : 0.40);
+    m.dir = "side";
+    if (m.comp.projType !== "grenade") emitShellCasing(m.x, m.y, m.facing);
     const atkMult = m.atkBuffT > 0 ? 1.3 : 1.0;
     const rawDmg = Math.max(8, Math.round(m.stats.atk * atkMult * (0.92 + Math.random() * 0.16)));
     const pt = m.comp.projType;
@@ -2117,6 +3474,11 @@ const WorldEngine = (() => {
   }
 
   function fireEnemyAttack(en, tgt) {
+    en.isAttacking = true;
+    en.attackProg = 0;
+    en.attackDur = 0.44;
+    en.dir = "side";
+    emitShellCasing(en.x, en.y, en.facing);
     const sx = en.x + en.facing * 16;
     const sy = en.y - 28;
     const ang = Math.atan2((tgt.y - 26) - sy, tgt.x - sx);
@@ -2132,6 +3494,11 @@ const WorldEngine = (() => {
   function useSkill(slotIdx) {
     const m = party[slotIdx];
     if (!m || m.dead || m.cd > 0) return false;
+    if (m.comp.skill.type === "party_heal") {
+      m.healAnim = 1;
+    } else {
+      m.isAttacking = true; m.attackProg = 0; m.attackDur = 0.46; m.dir = "side";
+    }
     const sk = m.comp.skill;
     const skLv = hooks.getSkillLevel ? hooks.getSkillLevel(m.id) : 1;
     const lvMult = 1 + (skLv - 1) * 0.15;
@@ -2490,6 +3857,21 @@ const WorldEngine = (() => {
   function updateParticles(dt) {
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
+      if (p.kind === "casing") {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 320 * dt;
+        p.rot += p.vrot * dt;
+        if (p.y >= p.groundY) {
+          p.y = p.groundY;
+          p.vy = -p.vy * 0.35;
+          p.vx *= 0.65;
+          p.vrot *= 0.5;
+        }
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+        continue;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.kind === "dust" || p.kind === "spark") {
@@ -2597,19 +3979,40 @@ const WorldEngine = (() => {
 
     // 5. Y-Depth Sorted Draw List (Props, Crates, NPCs, Party, Enemies)
     const drawList = [];
+    for (const wall of CollisionNav.getWalls()) drawList.push({ y: wall.sortY, kind: "wall", obj: wall });
     for (const pr of zone.props || []) drawList.push({ y: pr.y, kind: "prop", obj: pr });
     for (const cr of crates) if (!cr.opened) drawList.push({ y: cr.y, kind: "crate", obj: cr });
     for (const npc of zone.npcs || []) drawList.push({ y: npc.y, kind: "npc", obj: npc });
-    for (const al of party) if (!al.dead) drawList.push({ y: al.y, kind: "ally", obj: al });
+    for (const al of party) if (!al.dead || al.deathProg < 1) drawList.push({ y: al.y, kind: "ally", obj: al });
     for (const en of enemies) if (!en.dead || en.fadeT < 1) drawList.push({ y: en.y, kind: "enemy", obj: en });
     drawList.sort((a, b) => a.y - b.y);
 
     for (const item of drawList) {
-      if (item.kind === "prop") drawProp(item.obj);
+      if (item.kind === "wall") CollisionNav.drawWallSegment(ctx, item.obj);
+      else if (item.kind === "prop") drawProp(item.obj);
       else if (item.kind === "crate") drawCrate(item.obj);
       else if (item.kind === "npc") drawNpc(item.obj);
       else if (item.kind === "ally") drawAlly(item.obj);
       else if (item.kind === "enemy") drawEnemy(item.obj);
+    }
+
+    // 5b. Hero Y-occlusion golden silhouette when walking behind cabin roofs / pine trees / walls
+    const hero = party[0];
+    if (hero && !hero.dead) {
+      let occluded = false;
+      for (const pr of zone.props || []) {
+        if (pr.y <= hero.y) continue;
+        const im = images[pr.type];
+        if (!im || !im.naturalWidth) continue;
+        const sc = pr.scale || 0.75;
+        const pw = im.naturalWidth * sc;
+        const ph = im.naturalHeight * sc;
+        if (Math.abs(hero.x - pr.x) < pw * 0.44 && hero.y > pr.y - ph + 16) {
+          occluded = true;
+          break;
+        }
+      }
+      if (occluded) RigRenderer.drawSilhouette(ctx, hero.x, hero.y, 1.05);
     }
 
     // 6. Projectiles
@@ -2682,6 +4085,12 @@ const WorldEngine = (() => {
       } else if (p.kind === "snow") {
         ctx.fillStyle = "rgba(236, 245, 255, 0.78)";
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === "casing") {
+        ctx.globalAlpha = Math.min(1, p.life / p.maxLife * 1.6);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = "#f5cf6e";
+        ctx.fillRect(-3, -1.2, 6, 2.4);
       } else if (p.kind === "ember") {
         ctx.fillStyle = "rgba(255, 196, 102, 0.62)";
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
@@ -2692,6 +4101,8 @@ const WorldEngine = (() => {
       }
       ctx.restore();
     }
+
+    CollisionNav.drawDebug(ctx, cam, width, height, [...party, ...enemies]);
 
     ctx.restore();
 
@@ -2743,18 +4154,19 @@ const WorldEngine = (() => {
 
   function drawNpc(npc) {
     const im = images[npc.sprite];
-    const h = 86;
-    const w = im && im.naturalHeight ? h * (im.naturalWidth / im.naturalHeight) : 44;
-    const bob = Math.sin(elapsed * 2.4 + npc.x) * 1.4;
-    ctx.fillStyle = "rgba(0,0,0,0.42)";
-    ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 2, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    ctx.translate(npc.x, npc.y + bob);
-    if (npc.facing < 0) ctx.scale(-1, 1);
-    if (im && im.complete) ctx.drawImage(im, -w / 2, -h + 4, w, h);
-    ctx.restore();
+    const h = 94;
+    RigRenderer.drawCharacter(ctx, {
+      sprite: npc.sprite,
+      img: im,
+      x: npc.x,
+      y: npc.y,
+      drawH: h,
+      dir: "side",
+      facing: npc.facing >= 0 ? 1 : -1,
+      moving: false,
+      animTime: elapsed + npc.x * 0.01,
+    });
 
-    // Quest marker (! / ?)
     const marker = hooks.getNpcMarker ? hooks.getNpcMarker(npc) : null;
     if (marker) {
       const my = npc.y - h - 14 + Math.sin(elapsed * 5) * 3;
@@ -2773,40 +4185,41 @@ const WorldEngine = (() => {
 
   function drawAlly(al) {
     const im = images[al.comp.sprite];
-    const h = al.slot === 0 ? 84 : 76;
-    const w = im && im.naturalHeight ? h * (im.naturalWidth / im.naturalHeight) : 52;
+    const h = al.slot === 0 ? 98 : 90;
     const moving = Math.hypot(al.vx, al.vy) > 10;
-    const bob = moving ? Math.abs(Math.sin(al.walkT)) * 5 : Math.sin(elapsed * 3 + al.slot) * 1.2;
-    const sqX = moving ? 1 + Math.sin(al.walkT * 2) * 0.04 : 1;
-    const sqY = moving ? 1 - Math.sin(al.walkT * 2) * 0.04 : 1;
-    const recoilX = -al.facing * al.recoil * 6;
 
-    // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.44)";
-    ctx.beginPath(); ctx.ellipse(al.x, al.y + 2, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Leader ground ring
-    if (al.slot === 0) {
-      ctx.strokeStyle = "rgba(230, 191, 118, 0.55)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.ellipse(al.x, al.y + 2, 25, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    if (al.slot === 0 && !al.dead) {
+      ctx.strokeStyle = "rgba(230, 191, 118, 0.58)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(al.x, al.y + 2, 26, 10, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    if (al.shield > 0) {
-      ctx.strokeStyle = "rgba(108, 196, 240, 0.75)";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(al.x, al.y - h * 0.45, 34, 0, Math.PI * 2); ctx.stroke();
+    if (al.shield > 0 && !al.dead) {
+      ctx.strokeStyle = "rgba(108, 196, 240, 0.78)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(al.x, al.y - h * 0.45, 36, 0, Math.PI * 2); ctx.stroke();
     }
 
-    ctx.save();
-    ctx.translate(al.x + recoilX, al.y - bob);
-    ctx.scale(al.facing * sqX, sqY);
-    if (al.hitFlash > 0.2) ctx.filter = "brightness(2.1)";
-    if (im && im.complete) ctx.drawImage(im, -w / 2, -h + 4, w, h);
-    ctx.restore();
+    RigRenderer.drawCharacter(ctx, {
+      sprite: al.comp.sprite,
+      img: im,
+      x: al.x,
+      y: al.y,
+      drawH: h,
+      dir: al.dir || "side",
+      facing: al.facing >= 0 ? 1 : -1,
+      moving,
+      walkPhase: al.walkPhase || 0,
+      animTime: elapsed + al.slot * 0.7,
+      isAttacking: al.isAttacking,
+      attackProg: al.attackProg || 0,
+      hitFlash: al.hitFlash || 0,
+      healAnim: al.healAnim || 0,
+      dead: al.dead,
+      deathProg: al.deathProg || 0,
+    });
 
-    // Compact overhead HP bar when damaged
-    if (al.hp < al.maxHp) {
-      const bw = 38;
+    if (!al.dead && al.hp < al.maxHp) {
+      const bw = 42;
       ctx.fillStyle = "rgba(0,0,0,0.68)";
       ctx.fillRect(al.x - bw / 2, al.y - h - 8, bw, 5);
       ctx.fillStyle = "#4cb97a";
@@ -2816,36 +4229,38 @@ const WorldEngine = (() => {
 
   function drawEnemy(en) {
     const im = images[en.def.sprite];
-    const h = 76 * (en.def.scale || 1.0);
-    const w = im && im.naturalHeight ? h * (im.naturalWidth / im.naturalHeight) : 52;
+    const h = Math.round((en.isBoss ? 128 : 90) * (en.def.scale || 1.0));
     const moving = Math.hypot(en.vx, en.vy) > 8;
-    const bob = moving ? Math.abs(Math.sin(en.walkT)) * 4.5 : Math.sin(elapsed * 2.8 + en.uid) * 1.1;
-    const recoilX = -en.facing * en.recoil * 5;
+    const alpha = en.dead ? Math.max(0, 1 - en.fadeT) : 1;
 
     ctx.save();
-    if (en.dead) ctx.globalAlpha = Math.max(0, 1 - en.fadeT);
-
-    // Focus target ring
     if (focusEnemyUid === en.uid && !en.dead) {
-      ctx.strokeStyle = "#ff5a4d";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.ellipse(en.x, en.y + 2, en.isBoss ? 40 : 25, en.isBoss ? 16 : 10, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 90, 75, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(en.x, en.y + 2, 28, 11, 0, 0, Math.PI * 2); ctx.stroke();
     }
 
-    ctx.fillStyle = "rgba(0,0,0,0.44)";
-    ctx.beginPath(); ctx.ellipse(en.x, en.y + 2, en.isBoss ? 34 : 20, en.isBoss ? 12 : 8, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.save();
-    ctx.translate(en.x + recoilX, en.y - bob + (en.dead ? en.fadeT * 10 : 0));
-    // Enemy sprites in contact_sprites face left by default, so flip when facing right (+1)!
-    ctx.scale(en.facing > 0 ? -1 : 1, 1);
-    if (en.hitFlash > 0.2) ctx.filter = "brightness(2.2)";
-    if (im && im.complete) ctx.drawImage(im, -w / 2, -h + 4, w, h);
-    ctx.restore();
+    RigRenderer.drawCharacter(ctx, {
+      sprite: en.def.sprite,
+      img: im,
+      x: en.x,
+      y: en.y,
+      drawH: h,
+      dir: en.dir || "side",
+      facing: en.facing >= 0 ? 1 : -1,
+      moving,
+      walkPhase: en.walkPhase || 0,
+      animTime: elapsed + en.uid * 0.5,
+      isAttacking: en.isAttacking,
+      attackProg: en.attackProg || 0,
+      hitFlash: en.hitFlash || 0,
+      dead: en.dead,
+      deathProg: en.deathProg || 0,
+      alpha,
+    });
 
     if (!en.dead) {
-      // HP bar
-      const bw = en.isBoss ? 64 : 38;
+      const bw = en.isBoss ? 68 : 40;
       ctx.fillStyle = "rgba(0,0,0,0.72)";
       ctx.fillRect(en.x - bw / 2, en.y - h - 10, bw, 5);
       ctx.fillStyle = en.isBoss ? "#ff4c3d" : "#d94b3e";
@@ -2963,6 +4378,11 @@ const WorldEngine = (() => {
     init, start, stop, loadZone, rebuildParty, useSkill, applyQuickItem, triggerInteract,
     setAutoHunt: (v) => { autoHunt = !!v; return autoHunt; },
     isAutoHunt: () => autoHunt,
+    setDebug: (v) => CollisionNav.setDebug(v),
+    getHero: () => party[0] || null,
+    getParty: () => party,
+    getEnemies: () => enemies,
+    getZone: () => zone,
     getState: () => ({ zone, party, enemies, crates, telegraphs, nearestInteract, bossEntity, bossTriggered, cam }),
   };
   window.__WORLD__ = api;
