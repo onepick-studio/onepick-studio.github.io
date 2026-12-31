@@ -153,7 +153,7 @@ addEventListener("resize",resize);resize();
 
 const G={mode:"title",stage:0,caught:0,time:0,earned:0,power:0,charging:false,
  fisherX:0.16,walk:0,face:1,keys:{},bobber:null,fish:null,biteAt:0,biteWindow:0,
- tension:50,progress:0,swing:0,catchAnim:null,judge:"",buzzT:0,escapeMeter:0,surge:0,surgeWarn:0,reeling:false,castDist:0,shake:0,t:0,msg:""};
+ tension:50,progress:0,swing:0,catchAnim:null,judge:"",buzzT:0,escapeMeter:0,surge:0,surgeWarn:0,reeling:false,castDist:0,shake:0,t:0,msg:"",zoom:0,hookAnim:0,castAnim:0,escapeAnim:null,catchInfo:null,fishJump:0,fishJumpT:1.2,nibbleT:0};
 let particles=[],ripples=[],swimmers=[],fireflies=[];
 for(let i=0;i<26;i++)fireflies.push({x:Math.random(),y:Math.random()*0.4,ph:Math.random()*9});
 function newSwimmers(){swimmers=[];for(let i=0;i<9;i++)swimmers.push({x:Math.random(),y:0.55+Math.random()*0.38,dir:Math.random()<.5?-1:1,sp:0.008+Math.random()*0.02,ph:Math.random()*9,sz:0.5+Math.random()*0.9,c:FISH[i%FISH.length].color});}
@@ -190,7 +190,9 @@ function pickFish(){
  for(const p of pool){r-=p.w;if(r<=0)return p.f;}
  return FISH[0];
 }
-function splash(x,y,n,color){for(let i=0;i<(n||14);i++)particles.push({x,y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*140,life:.7+Math.random()*.4,t:0,c:color||"#bfeaff",r:1.5+Math.random()*2.5});ripples.push({x,y,r:4,a:.8});}
+function splash(x,y,n,color,power){const pw=power||1;for(let i=0;i<(n||14);i++)particles.push({x:x+(Math.random()-.5)*14,y,vx:(Math.random()-.5)*260*pw,vy:(-90-Math.random()*240)*pw,life:.65+Math.random()*.55,t:0,c:color||"#bfeaff",r:1.6+Math.random()*3.2,grav:620});ripples.push({x,y,r:5,a:.95});ripples.push({x,y,r:2,a:.7});}
+function sparkle(x,y,n){for(let i=0;i<(n||18);i++)particles.push({x,y,vx:(Math.random()-.5)*300,vy:-40-Math.random()*260,life:.7+Math.random()*.7,t:0,c:["#ffe27a","#fff6d8","#ffd166","#bfeaff"][i%4],r:2+Math.random()*3,grav:260,star:true});}
+function zoomPulse(v){G.zoom=Math.max(G.zoom,v);}
 
 function pressStart(){
  if(G.mode==="idle"){G.mode="charging";G.charging=true;G.power=0;setAction("💪 힘 모으는 중…","초록 구간에서 놓으면 멀리 날아가요!");}
@@ -207,49 +209,51 @@ function castBobber(){
  G.castDist=G.power/100;
  const tx=Math.min(W*0.88,tip.x+W*dist*0.55),ty=horizon()+H*0.04+Math.random()*H*0.17;
  G.bobber={x:tip.x,y:tip.y,sx:tip.x,sy:tip.y,tx,ty,t:0,dur:0.55+G.power/100*0.45};
- G.mode="flying";G.swing=1;SFX.cast();buzz(35);setAction("🎣 날아가는 중…","찌가 떨어지면 입질을 기다려요");
+ G.mode="flying";G.swing=1;G.castAnim=1;zoomPulse(0.045+G.castDist*0.05);G.shake=Math.max(G.shake,3+G.castDist*4);SFX.cast();buzz([30,30,60]);setAction("🎣 날아가는 중…","찌가 떨어지면 입질을 기다려요");
 }
 function landBobber(){
  const b=G.bobber;b.x=b.tx;b.y=b.ty;G.mode="waiting";
- splash(b.x,b.y,16);SFX.splash();
+ splash(b.x,b.y,42,null,1.25);zoomPulse(0.03);G.shake=Math.max(G.shake,4);SFX.splash();buzz(45);
  const wait=Math.max(0.9,(1.6+Math.random()*2.4)-save.up.bait*0.22);
  G.biteAt=G.t+wait;G.fish=pickFish();
  setAction("👀 입질 기다리는 중…","찌가 쑥 잠기면 바로 눌러요!");
 }
 function startBite(){
- G.mode="bite";G.biteWindow=1.25;SFX.bite();G.shake=9;buzz([70,40,90]);
- if(G.bobber)splash(G.bobber.x,G.bobber.y,10,"#ffe9a3");
+ G.mode="bite";G.biteWindow=1.25;SFX.bite();G.shake=14;zoomPulse(0.07);buzz([90,40,140]);
+ if(G.bobber)splash(G.bobber.x,G.bobber.y,55,"#ffe9a3",1.5);
  setAction("❗ 지금 눌러 챔질!","놓치면 물고기가 도망가요!");
  toast("❗ 입질이다!","",700);
 }
 function hookFish(){
  const f=G.fish;const remain=G.biteWindow;
  const judge=remain>0.92?"PERFECT!":(remain>0.5?"GOOD!":"LATE");
- G.judge=judge;G.mode="reeling";G.tension=48;G.progress=judge==="PERFECT!"?10:(judge==="GOOD!"?4:0);G.escapeMeter=0;G.surge=0;G.surgeWarn=1.6+Math.random()*1.6;G.reeling=false;G.swing=1;
+ G.judge=judge;G.mode="reeling";G.hookAnim=1;G.fishJump=1;zoomPulse(0.08);G.tension=48;G.progress=judge==="PERFECT!"?10:(judge==="GOOD!"?4:0);G.escapeMeter=0;G.surge=0;G.surgeWarn=1.6+Math.random()*1.6;G.reeling=false;G.swing=1;
  SFX.hook();buzz(judge==="PERFECT!"?[90,40,120]:60);G.shake=judge==="PERFECT!"?8:5;
- if(G.bobber)splash(G.bobber.x,G.bobber.y,judge==="PERFECT!"?34:22,"#ffe9a3");
+ if(G.bobber){splash(G.bobber.x,G.bobber.y,judge==="PERFECT!"?80:55,"#ffe9a3",1.7);sparkle(G.bobber.x,G.bobber.y-20,20);}
  toast(judge==="PERFECT!"?"✨ PERFECT 챔질!":(judge==="GOOD!"?"👍 GOOD 챔질!":"🎣 걸렸다!"),f.rare>=3?"묵직해요… 큰 놈이에요!":"릴을 감아 끌어오세요",1100);
  setAction("🌀 꾹 눌러 릴 감기","긴장을 초록 구간에 유지하세요!");
 }
 function missBite(){
- G.mode="idle";G.bobber=null;G.fish=null;SFX.escape();
+ if(G.bobber&&G.fish){G.escapeAnim={f:G.fish,t:0,x:G.bobber.x,y:G.bobber.y,dir:1};splash(G.bobber.x,G.bobber.y,45,null,1.4);}
+ G.mode="idle";G.bobber=null;G.fish=null;SFX.escape();G.shake=8;buzz([60,40,60]);
  toast("💨 놓쳤다…","찌가 잠기는 순간 눌러야 해요",1300);
  setAction("🎣 꾹 눌러 던지기","다시 던져 보세요");
 }
 function catchFish(){
- const f=G.fish;G.caught++;G.catchAnim={f,t:0,x:G.bobber?G.bobber.x:G.fisherX*W+120,y:G.bobber?G.bobber.y:dockY()-80};buzz([50,50,140]);G.shake=7;
+ const f=G.fish;G.caught++;G.catchAnim={f,t:0,x:G.bobber?G.bobber.x:G.fisherX*W+120,y:G.bobber?G.bobber.y:dockY()-80};buzz([60,40,90,40,180]);G.shake=11;zoomPulse(0.09);
  const sizeCm=Math.round((14+f.size*22)*(0.85+Math.random()*0.5));
  const coins=Math.round(f.coin*(0.8+sizeCm/60));
  save.coins+=coins;G.earned+=coins;
- save.book[f.id]=(save.book[f.id]||0)+1;persist();
- splash(G.fisherX*W+90*fisherScale(),dockY()-40*fisherScale(),36,"#ffe9a3");SFX.catch();setTimeout(()=>SFX.coin(),250);
+ save.book[f.id]=(save.book[f.id]||0)+1;persist();G.catchInfo={f,sizeCm,coins,t:0};sparkle(G.catchAnim.x,G.catchAnim.y-30,42);
+ splash(G.catchAnim.x,G.catchAnim.y,70,"#ffe9a3",1.8);splash(G.fisherX*W+90*fisherScale(),dockY()-40*fisherScale(),36,"#ffe9a3",1.2);SFX.catch();setTimeout(()=>SFX.coin(),250);
  toast(`${f.icon} ${f.name} ${sizeCm}cm!`,`+🪙 ${coins} · ${G.caught}/${STAGES[G.stage].goal}마리`,1900);
  G.bobber=null;G.fish=null;updateHUD();
  if(G.caught>=STAGES[G.stage].goal){setTimeout(clearStage,900);G.mode="caught";}
  else{G.mode="idle";setAction("🎣 꾹 눌러 던지기","좋아요! 다음 물고기를 노려요");}
 }
 function escapeFish(reason){
- G.mode="idle";G.bobber=null;const f=G.fish;G.fish=null;SFX.escape();G.shake=6;
+ if(G.bobber&&G.fish){G.escapeAnim={f:G.fish,t:0,x:G.bobber.x,y:G.bobber.y,dir:1,snap:true};splash(G.bobber.x,G.bobber.y,75,"#ffffff",1.9);sparkle(G.bobber.x,G.bobber.y-24,18);}
+ G.mode="idle";G.bobber=null;const f=G.fish;G.fish=null;SFX.escape();G.shake=13;zoomPulse(0.06);buzz([120,50,120]);
  toast("💨 도망갔다…",reason,1500);
  setAction("🎣 꾹 눌러 던지기","긴장을 초록 구간에 유지하세요");
 }
@@ -298,19 +302,19 @@ function update(dt){
    if(G.power>=100){G.power=100;castBobber();}
  }
  if(G.swing>0)G.swing=Math.max(0,G.swing-dt*2.6);
- if(G.catchAnim){G.catchAnim.t+=dt;if(G.catchAnim.t>1.15)G.catchAnim=null;}
+ if(G.catchAnim){G.catchAnim.t+=dt;if(Math.random()<dt*40)sparkle(G.catchAnim.x+(Math.random()-.5)*80,G.catchAnim.y-60,3);if(G.catchAnim.t>1.7)G.catchAnim=null;} if(G.catchInfo){G.catchInfo.t+=dt;if(G.catchInfo.t>2.2)G.catchInfo=null;} if(G.escapeAnim){G.escapeAnim.t+=dt;if(G.escapeAnim.t>1.2)G.escapeAnim=null;} if(G.hookAnim>0)G.hookAnim=Math.max(0,G.hookAnim-dt*1.7); if(G.castAnim>0)G.castAnim=Math.max(0,G.castAnim-dt*1.5); if(G.zoom>0)G.zoom=Math.max(0,G.zoom-dt*0.16);
  if(G.mode==="flying"&&G.bobber){
    const b=G.bobber;b.t+=dt/b.dur;
    if(b.t>=1)landBobber();
-   else{b.x=b.sx+(b.tx-b.sx)*b.t;b.y=b.sy+(b.ty-b.sy)*b.t-Math.sin(b.t*Math.PI)*(70+G.castDist*90);}
+   else{b.x=b.sx+(b.tx-b.sx)*b.t;b.y=b.sy+(b.ty-b.sy)*b.t-Math.sin(b.t*Math.PI)*(120+G.castDist*170);if(Math.random()<0.85)particles.push({x:b.x,y:b.y,vx:-30-Math.random()*40,vy:20,life:.45,t:0,c:'#ffe9a3',r:2,grav:60,star:true});}
  }
- if(G.mode==="waiting"&&G.t>=G.biteAt)startBite();
+ if(G.mode==="waiting"){const remain=G.biteAt-G.t;G.nibbleT-=dt;if(remain<1.1&&G.nibbleT<=0&&G.bobber){splash(G.bobber.x+(Math.random()-.5)*36,G.bobber.y+6,10,null,0.65);G.nibbleT=0.28+Math.random()*0.25;}if(G.t>=G.biteAt)startBite();}
  if(G.mode==="bite"){G.biteWindow-=dt;if(G.biteWindow<=0)missBite();}
  if(G.mode==="reeling"&&G.fish){
    const f=G.fish,rod=save.up.rod;
    // 물고기 돌진 패턴
    if(G.surgeWarn>0){G.surgeWarn-=dt;if(G.surgeWarn<=0){G.surge=0.8+Math.random()*0.5;}}
-   else if(G.surge>0){G.surge-=dt;if(G.surge<=0)G.surgeWarn=1.4+Math.random()*1.8;}
+   else if(G.surge>0){if(!G._surged){G._surged=true;G.fishJump=1;G.shake=Math.max(G.shake,9);zoomPulse(0.05);buzz([80,40,110]);if(G.bobber)splash(G.bobber.x,G.bobber.y,60,'#ffffff',1.7);}G.surge-=dt;if(G.surge<=0){G.surgeWarn=1.4+Math.random()*1.8;G._surged=false;}}
    const pull=f.pull*(G.surge>0?2.1:1);
    if(G.reeling){G.tension+=dt*(26*pull);G.progress+=dt*(100/f.stam)*(9+rod*1.2);}
    else{G.tension-=dt*30;G.progress=Math.max(0,G.progress-dt*1.6);}
@@ -319,7 +323,9 @@ function update(dt){
    const lo=34-rod*2.5,hi=76+rod*2.5;
    if(G.tension>hi+12||G.tension<lo-16){G.escapeMeter+=dt*(G.tension>hi+12?0.75:0.55);}
    else G.escapeMeter=Math.max(0,G.escapeMeter-dt*0.8);
-   if(G.bobber&&Math.random()<dt*(6+G.tension*0.22+(G.surge>0?16:0)))splash(G.bobber.x,G.bobber.y,G.surge>0?6:3);
+   G.fishJumpT-=dt;if(G.fishJumpT<=0){G.fishJump=1;G.fishJumpT=0.9+Math.random()*1.3;if(G.bobber)splash(G.bobber.x,G.bobber.y,34,null,1.35);}
+   if(G.fishJump>0)G.fishJump=Math.max(0,G.fishJump-dt*1.55);
+   if(G.bobber&&Math.random()<dt*(14+G.tension*0.35+(G.surge>0?34:0)))splash(G.bobber.x+(Math.random()-.5)*44,G.bobber.y,G.surge>0?9:5,null,G.surge>0?1.35:0.9);
    G.buzzT-=dt;if(G.reeling&&G.buzzT<=0){buzz(Math.round(10+G.tension*0.45+(G.surge>0?45:0)));G.buzzT=G.surge>0?0.16:0.3;}
    if(G.progress>=100)catchFish();
    else if(G.escapeMeter>=1)escapeFish(G.tension>hi?"줄이 끊어졌어요! 너무 세게 감았어요":"줄이 느슨해 바늘이 빠졌어요");
@@ -327,7 +333,7 @@ function update(dt){
  }
  // 헤엄치는 물고기
  for(const s of swimmers){s.x+=s.dir*s.sp*dt;if(s.x>1.05){s.x=-0.05;}if(s.x<-0.05){s.x=1.05;}}
- for(const p of particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;}
+ for(const p of particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.grav||520)*dt;}
  particles=particles.filter(p=>p.t<p.life);
  for(const r of ripples){r.r+=dt*46;r.a-=dt*0.9;}
  ripples=ripples.filter(r=>r.a>0);
@@ -361,6 +367,7 @@ function drawFishShape(x,y,sz,dir,color,ph,alpha){
 function draw(){
  const st=STAGES[G.stage],hz=horizon();
  ctx.save();
+ if(G.zoom>0){const z=1+G.zoom;ctx.translate(W/2,H*0.58);ctx.scale(z,z);ctx.translate(-W/2,-H*0.58);}
  if(G.shake>0)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
  // AI 배경 (cover)
  if(BG_IMG.complete&&BG_IMG.naturalWidth){
@@ -385,6 +392,9 @@ function draw(){
    ctx.globalAlpha=.12+.4*Math.abs(Math.sin(G.t*2.4+i*2.1));ctx.fillStyle="#ffeec2";
    ctx.beginPath();ctx.ellipse(x,y,7+(i%4)*3,1.6,0,0,7);ctx.fill();}
  ctx.globalAlpha=1;
+ // 달빛 반사 기둥 흔들림
+ for(let i=0;i<34;i++){const yy=hz+12+i*((H*0.40)/34);const xx=W*0.62+Math.sin(G.t*2.2+i*0.9)*14+(i%5-2)*9;ctx.globalAlpha=.10+.28*Math.abs(Math.sin(G.t*3+i*1.7));ctx.fillStyle="#fff3c4";ctx.beginPath();ctx.ellipse(xx,yy,16+((i*13)%34),2.2,0,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
  // 반딧불
  const ffN=G.stage===1?40:22;
  for(let i=0;i<ffN;i++){const f=fireflies[i%fireflies.length];
@@ -398,8 +408,9 @@ function draw(){
  const tip=rodTip();
  if(G.bobber){
    const b=G.bobber;let by=b.y;
-   if(G.mode==="waiting")by+=Math.sin(G.t*3.2)*2.2;
-   if(G.mode==="bite")by+=8+Math.sin(G.t*28)*2.5;
+   if(G.mode==="waiting"){const rem=G.biteAt-G.t;by+=Math.sin(G.t*3.2)*2.2+(rem<1.1?Math.max(0,Math.sin(G.t*16))*5:0);
+     if(G.fish){const ang=G.t*2.6,rad=44+Math.sin(G.t*1.7)*14;drawFishShape(b.x+Math.cos(ang)*rad,by+24+Math.sin(ang)*10,G.fish.size*0.95,Math.cos(ang)>0?1:-1,G.fish.color,G.t*11,0.55);}}
+   if(G.mode==="bite")by+=16+Math.sin(G.t*30)*4;
    if(G.mode==="reeling"){
      const p=G.progress/100,fx=G.fisherX*W,dy=dockY();
      b.x=b.tx+(fx+120*fisherScale()-b.tx)*p*0.85;
@@ -407,12 +418,20 @@ function draw(){
    }
    // 줄 (릴 감을 때 떨림)
    const trem=G.mode==="reeling"?Math.sin(G.t*46)*(1+G.tension*0.05):0;
-   ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.3;
+   let lineX=b.x,lineY=by;
+   if(G.mode==="reeling"&&G.fish){const fx2=Math.sin(G.t*(G.surge>0?13:8))*(G.surge>0?46:26);const jp=G.fishJump>0?Math.sin((1-G.fishJump)*Math.PI):0;lineX=b.x+fx2;lineY=by+14-jp*(92+G.fish.size*44);}
+   ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=1.6;
    ctx.beginPath();ctx.moveTo(tip.x,tip.y);
-   ctx.quadraticCurveTo((tip.x+b.x)/2+trem,Math.min(tip.y,by)-12,b.x,by);ctx.stroke();
+   ctx.quadraticCurveTo((tip.x+lineX)/2+trem,Math.min(tip.y,lineY)-18,lineX,lineY);ctx.stroke();
    if(G.mode==="reeling"&&G.fish){
-     drawFishShape(b.x,by+18,G.fish.size*1.15,-1,G.fish.color,G.t*15,0.95);
+     const fightX=Math.sin(G.t*(G.surge>0?13:8))*(G.surge>0?46:26);
+     const jump=G.fishJump>0?Math.sin((1-G.fishJump)*Math.PI):0;
+     const fy2=by+20-jump*(92+G.fish.size*44)+(G.surge>0?Math.sin(G.t*22)*7:0);
+     ctx.save();ctx.translate(b.x+fightX,fy2);ctx.rotate(Math.sin(G.t*17)*0.55-jump*0.7);
+     drawFishShape(0,0,G.fish.size*(1.25+jump*0.35),fightX>0?1:-1,G.fish.color,G.t*24,0.98);ctx.restore();
+     if(jump>0.25&&Math.random()<0.7)particles.push({x:b.x+fightX,y:by+14,vx:(Math.random()-.5)*180,vy:-120-Math.random()*160,life:.6,t:0,c:"#dff6ff",r:2.4,grav:620});
    }
+   if(G.mode==="bite"&&G.fish){ctx.save();ctx.translate(b.x+18,by+8);ctx.rotate(-0.8+Math.sin(G.t*24)*0.25);drawFishShape(0,0,G.fish.size*1.2,-1,G.fish.color,G.t*26,0.95);ctx.restore();}
    // 찌
    ctx.save();ctx.translate(b.x,by);
    ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.shadowOffsetY=3;
@@ -432,11 +451,11 @@ function draw(){
  // 낚시꾼 3D 소재 (걷기·던지기·릴링 몸 움직임)
  const s=fisherScale(),fx=G.fisherX*W,fy=dockY();
  const walking=Math.abs(G.walk)>0.6;
- const bobY=walking?Math.abs(Math.sin(G.walk))*4*s:Math.sin(G.t*2)*1.2*s;
+ let bobY=walking?Math.abs(Math.sin(G.walk))*4*s:Math.sin(G.t*2)*1.2*s; if(G.hookAnim>0)bobY+=Math.sin((1-G.hookAnim)*Math.PI)*16*s; if(G.castAnim>0)bobY+=Math.sin((1-G.castAnim)*Math.PI)*10*s;
  let lean=0;
- if(G.charging)lean=-G.power*0.0016;
- if(G.swing>0)lean+=Math.sin(G.swing*Math.PI)*0.16;
- if(G.mode==="reeling")lean=-(0.03+G.tension*0.0011)+Math.sin(G.t*30)*0.004*(G.tension/60);
+ if(G.charging)lean=-0.05-G.power*0.0032; if(G.castAnim>0)lean+=Math.sin((1-G.castAnim)*Math.PI)*0.34; if(G.hookAnim>0)lean-=Math.sin((1-G.hookAnim)*Math.PI)*0.30;
+ if(G.swing>0)lean+=Math.sin(G.swing*Math.PI)*0.22;
+ if(G.mode==="reeling")lean=-(0.07+G.tension*0.0022)+(G.surge>0?Math.sin(G.t*24)*0.035:Math.sin(G.t*18)*0.012);
  if(walking)lean+=Math.sin(G.walk)*0.02;
  ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.ellipse(fx+30*s,fy+6,86*s,13*s,0,0,7);ctx.fill();
  if(FM_IMG.complete&&FM_IMG.naturalWidth){
@@ -449,11 +468,29 @@ function draw(){
  }
  // 잡은 물고기 튀어오르기 연출
  if(G.catchAnim){
-   const a=G.catchAnim,t=a.t/1.15;
-   const x=a.x+(fx+70*s-a.x)*t, y=a.y-Math.sin(t*Math.PI)*150*s+(fy-90*s-a.y)*t*t;
-   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*Math.PI*3)*0.5-0.4);
-   drawFishShape(0,0,a.f.size*1.5,-1,a.f.color,G.t*22,1);ctx.restore();
-   if(Math.random()<0.5)particles.push({x,y:y+14,vx:(Math.random()-.5)*90,vy:30,life:.5,t:0,c:"#ffe9a3",r:2});
+   const a=G.catchAnim,t=Math.min(1,a.t/1.7);
+   const x=a.x+(fx+76*s-a.x)*t, y=a.y-Math.sin(t*Math.PI)*250*s+(fy-118*s-a.y)*t*t;
+   a._x=x;a._y=y;
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*Math.PI*5)*0.75-0.5);
+   drawFishShape(0,0,a.f.size*(1.9+Math.sin(t*Math.PI)*0.55),-1,a.f.color,G.t*30,1);ctx.restore();
+   if(Math.random()<0.9)particles.push({x:x+(Math.random()-.5)*50,y:y+18,vx:(Math.random()-.5)*140,vy:40,life:.65,t:0,c:"#ffe9a3",r:2.6,grav:420,star:true});
+ }
+ if(G.escapeAnim){
+   const a=G.escapeAnim,t=a.t/1.2;
+   const x=a.x+t*W*0.34, y=a.y+18-Math.sin(Math.min(1,t)*Math.PI)*86+t*36;
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*Math.PI*4)*0.6);ctx.globalAlpha=Math.max(0,1-t*0.75);
+   drawFishShape(0,0,a.f.size*1.45,1,a.f.color,G.t*28,1);ctx.restore();ctx.globalAlpha=1;
+   if(a.snap&&t<0.35){ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(a.x-24,a.y-44);ctx.lineTo(a.x-4,a.y-24);ctx.lineTo(a.x-18,a.y-12);ctx.stroke();}
+ }
+ if(G.catchInfo&&G.catchInfo.t>0.55){
+   const ci=G.catchInfo,pop=Math.min(1,(ci.t-0.55)/0.22),sc=0.7+0.3*pop+Math.sin(Math.min(1,pop)*Math.PI)*0.12;
+   ctx.save();ctx.translate(W/2,H*0.42);ctx.scale(sc,sc);ctx.globalAlpha=Math.min(1,pop);
+   ctx.fillStyle="rgba(4,16,30,.86)";rr(-150,-52,300,104,24);ctx.fill();
+   ctx.strokeStyle="#ffd166";ctx.lineWidth=2.5;ctx.stroke();
+   ctx.textAlign="center";ctx.fillStyle="#ffe9a3";ctx.font="900 30px sans-serif";
+   ctx.fillText(`${ci.f.icon} ${ci.f.name}`,0,-8);
+   ctx.fillStyle="#fff";ctx.font="900 24px sans-serif";ctx.fillText(`${ci.sizeCm}cm · +🪙 ${ci.coins}`,0,30);
+   ctx.restore();ctx.globalAlpha=1;
  }
  // 힘 게이지
  if(G.mode==="charging"){
@@ -489,7 +526,7 @@ function draw(){
  // 파문·물방울
  for(const r of ripples){ctx.globalAlpha=Math.max(0,r.a);ctx.strokeStyle="#bfeaff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.32,0,0,7);ctx.stroke();}
  ctx.globalAlpha=1;
- for(const p of particles){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+ for(const p of particles){ctx.globalAlpha=Math.max(0,1-p.t/p.life);ctx.fillStyle=p.c;if(p.star){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(G.t*7+p.x);ctx.fillRect(-p.r*1.7,-p.r*0.55,p.r*3.4,p.r*1.1);ctx.fillRect(-p.r*0.55,-p.r*1.7,p.r*1.1,p.r*3.4);ctx.restore();}else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}}
  ctx.globalAlpha=1;
  // 비네트
  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
