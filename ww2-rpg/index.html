@@ -682,7 +682,10 @@ const GAME_DATA = {
         { type: 'wire', x: 560, y: 790 },
         { type: 'wire', x: 890, y: 620 },
         { type: 'crate', x: 350, y: 980, interact: 'supply_drop', label: '해안 보급 상자' },
-        { type: 'crate', x: 910, y: 480, interact: 'supply_drop', label: '탄약 보급함' }
+        { type: 'crate', x: 910, y: 480, interact: 'supply_drop', label: '탄약 보급함' },
+        { type: 'sandbag', x: 485, y: 950 },
+        { type: 'rock', x: 640, y: 840 },
+        { type: 'rock', x: 860, y: 540 }
       ],
       npcs: [
         {
@@ -736,7 +739,11 @@ const GAME_DATA = {
         { type: 'crater', x: 1060, y: 480 },
         { type: 'wire', x: 850, y: 760 },
         { type: 'crate', x: 410, y: 950, interact: 'supply_drop', label: '저항군 보급함' },
-        { type: 'crate', x: 930, y: 560, interact: 'supply_drop', label: '노획 탄약 상자' }
+        { type: 'crate', x: 930, y: 560, interact: 'supply_drop', label: '노획 탄약 상자' },
+        { type: 'hedgerow', x: 350, y: 690, w: 170, h: 36 },
+        { type: 'hedgerow', x: 760, y: 690, w: 150, h: 36 },
+        { type: 'hedgerow', x: 1180, y: 690, w: 170, h: 36 },
+        { type: 'hedgerow', x: 780, y: 430, w: 165, h: 36 }
       ],
       npcs: [
         {
@@ -801,7 +808,10 @@ const GAME_DATA = {
         { type: 'crater', x: 650, y: 780 },
         { type: 'crater', x: 1020, y: 500 },
         { type: 'crate', x: 390, y: 960, interact: 'supply_drop', label: '상륙 보급품' },
-        { type: 'crate', x: 940, y: 530, interact: 'supply_drop', label: '함대 투하 보급' }
+        { type: 'crate', x: 940, y: 530, interact: 'supply_drop', label: '함대 투하 보급' },
+        { type: 'rock', x: 520, y: 740 },
+        { type: 'rock', x: 820, y: 630 },
+        { type: 'palm', x: 1090, y: 720 }
       ],
       npcs: [
         {
@@ -1228,6 +1238,1030 @@ const SFX = (() => {
 })();
 
 </script><script>
+// ===== 연합전선 1944 v3 — 2.5D 회화 파츠 분할 골격(Cutout Rig) + 기갑/포대 애니메이션 엔진 =====
+const RigRenderer = (() => {
+  // All 18 sprite definitions: human soldiers (defaultFacing: 1 for allies/NPCs, -1 for Axis) & vehicles/structures
+  const META = {
+    // Allied Squad (source art faces RIGHT: defaultFacing = 1)
+    sp_miller:   { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.42, role: "rifle",    backCol: "#48523a", backHi: "#6b7854", helmetCol: "#475038", pack: "field",     muzzle: [0.96, 0.44], flashCol: "#ffe88a" },
+    sp_elena:    { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.44, role: "medic",    backCol: "#4d563f", backHi: "#707d5b", helmetCol: "#4a543d", pack: "medic",     crossHelmet: true, muzzle: [0.94, 0.41], flashCol: "#ffe88a" },
+    sp_hawkins:  { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.44, role: "engineer", backCol: "#5a503a", backHi: "#807254", helmetCol: "#b59b66", pack: "satchel",   beret: true, muzzle: [0.94, 0.50], flashCol: "#ffd86b" },
+    sp_claire:   { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.36, role: "sniper",   backCol: "#4c382a", backHi: "#6e523e", helmetCol: "#252b3b", coat: true,        beret: true, muzzle: [0.98, 0.30], flashCol: "#9ceeff" },
+    sp_kang:     { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.44, role: "smg",      backCol: "#6d5f44", backHi: "#948361", helmetCol: "#1e1b18", pack: "bandolier", hairOnly: true, muzzle: [0.96, 0.46], flashCol: "#ffda70" },
+    sp_chen:     { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.46, role: "radioman", backCol: "#56523a", backHi: "#787352", helmetCol: "#524d36", pack: "radio",     muzzle: [0.95, 0.56], flashCol: "#ffe484" },
+
+    // Allied NPCs (source art faces RIGHT)
+    sp_npc_commander:     { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.48, role: "npc", backCol: "#444732", backHi: "#64694b", helmetCol: "#4c4f38", coat: true },
+    sp_npc_quartermaster: { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.44, role: "npc", backCol: "#6d5e45", backHi: "#917f5e", helmetCol: "#6b5d44", pack: "field" },
+
+    // Axis Humanoid Enemies (source art faces LEFT: defaultFacing = -1)
+    sp_ger_rifle:   { kind: "human", defaultFacing: -1, wSide: "L", cxRatio: 0.62, role: "rifle",   backCol: "#464d47", backHi: "#646e66", helmetCol: "#393e3c", pack: "field",   muzzle: [0.04, 0.32], flashCol: "#ff9b54" },
+    sp_ger_mg:      { kind: "human", defaultFacing: -1, wSide: "L", cxRatio: 0.62, role: "mg",      backCol: "#3e423e", backHi: "#5c625c", helmetCol: "#353937", coat: true,      muzzle: [0.04, 0.44], flashCol: "#ff8c42" },
+    sp_ger_officer: { kind: "human", defaultFacing: -1, wSide: "L", cxRatio: 0.52, role: "officer", backCol: "#353a3b", backHi: "#52595b", helmetCol: "#2b2f30", coat: true,      muzzle: [0.10, 0.42], flashCol: "#ffa654" },
+    sp_ger_mortar:  { kind: "human", defaultFacing: -1, wSide: "L", cxRatio: 0.54, role: "mortar",  backCol: "#3d4245", backHi: "#5b6266", helmetCol: "#333738", pack: "tube",    muzzle: [0.16, 0.36], flashCol: "#ff7a38" },
+    sp_jpn_rifle:   { kind: "human", defaultFacing: -1, wSide: "L", cxRatio: 0.50, role: "rifle",   backCol: "#7a683a", backHi: "#a38d53", helmetCol: "#75653d", pack: "field",   muzzle: [0.12, 0.48], flashCol: "#ffa852" },
+    sp_jpn_sniper:  { kind: "human", defaultFacing: -1, wSide: "L", cxRatio: 0.62, role: "sniper",  backCol: "#495232", backHi: "#697549", helmetCol: "#424a2d", ghillie: true,   muzzle: [0.03, 0.32], flashCol: "#ff9a4a" },
+
+    // Vehicles & Structures (tanks, bunkers, coastal batteries — turret/recoil/smoke/track animations, no limbs)
+    sp_jpn_heavy:    { kind: "vehicle",   defaultFacing: -1, splitY: 0.50, turretPiv: [0.49, 0.36], muzzle: [0.18, 0.30], flashCol: "#ff9438" },
+    sp_boss_tiger:   { kind: "vehicle",   defaultFacing: -1, splitY: 0.52, turretPiv: [0.54, 0.35], muzzle: [0.08, 0.36], flashCol: "#ff8830" },
+    sp_boss_bunker:  { kind: "structure", defaultFacing: -1, splitY: 0.46, turretPiv: [0.48, 0.42], muzzles: [[0.24, 0.62], [0.41, 0.68]], flashCol: "#ff8c38" },
+    sp_boss_battery: { kind: "structure", defaultFacing: -1, splitY: 0.54, turretPiv: [0.50, 0.34], muzzles: [[0.24, 0.44], [0.46, 0.30]], flashCol: "#ff8028" }
+  };
+
+  const rigCache = {};
+
+  function makePartCanvas(img, x0, y0, x1, y1, fL, fR, fT, fB) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const rx0 = Math.max(0, Math.floor(x0));
+    const ry0 = Math.max(0, Math.floor(y0));
+    const rx1 = Math.min(W, Math.ceil(x1));
+    const ry1 = Math.min(H, Math.ceil(y1));
+    const pw = Math.max(2, rx1 - rx0);
+    const ph = Math.max(2, ry1 - ry0);
+    const c = document.createElement("canvas");
+    c.width = pw;
+    c.height = ph;
+    const g = c.getContext("2d");
+    g.drawImage(img, rx0, ry0, pw, ph, 0, 0, pw, ph);
+    g.globalCompositeOperation = "destination-out";
+    if (fL > 0) {
+      const grad = g.createLinearGradient(0, 0, Math.min(fL, pw * 0.5), 0);
+      grad.addColorStop(0, "rgba(0,0,0,1)"); grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad; g.fillRect(0, 0, Math.min(fL, pw * 0.5), ph);
+    }
+    if (fR > 0) {
+      const wF = Math.min(fR, pw * 0.5);
+      const grad = g.createLinearGradient(pw - wF, 0, pw, 0);
+      grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(1, "rgba(0,0,0,1)");
+      g.fillStyle = grad; g.fillRect(pw - wF, 0, wF, ph);
+    }
+    if (fT > 0) {
+      const hF = Math.min(fT, ph * 0.5);
+      const grad = g.createLinearGradient(0, 0, 0, hF);
+      grad.addColorStop(0, "rgba(0,0,0,1)"); grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad; g.fillRect(0, 0, pw, hF);
+    }
+    if (fB > 0) {
+      const hF = Math.min(fB, ph * 0.5);
+      const grad = g.createLinearGradient(0, ph - hF, 0, ph);
+      grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(1, "rgba(0,0,0,1)");
+      g.fillStyle = grad; g.fillRect(0, ph - hF, pw, hF);
+    }
+    g.globalCompositeOperation = "source-over";
+    return { canvas: c, ox: rx0, oy: ry0, w: pw, h: ph };
+  }
+
+  function getRig(spriteKey, img) {
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    if (rigCache[spriteKey]) return rigCache[spriteKey];
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const meta = META[spriteKey] || { kind: "human", defaultFacing: 1, wSide: "R", cxRatio: 0.5, role: "rifle", backCol: "#48523a", backHi: "#6b7854", helmetCol: "#475038", muzzle: [0.95, 0.45], flashCol: "#ffe88a" };
+
+    if (meta.kind === "vehicle" || meta.kind === "structure") {
+      const splitPx = H * (meta.splitY || 0.50);
+      const rig = {
+        kind: meta.kind, W, H, meta,
+        hull:   makePartCanvas(img, 0, splitPx - H * 0.08, W, H, 0, 0, 14, 0),
+        turret: makePartCanvas(img, 0, 0, W, splitPx + H * 0.08, 0, 0, 0, 14),
+        pivX: W * (meta.turretPiv ? meta.turretPiv[0] : 0.5),
+        pivY: H * (meta.turretPiv ? meta.turretPiv[1] : 0.36)
+      };
+      rigCache[spriteKey] = rig;
+      return rig;
+    }
+
+    const cx = W * (meta.cxRatio || 0.5);
+    const neckY = H * 0.22;
+    const shY   = H * 0.29;
+    const hipY  = H * 0.56;
+    const kneeY = H * 0.77;
+    const shOff = H * 0.11;
+    const hipOff = H * 0.085;
+    const kneeOff = H * 0.11;
+
+    const rig = {
+      kind: "human", W, H, cx, meta,
+      pivots: {
+        head:  { x: cx, y: neckY },
+        torso: { x: cx, y: hipY },
+        armL:  { x: cx - shOff, y: shY },
+        armR:  { x: cx + shOff, y: shY },
+        hipL:  { x: cx - hipOff, y: hipY },
+        hipR:  { x: cx + hipOff, y: hipY },
+        kneeL: { x: cx - kneeOff, y: kneeY },
+        kneeR: { x: cx + kneeOff, y: kneeY }
+      },
+      parts: {
+        head:   makePartCanvas(img, cx - H * 0.22, 0, cx + H * 0.22, H * 0.265, 9, 9, 0, 11),
+        torso:  makePartCanvas(img, cx - H * 0.18, H * 0.18, cx + H * 0.18, H * 0.62, 12, 12, 9, 12),
+        armL:   makePartCanvas(img, 0, H * 0.04, cx - H * 0.04, H * 0.72, 0, 14, 0, 9),
+        armR:   makePartCanvas(img, cx + H * 0.04, H * 0.04, W, H * 0.72, 14, 0, 0, 9),
+        thighL: makePartCanvas(img, 0, H * 0.50, cx + H * 0.025, H * 0.80, 0, 9, 11, 11),
+        shinL:  makePartCanvas(img, 0, H * 0.73, cx + H * 0.03, H, 0, 9, 11, 0),
+        thighR: makePartCanvas(img, cx - H * 0.025, H * 0.50, W, H * 0.80, 9, 0, 11, 11),
+        shinR:  makePartCanvas(img, cx - H * 0.03, H * 0.73, W, H, 9, 0, 11, 0)
+      }
+    };
+    rigCache[spriteKey] = rig;
+    return rig;
+  }
+
+  function drawPart(ctx, part, pivX, pivY, tx, ty, rot, sx, sy, filterStr) {
+    ctx.save();
+    ctx.translate(tx, ty);
+    if (rot) ctx.rotate(rot);
+    if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+    if (filterStr) ctx.filter = filterStr;
+    ctx.drawImage(part.canvas, part.ox - pivX, part.oy - pivY);
+    if (filterStr) ctx.filter = "none";
+    ctx.restore();
+  }
+
+  // Subtle painterly WWII back-view overlay (compact field pack, straps, steel helmet dome) when walking UP
+  function drawBackOverlay(ctx, rig, torsoTopY, headY, wave, speedNorm) {
+    const m = rig.meta;
+    const H = rig.H;
+    const sw = H * 0.115;
+    ctx.save();
+
+    const flutter = Math.sin(wave * 1.3) * (2 + speedNorm * 4);
+    // Subtle dark rear-torso shading so front chest details recede naturally
+    const cg = ctx.createLinearGradient(-sw, torsoTopY, sw, torsoTopY + H * 0.34);
+    cg.addColorStop(0, m.backHi);
+    cg.addColorStop(0.55, m.backCol);
+    cg.addColorStop(1, "#161812");
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = "rgba(18, 16, 12, 0.72)";
+    ctx.lineWidth = 1.6;
+
+    if (m.coat) {
+      ctx.beginPath();
+      ctx.moveTo(-sw * 0.95, torsoTopY + 6);
+      ctx.quadraticCurveTo(-sw * 1.08 + flutter * 0.3, torsoTopY + H * 0.22, -sw * 1.02 + flutter * 0.5, torsoTopY + H * 0.38);
+      ctx.quadraticCurveTo(0, torsoTopY + H * 0.41, sw * 1.02 + flutter * 0.4, torsoTopY + H * 0.38);
+      ctx.quadraticCurveTo(sw * 1.08 + flutter * 0.2, torsoTopY + H * 0.22, sw * 0.95, torsoTopY + 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(-sw * 0.85, torsoTopY + 6, sw * 1.70, H * 0.25, 7);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Compact shaded rucksack / radio / medic pouch
+    if (m.pack === "radio") {
+      ctx.fillStyle = "#363d2d";
+      ctx.beginPath(); ctx.roundRect(-sw * 0.54, torsoTopY + 11, sw * 1.08, H * 0.17, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#b8c2a8"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(sw * 0.30, torsoTopY + 11); ctx.lineTo(sw * 0.40 + flutter * 0.25, torsoTopY - H * 0.18); ctx.stroke();
+    } else if (m.pack === "medic") {
+      ctx.fillStyle = "#5c6349";
+      ctx.beginPath(); ctx.roundRect(-sw * 0.52, torsoTopY + 12, sw * 1.04, H * 0.15, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(232,236,228,0.88)"; ctx.beginPath(); ctx.arc(0, torsoTopY + 23, sw * 0.30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#b83228";
+      ctx.fillRect(-sw * 0.08, torsoTopY + 18, sw * 0.16, sw * 0.42);
+      ctx.fillRect(-sw * 0.21, torsoTopY + 21, sw * 0.42, sw * 0.14);
+    } else if (m.pack) {
+      ctx.fillStyle = "#524a35";
+      ctx.beginPath(); ctx.roundRect(-sw * 0.52, torsoTopY + 12, sw * 1.04, H * 0.15, 5); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(24,20,14,0.65)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-sw * 0.52, torsoTopY + 20); ctx.lineTo(sw * 0.52, torsoTopY + 20); ctx.stroke();
+    }
+
+    // Back of steel helmet / beret (smoothly shaded dome covering face)
+    const hr = H * 0.072;
+    const hg = ctx.createRadialGradient(-hr * 0.28, headY - hr * 0.28, 2, 0, headY, hr * 1.15);
+    hg.addColorStop(0, m.helmetCol || "#475038");
+    hg.addColorStop(1, "#161813");
+    ctx.fillStyle = hg;
+    ctx.strokeStyle = "rgba(18,18,14,0.78)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, headY, hr, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 240, 200, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, headY, hr * 0.88, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw bright volumetric muzzle flash star at weapon tip
+  function drawMuzzleFlash(ctx, mx, my, col, intensity, facingSign) {
+    if (intensity <= 0.05) return;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.globalAlpha = Math.min(1, intensity);
+    const r = 18 + intensity * 26;
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.35, col || "#ffe47a");
+    g.addColorStop(1, "rgba(255,140,40,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    // 4-point star flare
+    ctx.fillStyle = "#fffbe0";
+    ctx.beginPath();
+    ctx.moveTo(facingSign * r * 1.35, 0);
+    ctx.lineTo(0, -r * 0.28);
+    ctx.lineTo(-facingSign * r * 0.45, 0);
+    ctx.lineTo(0, r * 0.28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Vehicle & Structure animator (tanks, bunkers, coastal batteries)
+  function drawVehicleOrStructure(ctx, rig, opts) {
+    const x = opts.x, y = opts.y;
+    const drawH = opts.drawH || 148;
+    const scale = drawH / rig.H;
+    const m = rig.meta;
+    const facing = opts.facing >= 0 ? 1 : -1;
+    const flipX = (facing === m.defaultFacing) ? 1 : -1;
+    const moving = !!opts.moving;
+    const animT = opts.animTime || 0;
+    const attackProg = opts.attackProg || 0;
+    const isAttacking = opts.isAttacking && attackProg > 0 && attackProg < 1;
+    const hitFlash = opts.hitFlash || 0;
+    const dead = !!opts.dead;
+    const deathProg = opts.deathProg || 0;
+    const hpRatio = opts.hpRatio !== undefined ? opts.hpRatio : 1;
+    const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+
+    // Ground contact shadow
+    const shW = rig.W * scale * 0.46;
+    const shH = shW * 0.36;
+    ctx.save();
+    ctx.globalAlpha = alpha * (dead ? Math.max(0.25, 1 - deathProg * 0.5) : 1);
+    const sg = ctx.createRadialGradient(x, y + 6, 4, x, y + 6, shW);
+    sg.addColorStop(0, "rgba(0,0,0,0.62)");
+    sg.addColorStop(0.7, "rgba(0,0,0,0.32)");
+    sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.ellipse(x, y + 6, shW, shH, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Suspension rumble when tank moves
+    const rumbleY = (rig.kind === "vehicle" && moving && !dead) ? Math.sin(animT * 28) * 1.8 : 0;
+    const rumbleRot = (rig.kind === "vehicle" && moving && !dead) ? Math.sin(animT * 14) * 0.015 : 0;
+    // Recoil kick on fire
+    const recoilKick = isAttacking ? Math.sin(Math.min(1, attackProg * 2.5) * Math.PI) : 0;
+    const recoilPx = recoilKick * (rig.kind === "vehicle" ? 16 : 9);
+    // Turret aim oscillation / tracking
+    const turretRot = dead ? 0.14 * deathProg : (Math.sin(animT * 1.4 + x * 0.01) * 0.045 + (opts.aimOffset || 0) * 0.08);
+
+    ctx.translate(x, y + rumbleY);
+    ctx.scale(flipX * scale, scale);
+    ctx.rotate(dead ? deathProg * 0.09 : rumbleRot);
+
+    let filt = "";
+    if (hitFlash > 0) filt = "brightness(1.65) saturate(1.2)";
+    else if (dead) filt = "brightness(0.45) grayscale(0.65)";
+
+    // Draw hull/base
+    ctx.save();
+    if (filt) ctx.filter = filt;
+    const ox = -rig.W * 0.5, oy = -rig.H * 0.88;
+    ctx.drawImage(rig.hull.canvas, ox + rig.hull.ox, oy + rig.hull.oy);
+    ctx.restore();
+
+    // Draw animated turret/upper guns with rotation + recoil
+    ctx.save();
+    if (filt) ctx.filter = filt;
+    const tpx = ox + rig.pivX, tpy = oy + rig.pivY;
+    ctx.translate(tpx - m.defaultFacing * recoilPx, tpy);
+    ctx.rotate(turretRot);
+    ctx.drawImage(rig.turret.canvas, ox + rig.turret.ox - tpx, oy + rig.turret.oy - tpy);
+    ctx.restore();
+
+    // Muzzle flash bursts during firing peak
+    if (isAttacking && attackProg < 0.36) {
+      const fInt = 1 - (attackProg / 0.36);
+      const mList = m.muzzles || [m.muzzle];
+      for (const mp of mList) {
+        if (!mp) continue;
+        drawMuzzleFlash(ctx, ox + rig.W * mp[0] - m.defaultFacing * recoilPx, oy + rig.H * mp[1], m.flashCol, fInt * 1.35, m.defaultFacing);
+      }
+    }
+
+    // Damage smoke/fire overlay when below 55% HP or dead
+    if (hpRatio < 0.55 || dead) {
+      const sev = dead ? 1.0 : (0.55 - hpRatio) / 0.55;
+      for (let k = 0; k < 3; k++) {
+        const ph = (animT * 1.4 + k * 0.33) % 1;
+        const sx = (k - 1) * 28 + Math.sin(animT * 3 + k) * 10;
+        const sy = oy + rig.H * 0.34 - ph * 85;
+        ctx.fillStyle = dead ? "rgba(25,22,20," + ((1 - ph) * 0.65) + ")" : "rgba(45,42,38," + ((1 - ph) * 0.45 * sev) + ")";
+        ctx.beginPath(); ctx.arc(sx, sy, 12 + ph * 26, 0, Math.PI * 2); ctx.fill();
+        if (sev > 0.45 && k === 1) {
+          ctx.fillStyle = "rgba(255,120,35," + ((1 - ph) * 0.6) + ")";
+          ctx.beginPath(); ctx.arc(sx * 0.4, oy + rig.H * 0.36 - ph * 24, 9 * (1 - ph * 0.5), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // Main draw call for all human soldiers, NPCs, vehicles, and structures
+  function drawCharacter(ctx, opts) {
+    const img = opts.img;
+    const rig = getRig(opts.sprite, img);
+    if (!rig) return;
+    if (rig.kind === "vehicle" || rig.kind === "structure") {
+      drawVehicleOrStructure(ctx, rig, opts);
+      return;
+    }
+
+    const x = opts.x, y = opts.y;
+    const drawH = opts.drawH || 86;
+    const viewDir = opts.dir || "side"; // "side" | "down" | "up"
+    const facing = opts.facing >= 0 ? 1 : -1;
+    const moving = !!opts.moving;
+    const walkPhase = opts.walkPhase || 0;
+    const animT = opts.animTime || 0;
+    const attackProg = opts.attackProg || 0;
+    const isAttacking = opts.isAttacking && attackProg > 0 && attackProg < 1;
+    const actionState = opts.actionState || "shoot"; // "shoot" | "throw" | "heal" | "radio"
+    const hitFlash = opts.hitFlash || 0;
+    const dead = !!opts.dead;
+    const deathProg = opts.deathProg || 0;
+    const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+
+    const m = rig.meta;
+    const scale = drawH / rig.H;
+    const flipX = (facing === m.defaultFacing) ? 1 : -1;
+
+    // 1) Dynamic Deforming Ground Contact Shadow + Foot shadows
+    const stride = moving ? Math.sin(walkPhase) : 0;
+    const strideCos = moving ? Math.cos(walkPhase) : 0;
+    const bob = moving ? Math.abs(Math.sin(walkPhase)) * 5.2 : Math.sin(animT * 3.0 + x * 0.04) * 1.1;
+    const shadowScale = Math.max(0.76, 1 - bob * 0.024);
+    const baseShadowR = drawH * 0.28;
+
+    ctx.save();
+    ctx.globalAlpha = alpha * (dead ? Math.max(0.2, 1 - deathProg * 0.6) : 1);
+    const sg = ctx.createRadialGradient(x, y + 2, 2, x, y + 2, baseShadowR * shadowScale);
+    sg.addColorStop(0, "rgba(0,0,0,0.58)");
+    sg.addColorStop(0.65, "rgba(0,0,0,0.28)");
+    sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.ellipse(x + (dead ? facing * deathProg * 16 : 0), y + 2, (dead ? baseShadowR * 1.4 : baseShadowR) * shadowScale, (dead ? 12 : 9.5) * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (moving && !dead) {
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.beginPath();
+      ctx.ellipse(x - stride * 8, y + 2, 7.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + stride * 8, y + 2, 7.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2) Compute skeletal bone angles (idle / walk / shoot / throw / heal / radio / hit / death)
+    const breathe = Math.sin(animT * 3.1 + x * 0.02);
+    let hipLAng = 0, kneeLAng = 0, hipRAng = 0, kneeRAng = 0;
+    let armLAng = 0, armRAng = 0, torsoAng = 0, headAng = 0;
+    let squashX = 1, squashY = 1, lungeX = 0, kneelY = 0;
+    let muzzleIntensity = 0;
+
+    if (dead) {
+      const dp = Math.min(1, deathProg);
+      hipLAng = -0.35 * dp; hipRAng = 0.25 * dp;
+      armLAng = -0.9 * dp; armRAng = 0.85 * dp;
+      torsoAng = 0.15 * dp;
+    } else if (moving) {
+      if (viewDir === "side") {
+        hipLAng = stride * 0.62;
+        hipRAng = -stride * 0.62;
+        kneeLAng = Math.max(0, -strideCos) * 0.72 + Math.max(0, -stride) * 0.22;
+        kneeRAng = Math.max(0, strideCos) * 0.72 + Math.max(0, stride) * 0.22;
+        armLAng = -stride * 0.42;
+        armRAng = stride * 0.36;
+        torsoAng = 0.08 + strideCos * 0.035;
+        headAng = -0.04 + Math.sin(walkPhase * 2) * 0.03;
+      } else {
+        // Front / Back alternating knee lift
+        hipLAng = stride * 0.28;
+        hipRAng = -stride * 0.28;
+        kneeLAng = Math.max(0, stride) * 0.46;
+        kneeRAng = Math.max(0, -stride) * 0.46;
+        armLAng = -stride * 0.34;
+        armRAng = stride * 0.34;
+        torsoAng = stride * 0.05;
+        headAng = -stride * 0.025;
+      }
+      squashX = 1 + Math.abs(stride) * 0.035;
+      squashY = 1 - Math.abs(stride) * 0.03;
+    } else {
+      // Idle combat readiness breathing
+      squashY = 1 + breathe * 0.018;
+      squashX = 1 - breathe * 0.012;
+      armLAng = breathe * 0.04;
+      armRAng = -breathe * 0.035;
+      headAng = breathe * 0.025;
+    }
+
+    // Combat & Skill Action Animations (blended over base locomotion!)
+    if (isAttacking && !dead) {
+      const p = attackProg;
+      const wDir = m.wSide === "L" ? -1 : 1;
+      if (actionState === "heal") {
+        // Medic kneel-and-heal gesture
+        const k = Math.sin(p * Math.PI);
+        kneelY = k * rig.H * 0.14;
+        hipLAng = 0.55 * k; kneeLAng = 0.85 * k;
+        hipRAng = -0.35 * k; kneeRAng = 0.95 * k;
+        torsoAng = 0.22 * k;
+        armRAng = -0.45 * k; armLAng = -0.35 * k;
+      } else if (actionState === "radio") {
+        // Radioman raises handset to ear
+        const r = Math.sin(p * Math.PI);
+        armLAng = -1.15 * r;
+        armRAng = -0.35 * r;
+        headAng = -0.14 * r;
+        torsoAng = -0.06 * r;
+      } else if (actionState === "throw") {
+        // Engineer grenade/C4 wind-up & hurl
+        if (p < 0.38) {
+          const w = p / 0.38;
+          armRAng = -wDir * 1.15 * w;
+          torsoAng = -wDir * 0.18 * w;
+        } else {
+          const t = (p - 0.38) / 0.62;
+          armRAng = wDir * (-1.15 + 2.1 * Math.sin(Math.min(1, t * 1.4) * Math.PI * 0.5));
+          torsoAng = wDir * 0.22 * (1 - t);
+          lungeX = wDir * 14 * (1 - t);
+        }
+      } else {
+        // Firearm: Aim lean-in -> sharp Recoil Kick of arms + torso -> recovery
+        if (p < 0.22) {
+          const a = p / 0.22;
+          torsoAng += wDir * 0.08 * a;
+          armRAng += -wDir * 0.14 * a;
+          armLAng += -wDir * 0.12 * a;
+          lungeX = wDir * 5 * a;
+        } else if (p < 0.55) {
+          const k = 1 - ((p - 0.22) / 0.33);
+          const kick = Math.sin(k * Math.PI * 0.5);
+          torsoAng += -wDir * 0.13 * kick;
+          armRAng += -wDir * 0.34 * kick;
+          armLAng += -wDir * 0.26 * kick;
+          headAng += -wDir * 0.08 * kick;
+          lungeX = -wDir * 11 * kick;
+          squashX = 1 + 0.05 * kick;
+          squashY = 1 - 0.04 * kick;
+          if (p < 0.44) muzzleIntensity = 1 - ((p - 0.22) / 0.22);
+        } else {
+          const r = 1 - ((p - 0.55) / 0.45);
+          torsoAng += -wDir * 0.05 * r;
+          armRAng += -wDir * 0.10 * r;
+        }
+      }
+    }
+
+    if (hitFlash > 0 && !dead) {
+      const hf = Math.min(1, hitFlash * 5);
+      torsoAng -= 0.18 * hf;
+      headAng -= 0.12 * hf;
+      squashX = 1 + 0.08 * hf;
+      squashY = 1 - 0.07 * hf;
+    }
+
+    // 3) Transform into character local space
+    ctx.translate(x, y - bob + kneelY * scale);
+    if (dead) {
+      const dp = Math.min(1, deathProg);
+      ctx.translate(facing * dp * 16, dp * 6);
+      ctx.rotate(facing * dp * 1.44);
+    }
+    ctx.scale(flipX * scale * squashX, scale * squashY);
+    ctx.translate(-rig.cx + lungeX, -rig.H);
+
+    const P = rig.pivots;
+    const parts = rig.parts;
+    const backTint = hitFlash > 0 ? "brightness(1.75) saturate(1.2)" : "brightness(0.74)";
+    const frontTint = hitFlash > 0 ? "brightness(1.85) saturate(1.25)" : "";
+
+    // 4) Draw 8 feathered bone parts back-to-front with 2.5D depth darkening on far limbs!
+    const farIsL = m.defaultFacing >= 0; // when source faces right, left limbs are far/back
+    const farThigh = farIsL ? parts.thighL : parts.thighR;
+    const farShin  = farIsL ? parts.shinL  : parts.shinR;
+    const farHip   = farIsL ? P.hipL : P.hipR;
+    const farKnee  = farIsL ? P.kneeL : P.kneeR;
+    const farHipA  = farIsL ? hipLAng : hipRAng;
+    const farKneeA = farIsL ? kneeLAng : kneeRAng;
+
+    const nearThigh = farIsL ? parts.thighR : parts.thighL;
+    const nearShin  = farIsL ? parts.shinR  : parts.shinL;
+    const nearHip   = farIsL ? P.hipR : P.hipL;
+    const nearKnee  = farIsL ? P.kneeR : P.kneeL;
+    const nearHipA  = farIsL ? hipRAng : hipLAng;
+    const nearKneeA = farIsL ? kneeRAng : kneeLAng;
+
+    const farArm = farIsL ? parts.armL : parts.armR;
+    const farArmP = farIsL ? P.armL : P.armR;
+    const farArmA = farIsL ? armLAng : armRAng;
+    const nearArm = farIsL ? parts.armR : parts.armL;
+    const nearArmP = farIsL ? P.armR : P.armL;
+    const nearArmA = farIsL ? armRAng : armLAng;
+
+    // Far leg (hip -> knee hierarchy)
+    ctx.save();
+    ctx.translate(farHip.x, farHip.y);
+    ctx.rotate(farHipA);
+    drawPart(ctx, farThigh, farHip.x, farHip.y, 0, 0, 0, 1, 1, backTint);
+    ctx.translate(farKnee.x - farHip.x, farKnee.y - farHip.y);
+    ctx.rotate(farKneeA);
+    drawPart(ctx, farShin, farKnee.x, farKnee.y, 0, 0, 0, 1, 1, backTint);
+    ctx.restore();
+
+    // Near leg
+    ctx.save();
+    ctx.translate(nearHip.x, nearHip.y);
+    ctx.rotate(nearHipA);
+    drawPart(ctx, nearThigh, nearHip.x, nearHip.y, 0, 0, 0, 1, 1, frontTint);
+    ctx.translate(nearKnee.x - nearHip.x, nearKnee.y - nearHip.y);
+    ctx.rotate(nearKneeA);
+    drawPart(ctx, nearShin, nearKnee.x, nearKnee.y, 0, 0, 0, 1, 1, frontTint);
+    ctx.restore();
+
+    // Upper body hierarchy (torso -> far arm, torso, head, near/weapon arm)
+    ctx.save();
+    ctx.translate(P.torso.x, P.torso.y);
+    ctx.rotate(torsoAng);
+
+    // Far arm
+    drawPart(ctx, farArm, farArmP.x, farArmP.y, farArmP.x - P.torso.x, farArmP.y - P.torso.y, farArmA, 1, 1, backTint);
+    // Torso
+    drawPart(ctx, parts.torso, P.torso.x, P.torso.y, 0, 0, 0, 1, 1, frontTint);
+    // Head
+    drawPart(ctx, parts.head, P.head.x, P.head.y, P.head.x - P.torso.x, P.head.y - P.torso.y, headAng, 1, 1, frontTint);
+    // Near / Weapon arm
+    drawPart(ctx, nearArm, nearArmP.x, nearArmP.y, nearArmP.x - P.torso.x, nearArmP.y - P.torso.y, nearArmA, 1, 1, frontTint);
+
+    // Back-view painted military pack & helmet overlay when walking UP
+    if (viewDir === "up" && moving && !isAttacking && !dead) {
+      drawBackOverlay(ctx, rig, P.armR.y - P.torso.y - 6, P.head.y - P.torso.y - rig.H * 0.11, walkPhase, moving ? 1 : 0);
+    }
+
+    // Muzzle flash directly at the painted weapon barrel!
+    if (muzzleIntensity > 0.05 && m.muzzle) {
+      const mx = rig.W * m.muzzle[0] - P.torso.x;
+      const my = rig.H * m.muzzle[1] - P.torso.y;
+      drawMuzzleFlash(ctx, mx, my, m.flashCol, muzzleIntensity, m.defaultFacing);
+    }
+
+    // Special skill visual cues: Medic heal aura & Radioman radio waves
+    if (isAttacking && actionState === "heal") {
+      const k = Math.sin(attackProg * Math.PI);
+      ctx.strokeStyle = "rgba(96, 245, 148, " + (0.75 * k) + ")";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -rig.H * 0.16, rig.H * (0.22 + attackProg * 0.35), 0, Math.PI * 2); ctx.stroke();
+    } else if (isAttacking && actionState === "radio") {
+      const k = Math.sin(attackProg * Math.PI);
+      ctx.strokeStyle = "rgba(120, 225, 255, " + (0.8 * k) + ")";
+      ctx.lineWidth = 3.5;
+      for (let r = 0; r < 2; r++) {
+        const rad = rig.H * (0.14 + ((attackProg * 1.6 + r * 0.5) % 1) * 0.42);
+        ctx.beginPath(); ctx.arc(0, -rig.H * 0.54, rad, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+      }
+    }
+
+    ctx.restore(); // torso
+    ctx.restore(); // root
+  }
+
+  // Hero Y-occlusion golden rim silhouette when behind tall props (tents, ruins, palms, hedgerows)
+  function drawSilhouette(ctx, x, y, sc) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc || 1, sc || 1);
+    ctx.strokeStyle = "rgba(245, 212, 118, 0.68)";
+    ctx.fillStyle = "rgba(240, 200, 96, 0.18)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, -68, 9.5, 0, Math.PI * 2);
+    ctx.moveTo(-13, -55); ctx.lineTo(13, -55);
+    ctx.lineTo(11, -24); ctx.lineTo(12, -2);
+    ctx.lineTo(-12, -2); ctx.lineTo(-11, -24);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  return { META, drawCharacter, drawSilhouette };
+})();
+
+</script><script>
+// ===== 연합전선 1944 v3 — 지형·건물·생울타리·해안선 충돌체 + 슬라이딩 + A* 길찾기 엔진 =====
+const CollisionNav = (() => {
+  const CELL = 32;
+  let zoneW = 1300, zoneH = 980;
+  let gridW = 0, gridH = 0;
+  let navGrid = null; // Uint8Array: 0 = walkable, 1 = blocked
+  let colliders = []; // { kind: 'aabb'|'circle'|'ellipse', x, y, w, h, r, rx, ry, tag }
+  let debugMode = false;
+
+  function setDebug(v) { debugMode = !!v; }
+  function getDebug() { return debugMode; }
+  function getColliders() { return colliders; }
+
+  function addAABB(x, y, w, h, tag) {
+    colliders.push({ kind: 'aabb', x, y, w, h, tag: tag || 'box' });
+  }
+  function addCircle(x, y, r, tag) {
+    colliders.push({ kind: 'circle', x, y, r, tag: tag || 'circle' });
+  }
+  function addEllipse(x, y, rx, ry, tag) {
+    colliders.push({ kind: 'ellipse', x, y, rx, ry, tag: tag || 'ellipse' });
+  }
+
+  function buildFromZone(zone) {
+    zoneW = zone.width || 1300;
+    zoneH = zone.height || 980;
+    colliders = [];
+
+    // 1) Map edge perimeter margins & zone-specific natural barriers (water/shoreline, cliffs, jungle, camp ring)
+    const M = 48;
+    addAABB(0, 0, zoneW, M, 'edge_top');
+    addAABB(0, zoneH - M, zoneW, M, 'edge_bottom');
+    addAABB(0, 0, M, zoneH, 'edge_left');
+    addAABB(zoneW - M, 0, M, zoneH, 'edge_right');
+
+    if (zone.id === 'normandy') {
+      // Shoreline ocean at bottom right (leave west exit portal at x=150,y=1110 clear!)
+      addAABB(270, zoneH - 88, zoneW - 270, 88, 'water_shore');
+      // Northern coastal cliff edge
+      addAABB(0, 0, zoneW, 84, 'cliff_top');
+    } else if (zone.id === 'pacific') {
+      // Western ocean shoreline (leave exit at x=150, y=1110 & spawn at x=250, y=990 clear!)
+      addAABB(0, 0, 120, 960, 'water_shore');
+    } else if (zone.id === 'hq') {
+      // Perimeter camp barricade ring corners (keeps squad inside dirt camp, off painted outer tents)
+      addAABB(0, 0, 260, 240, 'camp_corner');
+      addAABB(zoneW - 260, 0, 260, 240, 'camp_corner');
+      addAABB(0, zoneH - 220, 260, 220, 'camp_corner');
+      addAABB(zoneW - 260, zoneH - 220, 260, 220, 'camp_corner');
+    }
+
+    // 2) Per-prop base-footprint colliders (matches visual base so Y-occlusion works behind roofs/canopies!)
+    for (const pr of zone.props || []) {
+      if (pr.type === 'sprite') {
+        if (pr.img === 'prop_tent') {
+          const hw = (pr.w || 220) * 0.40;
+          addAABB(pr.x - hw, pr.y - 54, hw * 2, 62, 'tent');
+        } else if (pr.img === 'prop_jeep') {
+          const hw = (pr.w || 155) * 0.40;
+          addAABB(pr.x - hw, pr.y - 28, hw * 2, 42, 'jeep');
+        } else {
+          addCircle(pr.x, pr.y - 6, pr.r || 42, 'prop');
+        }
+      } else if (pr.type === 'ruin') {
+        const w = pr.w || 92, h = pr.h || 42;
+        addAABB(pr.x - w / 2, pr.y - h + 10, w, h, 'ruin');
+      } else if (pr.type === 'hedgerow') {
+        const w = pr.w || 160, h = pr.h || 34;
+        addAABB(pr.x - w / 2, pr.y - h / 2, w, h, 'hedgerow');
+      } else if (pr.type === 'sandbag') {
+        const w = pr.w || 74, h = pr.h || 22;
+        addAABB(pr.x - w / 2, pr.y - h / 2 - 2, w, h, 'sandbag');
+      } else if (pr.type === 'wire') {
+        const w = pr.w || 84, h = pr.h || 22;
+        addAABB(pr.x - w / 2, pr.y - h / 2, w, h, 'wire');
+      } else if (pr.type === 'crater') {
+        addEllipse(pr.x, pr.y, pr.rx || 32, pr.ry || 20, 'crater');
+      } else if (pr.type === 'rock') {
+        addEllipse(pr.x, pr.y, pr.rx || 30, pr.ry || 18, 'rock');
+      } else if (pr.type === 'palm') {
+        // Trunk-only collider so palm fronds overhang freely with Y-occlusion!
+        addCircle(pr.x, pr.y - 2, 14, 'palm_trunk');
+      } else if (pr.type === 'crate') {
+        addAABB(pr.x - 18, pr.y - 18, 36, 22, 'crate');
+      } else if (pr.type === 'campfire') {
+        addCircle(pr.x, pr.y - 4, 20, 'campfire');
+      }
+    }
+
+    // 3) Bake 32px A* navigation grid
+    gridW = Math.ceil(zoneW / CELL);
+    gridH = Math.ceil(zoneH / CELL);
+    navGrid = new Uint8Array(gridW * gridH);
+    const AGENT_PAD = 15;
+    for (let gy = 0; gy < gridH; gy++) {
+      const wy = gy * CELL + CELL * 0.5;
+      for (let gx = 0; gx < gridW; gx++) {
+        const wx = gx * CELL + CELL * 0.5;
+        if (pointHitsAny(wx, wy, AGENT_PAD)) {
+          navGrid[gy * gridW + gx] = 1;
+        }
+      }
+    }
+  }
+
+  function pointHitsCollider(px, py, r, c) {
+    if (c.kind === 'aabb') {
+      const cx = Math.max(c.x, Math.min(px, c.x + c.w));
+      const cy = Math.max(c.y, Math.min(py, c.y + c.h));
+      const dx = px - cx, dy = py - cy;
+      return (dx * dx + dy * dy) < (r * r);
+    } else if (c.kind === 'circle') {
+      const dx = px - c.x, dy = py - c.y;
+      const rr = r + c.r;
+      return (dx * dx + dy * dy) < (rr * rr);
+    } else if (c.kind === 'ellipse') {
+      const rx = c.rx + r, ry = c.ry + r;
+      const nx = (px - c.x) / rx, ny = (py - c.y) / ry;
+      return (nx * nx + ny * ny) < 1;
+    }
+    return false;
+  }
+
+  function pointHitsAny(px, py, r) {
+    for (let i = 0; i < colliders.length; i++) {
+      if (pointHitsCollider(px, py, r, colliders[i])) return true;
+    }
+    return false;
+  }
+
+  function resolvePosition(x, y, r) {
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        if (c.kind === 'aabb') {
+          const cx = Math.max(c.x, Math.min(x, c.x + c.w));
+          const cy = Math.max(c.y, Math.min(y, c.y + c.h));
+          let dx = x - cx, dy = y - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < r * r) {
+            if (d2 > 1e-6) {
+              const d = Math.sqrt(d2);
+              const push = (r - d) + 0.05;
+              x += (dx / d) * push;
+              y += (dy / d) * push;
+            } else {
+              // Center is inside AABB — push out along shallowest axis
+              const dl = x - c.x, dr = (c.x + c.w) - x;
+              const dt = y - c.y, db = (c.y + c.h) - y;
+              const m = Math.min(dl, dr, dt, db);
+              if (m === dl) x = c.x - r - 0.1;
+              else if (m === dr) x = c.x + c.w + r + 0.1;
+              else if (m === dt) y = c.y - r - 0.1;
+              else y = c.y + c.h + r + 0.1;
+            }
+          }
+        } else if (c.kind === 'circle') {
+          let dx = x - c.x, dy = y - c.y;
+          const rr = r + c.r;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < rr * rr) {
+            const d = Math.sqrt(d2) || 0.001;
+            const push = (rr - d) + 0.05;
+            x += (dx / d) * push;
+            y += (dy / d) * push;
+          }
+        } else if (c.kind === 'ellipse') {
+          const rx = c.rx + r, ry = c.ry + r;
+          const nx = (x - c.x) / rx, ny = (y - c.y) / ry;
+          const nd2 = nx * nx + ny * ny;
+          if (nd2 < 1) {
+            const nd = Math.sqrt(nd2) || 0.001;
+            const scale = (1 / nd) + 0.004;
+            x = c.x + nx * scale * rx;
+            y = c.y + ny * scale * ry;
+          }
+        }
+      }
+    }
+    x = Math.max(48 + r, Math.min(zoneW - 48 - r, x));
+    y = Math.max(48 + r, Math.min(zoneH - 48 - r, y));
+    return { x, y };
+  }
+
+  function moveWithSlide(x, y, dx, dy, r) {
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(1, Math.ceil(dist / 8));
+    const sx = dx / steps, sy = dy / steps;
+    let cx = x, cy = y;
+    for (let s = 0; s < steps; s++) {
+      const p = resolvePosition(cx + sx, cy + sy, r);
+      cx = p.x; cy = p.y;
+    }
+    return { x: cx, y: cy };
+  }
+
+  function findSafePoint(x, y, r) {
+    if (!pointHitsAny(x, y, r)) return { x, y };
+    for (let rad = 20; rad <= 260; rad += 20) {
+      for (let a = 0; a < 16; a++) {
+        const ang = (Math.PI * 2 * a) / 16;
+        const tx = Math.max(64, Math.min(zoneW - 64, x + Math.cos(ang) * rad));
+        const ty = Math.max(64, Math.min(zoneH - 64, y + Math.sin(ang) * rad));
+        if (!pointHitsAny(tx, ty, r)) return { x: tx, y: ty };
+      }
+    }
+    return resolvePosition(x, y, r);
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2, r) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(dist / 14));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (pointHitsAny(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r)) return false;
+    }
+    return true;
+  }
+
+  function isCellWalkable(gx, gy) {
+    if (gx < 0 || gy < 0 || gx >= gridW || gy >= gridH) return false;
+    return navGrid[gy * gridW + gx] === 0;
+  }
+
+  function nearestWalkableCell(gx, gy) {
+    gx = Math.max(0, Math.min(gridW - 1, gx));
+    gy = Math.max(0, Math.min(gridH - 1, gy));
+    if (isCellWalkable(gx, gy)) return { gx, gy };
+    for (let rad = 1; rad <= 10; rad++) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (Math.abs(dx) !== rad && Math.abs(dy) !== rad) continue;
+          if (isCellWalkable(gx + dx, gy + dy)) return { gx: gx + dx, gy: gy + dy };
+        }
+      }
+    }
+    return null;
+  }
+
+  // 8-direction binary-heap A* with no corner-cutting + line-of-sight string-pulling
+  function findPath(sx, sy, gx, gy, agentR) {
+    const r = agentR || 14;
+    if (hasLineOfSight(sx, sy, gx, gy, r)) return [{ x: gx, y: gy }];
+    const sc = nearestWalkableCell(Math.floor(sx / CELL), Math.floor(sy / CELL));
+    const ec = nearestWalkableCell(Math.floor(gx / CELL), Math.floor(gy / CELL));
+    if (!sc || !ec) return [{ x: gx, y: gy }];
+    if (sc.gx === ec.gx && sc.gy === ec.gy) return [{ x: gx, y: gy }];
+
+    const N = gridW * gridH;
+    const gScore = new Float32Array(N);
+    gScore.fill(1e9);
+    const cameFrom = new Int32Array(N);
+    cameFrom.fill(-1);
+    const closed = new Uint8Array(N);
+
+    const heapIdx = [];
+    const heapF = [];
+    function pushHeap(idx, f) {
+      heapIdx.push(idx); heapF.push(f);
+      let i = heapIdx.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= heapF[i]) break;
+        const ti = heapIdx[p], tf = heapF[p];
+        heapIdx[p] = heapIdx[i]; heapF[p] = heapF[i];
+        heapIdx[i] = ti; heapF[i] = tf;
+        i = p;
+      }
+    }
+    function popHeap() {
+      const top = heapIdx[0];
+      const li = heapIdx.pop(), lf = heapF.pop();
+      if (heapIdx.length > 0) {
+        heapIdx[0] = li; heapF[0] = lf;
+        let i = 0;
+        const len = heapIdx.length;
+        while (true) {
+          let s = i, l = 2 * i + 1, r2 = 2 * i + 2;
+          if (l < len && heapF[l] < heapF[s]) s = l;
+          if (r2 < len && heapF[r2] < heapF[s]) s = r2;
+          if (s === i) break;
+          const ti = heapIdx[i], tf = heapF[i];
+          heapIdx[i] = heapIdx[s]; heapF[i] = heapF[s];
+          heapIdx[s] = ti; heapF[s] = tf;
+          i = s;
+        }
+      }
+      return top;
+    }
+
+    const startIdx = sc.gy * gridW + sc.gx;
+    const endIdx = ec.gy * gridW + ec.gx;
+    gScore[startIdx] = 0;
+    pushHeap(startIdx, Math.hypot(ec.gx - sc.gx, ec.gy - sc.gy));
+
+    const DIRS = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, 1.414], [-1, 1, 1.414], [1, -1, 1.414], [-1, -1, 1.414]
+    ];
+
+    let found = false;
+    let iters = 0;
+    while (heapIdx.length > 0 && iters++ < 1800) {
+      const cur = popHeap();
+      if (cur === endIdx) { found = true; break; }
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      const cx = cur % gridW, cy = (cur / gridW) | 0;
+      const curG = gScore[cur];
+
+      for (let d = 0; d < 8; d++) {
+        const dx = DIRS[d][0], dy = DIRS[d][1], cost = DIRS[d][2];
+        const nx = cx + dx, ny = cy + dy;
+        if (!isCellWalkable(nx, ny)) continue;
+        // Disable corner-cutting across blocked diagonals
+        if (dx !== 0 && dy !== 0 && (!isCellWalkable(cx + dx, cy) || !isCellWalkable(cx, cy + dy))) continue;
+        const nIdx = ny * gridW + nx;
+        if (closed[nIdx]) continue;
+        const ng = curG + cost;
+        if (ng < gScore[nIdx]) {
+          gScore[nIdx] = ng;
+          cameFrom[nIdx] = cur;
+          pushHeap(nIdx, ng + Math.hypot(ec.gx - nx, ec.gy - ny));
+        }
+      }
+    }
+
+    if (!found) return [{ x: gx, y: gy }];
+
+    const raw = [];
+    let cur = endIdx;
+    while (cur !== -1 && cur !== startIdx) {
+      const cx = cur % gridW, cy = (cur / gridW) | 0;
+      raw.push({ x: cx * CELL + CELL * 0.5, y: cy * CELL + CELL * 0.5 });
+      cur = cameFrom[cur];
+    }
+    raw.reverse();
+    if (raw.length > 0) raw[raw.length - 1] = { x: gx, y: gy };
+
+    // String-pull smoothing via line-of-sight
+    const smooth = [];
+    let anchor = { x: sx, y: sy };
+    let i = 0;
+    while (i < raw.length) {
+      let far = i;
+      while (far + 1 < raw.length && hasLineOfSight(anchor.x, anchor.y, raw[far + 1].x, raw[far + 1].y, r)) {
+        far++;
+      }
+      smooth.push(raw[far]);
+      anchor = raw[far];
+      i = far + 1;
+    }
+    return smooth;
+  }
+
+  function drawDebug(ctx, cam, viewW, viewH, entities) {
+    if (!debugMode) return;
+    ctx.save();
+    // Blocked nav cells
+    ctx.fillStyle = "rgba(255, 130, 40, 0.16)";
+    const gx0 = Math.max(0, Math.floor(cam.x / CELL));
+    const gy0 = Math.max(0, Math.floor(cam.y / CELL));
+    const gx1 = Math.min(gridW - 1, Math.ceil((cam.x + viewW) / CELL));
+    const gy1 = Math.min(gridH - 1, Math.ceil((cam.y + viewH) / CELL));
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        if (navGrid[gy * gridW + gx]) ctx.fillRect(gx * CELL, gy * CELL, CELL, CELL);
+      }
+    }
+    // Colliders
+    for (const c of colliders) {
+      ctx.strokeStyle = c.tag === 'water_shore' ? "rgba(70,190,255,0.85)" : "rgba(255,65,55,0.88)";
+      ctx.fillStyle = c.tag === 'water_shore' ? "rgba(70,190,255,0.16)" : "rgba(255,65,55,0.14)";
+      ctx.lineWidth = 2;
+      if (c.kind === 'aabb') {
+        ctx.fillRect(c.x, c.y, c.w, c.h);
+        ctx.strokeRect(c.x, c.y, c.w, c.h);
+      } else if (c.kind === 'circle') {
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (c.kind === 'ellipse') {
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    // Entity radii & active A* paths
+    for (const ent of entities || []) {
+      ctx.strokeStyle = ent.isHero ? "#62ff9a" : (ent.isAlly ? "#64d8ff" : "#ff8552");
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(ent.x, ent.y, ent.r || 15, 0, Math.PI * 2); ctx.stroke();
+      if (ent.path && ent.path.length > 0) {
+        ctx.strokeStyle = ent.isAlly ? "rgba(96,235,255,0.85)" : "rgba(255,155,75,0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ent.x, ent.y);
+        for (const wp of ent.path) ctx.lineTo(wp.x, wp.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  return {
+    CELL, setDebug, getDebug, getColliders,
+    buildFromZone, pointHitsCollider, pointHitsAny,
+    resolvePosition, moveWithSlide, findSafePoint,
+    hasLineOfSight, findPath, drawDebug
+  };
+})();
+
+</script><script>
 // ============================================================================
 // 연합전선 1944 — Real-Time 2.5D Quarter-View Mobile MMORPG Engine
 // ============================================================================
@@ -1235,7 +2269,7 @@ const SFX = (() => {
   'use strict';
   const D = GAME_DATA;
   const SAVE_KEY = D.config.saveKey;
-  function playSfx(k) { try { if (typeof SFX !== 'undefined') { if (typeof SFX.play === 'function') playSfx(k); else if (typeof SFX[k] === 'function') SFX[k](); } } catch (_) {} }
+  function playSfx(k) { try { if (typeof SFX !== 'undefined') { if (typeof SFX.play === 'function') SFX.play(k); else if (typeof SFX[k] === 'function') SFX[k](); } } catch (_) {} }
 
   const IMG = {};
   function preloadAssets() {
@@ -1358,6 +2392,8 @@ const SFX = (() => {
   let zone = null;
   const cam = { x: 0, y: 0 };
   let squad = [], enemies = [], projs = [], telegraphs = [], particles = [], floaters = [], orbs = [], planes = [];
+  let casings = [], thrownArcs = [];
+  if (typeof location !== 'undefined' && location.search && location.search.includes('debug=1') && typeof CollisionNav !== 'undefined') CollisionNav.setDebug(true);
   let packTimers = {};
   let bossSpawned = false, bossDefeatedThisVisit = false;
   let activeInteract = null;
@@ -1380,28 +2416,114 @@ const SFX = (() => {
   }
   window.addEventListener('resize', resize);
 
+
+  function computeDir(vx, vy, fallbackDir) {
+    const sp = Math.hypot(vx, vy);
+    if (sp < 6) return fallbackDir || 'side';
+    if (Math.abs(vy) > Math.abs(vx) * 1.15) return vy < 0 ? 'up' : 'down';
+    return 'side';
+  }
+  function emitStepDust(x, y) {
+    const col = zone && zone.id === 'normandy' ? 'rgba(205,185,145,0.48)' : (zone && zone.id === 'pacific' ? 'rgba(130,110,85,0.48)' : 'rgba(165,152,126,0.45)');
+    spawnParticles(x, y + 1, col, 2, 24, 3.2, 0.34);
+  }
+  function spawnCasing(x, y, facing) {
+    casings.push({
+      x, y: y - 30,
+      vx: -facing * (35 + Math.random() * 35),
+      vy: -(55 + Math.random() * 35),
+      rot: Math.random() * 6,
+      vrot: (Math.random() - 0.5) * 22,
+      life: 0.65, maxLife: 0.65
+    });
+  }
+  function steerEntityAlongPath(ent, tx, ty, speed, dt, r, repathInterval) {
+    ent.pathTimer = (ent.pathTimer || 0) - dt;
+    const targetMoved = !ent.lastGoal || Math.hypot(tx - ent.lastGoal.x, ty - ent.lastGoal.y) > 36;
+    if (!ent.path || ent.path.length === 0 || ent.pathTimer <= 0 || targetMoved) {
+      ent.path = CollisionNav.findPath(ent.x, ent.y, tx, ty, r);
+      ent.lastGoal = { x: tx, y: ty };
+      ent.pathTimer = repathInterval || 0.38;
+    }
+    while (ent.path.length > 0 && Math.hypot(ent.path[0].x - ent.x, ent.path[0].y - ent.y) < 16) {
+      ent.path.shift();
+    }
+    const wp = ent.path.length > 0 ? ent.path[0] : { x: tx, y: ty };
+    const dx = wp.x - ent.x, dy = wp.y - ent.y, dist = Math.hypot(dx, dy);
+    if (dist < 4) return { moved: 0, vx: 0, vy: 0 };
+    const step = Math.min(speed * dt, dist);
+    const vx = (dx / dist) * speed, vy = (dy / dist) * speed;
+    const ox = ent.x, oy = ent.y;
+    const np = CollisionNav.moveWithSlide(ent.x, ent.y, (dx / dist) * step, (dy / dist) * step, r);
+    ent.x = np.x; ent.y = np.y;
+    const moved = Math.hypot(ent.x - ox, ent.y - oy);
+    return { moved, vx, vy };
+  }
+  function applySoftSeparation() {
+    const actors = [];
+    for (const u of squad) if (u.alive) actors.push({ ref: u, r: 15, mass: u.isHero ? 1.6 : 1.0 });
+    for (const e of enemies) if (!e.dead && e.def.moveSpd > 0) actors.push({ ref: e, r: e.isBoss ? 36 : 15, mass: e.isBoss ? 4.0 : 1.0 });
+    for (let i = 0; i < actors.length; i++) {
+      for (let j = i + 1; j < actors.length; j++) {
+        const a = actors[i], b = actors[j];
+        const dx = b.ref.x - a.ref.x, dy = b.ref.y - a.ref.y;
+        const minD = a.r + b.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 0.001 && d2 < minD * minD) {
+          const d = Math.sqrt(d2);
+          const overlap = (minD - d) * 0.42;
+          const nx = dx / d, ny = dy / d;
+          const tot = a.mass + b.mass;
+          const pa = CollisionNav.resolvePosition(a.ref.x - nx * overlap * (b.mass / tot), a.ref.y - ny * overlap * (b.mass / tot), a.r);
+          const pb = CollisionNav.resolvePosition(b.ref.x + nx * overlap * (a.mass / tot), b.ref.y + ny * overlap * (a.mass / tot), b.r);
+          a.ref.x = pa.x; a.ref.y = pa.y;
+          b.ref.x = pb.x; b.ref.y = pb.y;
+        }
+      }
+    }
+  }
+  function isBehindTallProp(x, y) {
+    for (const pr of zone.props || []) {
+      if (pr.type === 'sprite' && pr.img === 'prop_tent') {
+        if (y < pr.y - 6 && y > pr.y - (pr.h || 175) * 0.85 && Math.abs(x - pr.x) < (pr.w || 220) * 0.44) return true;
+      } else if (pr.type === 'ruin') {
+        if (y < pr.y - 8 && y > pr.y - 66 && Math.abs(x - pr.x) < 46) return true;
+      } else if (pr.type === 'hedgerow') {
+        const hw = (pr.w || 160) * 0.5;
+        if (y < pr.y - 4 && y > pr.y - 52 && Math.abs(x - pr.x) < hw) return true;
+      } else if (pr.type === 'palm') {
+        if (y < pr.y - 8 && y > pr.y - 88 && Math.abs(x - pr.x) < 38) return true;
+      }
+    }
+    return false;
+  }
+
   function enterZone(zoneId, customPos) {
     const z = D.zones[zoneId];
     if (!z) return;
     S.zoneId = zoneId;
     zone = z;
-    enemies = []; projs = []; telegraphs = []; particles = []; floaters = []; orbs = []; planes = [];
+    enemies = []; projs = []; telegraphs = []; particles = []; floaters = []; orbs = []; planes = []; casings = []; thrownArcs = [];
+    CollisionNav.buildFromZone(z);
     packTimers = {}; bossSpawned = false; bossDefeatedThisVisit = false; squadShieldTimer = 0;
     const sp = customPos || z.spawn;
     squad = S.party.map((cid, idx) => {
       const st = getCompStats(cid);
       const def = D.companions[cid];
-      const offX = idx === 0 ? 0 : -44 - (idx - 1) * 18;
+      const offX = idx === 0 ? 0 : -46 - (idx - 1) * 18;
       const offY = idx === 0 ? 0 : (idx % 2 === 1 ? -34 : 34);
+      const safe = CollisionNav.findSafePoint(clamp(sp.x + offX, 70, z.width - 70), clamp(sp.y + offY, 90, z.height - 70), 15);
       return {
         id: cid, idx, isHero: idx === 0, def,
-        x: clamp(sp.x + offX, 70, z.width - 70),
-        y: clamp(sp.y + offY, 90, z.height - 70),
-        vx: 0, vy: 0, facing: 1,
+        x: safe.x, y: safe.y,
+        vx: 0, vy: 0, facing: 1, dir: 'side', moving: false,
         hp: st.hp, maxHp: st.hp, atk: st.atk, armor: st.def, crit: st.crit, spd: st.spd,
         ammo: 100, fireCd: 0.2 * idx, skillCd: 0,
         skillMaxCd: def.skill.cd * (S.party.includes('chen') ? 0.92 : 1),
-        walkPhase: idx * 1.4, recoil: 0, hitFlash: 0, alive: true, reviveTimer: 0
+        walkPhase: idx * 1.4, lastStepHalf: 0, recoil: 0, hitFlash: 0,
+        attackProg: 0, attackDur: 0.32, isAttacking: false, actionState: 'shoot',
+        path: [], pathTimer: 0, lastGoal: null, stuckTimer: 0,
+        alive: true, reviveTimer: 0
       };
     });
     cam.x = clamp(squad[0].x - viewW / 2, 0, Math.max(0, z.width - viewW));
@@ -1426,11 +2548,15 @@ const SFX = (() => {
     const def = D.enemies[eid];
     if (!def) return null;
     const scaleLv = 1 + (lv - 1) * 0.14;
+    const er = def.isBoss ? 36 : 15;
+    const safe = CollisionNav.findSafePoint(clamp(x, 80, zone.width - 80), clamp(y, 90, zone.height - 80), er);
     const e = {
       uid: Math.random().toString(36).slice(2), id: eid, def, packId, lv, isBoss: !!def.isBoss,
-      homeX: x, homeY: y,
-      x: clamp(x, 80, zone.width - 80), y: clamp(y, 90, zone.height - 80),
-      facing: -1,
+      homeX: safe.x, homeY: safe.y,
+      x: safe.x, y: safe.y,
+      vx: 0, vy: 0, facing: -1, dir: 'side', moving: false,
+      attackProg: 0, attackDur: 0.36, isAttacking: false, actionState: 'shoot',
+      path: [], pathTimer: 0, lastGoal: null, lastStepHalf: 0, deathProg: 0, deadTimer: 0,
       hp: Math.round(def.hp * scaleLv), maxHp: Math.round(def.hp * scaleLv),
       atk: Math.round(def.atk * (1 + (lv - 1) * 0.11)),
       armor: Math.round(def.def * (1 + (lv - 1) * 0.08)),
@@ -1486,8 +2612,8 @@ const SFX = (() => {
     e.hitFlash = 0.14; e.aggro = true;
     if (!e.isBoss && attacker) {
       const a = Math.atan2(e.y - attacker.y, e.x - attacker.x);
-      e.x = clamp(e.x + Math.cos(a) * 6, 70, zone.width - 70);
-      e.y = clamp(e.y + Math.sin(a) * 6, 80, zone.height - 70);
+      const kp = CollisionNav.moveWithSlide(e.x, e.y, Math.cos(a) * 7, Math.sin(a) * 7, 15);
+      e.x = kp.x; e.y = kp.y;
     }
     addFloater(e.x + (Math.random() - 0.5) * 20, e.y - 42, isCrit ? (dmg + '!') : String(dmg), isCrit ? '#ffd95e' : '#ffffff', isCrit);
     spawnParticles(e.x, e.y - 24, '#ffd27d', isCrit ? 7 : 3, 90, 3, 0.28);
@@ -1495,7 +2621,7 @@ const SFX = (() => {
   }
 
   function onEnemyKilled(e) {
-    e.dead = true; e.fade = 1.0;
+    e.dead = true; e.fade = 1.0; e.deathProg = 0; e.deadTimer = 0;
     S.kills = (S.kills || 0) + 1;
     spawnParticles(e.x, e.y - 20, '#888e84', e.isBoss ? 26 : 10, e.isBoss ? 140 : 70, e.isBoss ? 8 : 5, 0.6);
     if (e.isBoss) {
@@ -1595,7 +2721,11 @@ const SFX = (() => {
       showToast('사거리 내에 적이 없습니다.');
       return;
     }
-    u.skillCd = u.skillMaxCd; u.recoil = 0.25;
+    u.skillCd = u.skillMaxCd; u.recoil = 0.28; u.isAttacking = true; u.attackProg = 0.01;
+    if (sk.type === 'heal_revive') { u.actionState = 'heal'; u.attackDur = 0.75; }
+    else if (sk.type === 'aoe_shield') { u.actionState = 'throw'; u.attackDur = 0.55; }
+    else if (sk.type === 'airstrike') { u.actionState = 'radio'; u.attackDur = 0.85; }
+    else { u.actionState = 'shoot'; u.attackDur = 0.36; }
     playSfx(sk.sfx || 'mg');
     addFloater(u.x, u.y - 62, sk.name, sk.color, true);
     let target = null, bestD = 9999;
@@ -1626,6 +2756,8 @@ const SFX = (() => {
       }
     } else if (sk.type === 'aoe_shield' && target) {
       squadShieldTimer = Math.max(squadShieldTimer, sk.shieldSec);
+      u.facing = target.x >= u.x ? 1 : -1;
+      thrownArcs.push({ sx: u.x, sy: u.y - 34, tx: target.x, ty: target.y - 10, t: 0, dur: 0.32, color: '#ff9642' });
       particles.push({ ring: true, x: target.x, y: target.y, r: 15, maxR: sk.radius || 140, color: '#ff8a3d', life: 0.5, maxLife: 0.5 });
       spawnParticles(target.x, target.y - 12, '#ff8a3d', 22, 145, 6, 0.55);
       triggerShake(0.3, 6);
@@ -1730,13 +2862,22 @@ const SFX = (() => {
 
     if (hero.alive) {
       const sp = hero.def.moveSpd;
-      hero.vx = mx * sp; hero.vy = my * sp;
-      hero.x = clamp(hero.x + hero.vx * dt, 62, zone.width - 62);
-      hero.y = clamp(hero.y + hero.vy * dt, 86, zone.height - 62);
+      const reqVx = mx * sp, reqVy = my * sp;
+      const ox = hero.x, oy = hero.y;
+      if (Math.abs(reqVx) > 0.5 || Math.abs(reqVy) > 0.5) {
+        const np = CollisionNav.moveWithSlide(hero.x, hero.y, reqVx * dt, reqVy * dt, 15);
+        hero.x = np.x; hero.y = np.y;
+      }
+      const moved = Math.hypot(hero.x - ox, hero.y - oy);
+      hero.vx = moved > 0.05 ? (hero.x - ox) / Math.max(dt, 0.001) : 0;
+      hero.vy = moved > 0.05 ? (hero.y - oy) / Math.max(dt, 0.001) : 0;
+      hero.moving = moved > 0.25;
       if (Math.abs(mx) > 0.1) hero.facing = mx > 0 ? 1 : -1;
-      if (Math.hypot(hero.vx, hero.vy) > 15) {
-        hero.walkPhase += dt * 11;
-        if (Math.random() < 0.22) spawnParticles(hero.x, hero.y, 'rgba(180,165,135,0.45)', 1, 22, 3, 0.35);
+      if (hero.moving) {
+        hero.dir = computeDir(hero.vx, hero.vy, hero.dir);
+        hero.walkPhase += moved / 15.5;
+        const half = Math.floor(hero.walkPhase / Math.PI);
+        if (half !== hero.lastStepHalf) { hero.lastStepHalf = half; emitStepDust(hero.x, hero.y); }
       }
     }
 
@@ -1751,20 +2892,40 @@ const SFX = (() => {
         return;
       }
       if (zone.isSafe && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.18 * dt);
+      if (u.isAttacking) {
+        u.attackProg += dt / (u.attackDur || 0.34);
+        if (u.attackProg >= 1) { u.attackProg = 0; u.isAttacking = false; }
+      }
       if (!u.isHero) {
         const back = -hero.facing;
-        const formOffsets = [{ x: back * 46, y: -32 }, { x: back * 48, y: 34 }, { x: back * 88, y: 2 }];
+        const formOffsets = [{ x: back * 50, y: -34 }, { x: back * 52, y: 36 }, { x: back * 92, y: 2 }];
         const off = formOffsets[i - 1] || { x: -55, y: 0 };
-        const tx = clamp(hero.x + off.x, 62, zone.width - 62);
-        const ty = clamp(hero.y + off.y, 86, zone.height - 62);
-        const dx = tx - u.x, dy = ty - u.y, dist = Math.hypot(dx, dy);
-        if (dist > 14) {
-          const sp = Math.min(u.def.moveSpd * 1.12, dist * 4.2);
-          u.vx = (dx / dist) * sp; u.vy = (dy / dist) * sp;
-          u.x += u.vx * dt; u.y += u.vy * dt;
-          u.walkPhase += dt * 10.5;
-          if (Math.abs(u.vx) > 8) u.facing = u.vx > 0 ? 1 : -1;
-        } else { u.vx = 0; u.vy = 0; }
+        const rawTx = clamp(hero.x + off.x, 64, zone.width - 64);
+        const rawTy = clamp(hero.y + off.y, 64, zone.height - 64);
+        const goal = CollisionNav.pointHitsAny(rawTx, rawTy, 15) ? CollisionNav.findSafePoint(rawTx, rawTy, 15) : { x: rawTx, y: rawTy };
+        const dist = Math.hypot(goal.x - u.x, goal.y - u.y);
+        if (dist > 480) {
+          const tp = CollisionNav.findSafePoint(goal.x, goal.y, 15);
+          u.x = tp.x; u.y = tp.y; u.path = []; u.stuckTimer = 0; u.moving = false;
+        } else if (dist > 16) {
+          const sp = Math.min(u.def.moveSpd * 1.16, Math.max(85, dist * 3.8));
+          const res = steerEntityAlongPath(u, goal.x, goal.y, sp, dt, 15, 0.32);
+          u.vx = res.vx; u.vy = res.vy; u.moving = res.moved > 0.2;
+          if (u.moving) {
+            u.stuckTimer = 0;
+            u.walkPhase += res.moved / 15.5;
+            if (Math.abs(u.vx) > 8) u.facing = u.vx > 0 ? 1 : -1;
+            u.dir = computeDir(u.vx, u.vy, u.dir);
+            const half = Math.floor(u.walkPhase / Math.PI);
+            if (half !== u.lastStepHalf) { u.lastStepHalf = half; emitStepDust(u.x, u.y); }
+          } else {
+            u.stuckTimer = (u.stuckTimer || 0) + dt;
+            if (u.stuckTimer > 2.6) {
+              const tp = CollisionNav.findSafePoint(goal.x, goal.y, 15);
+              u.x = tp.x; u.y = tp.y; u.path = []; u.stuckTimer = 0;
+            }
+          }
+        } else { u.vx = 0; u.vy = 0; u.moving = false; u.path = []; }
       }
       if (!zone.isSafe && aliveEnemies.length > 0) {
         u.fireCd -= dt;
@@ -1776,7 +2937,10 @@ const SFX = (() => {
           }
           if (best) {
             u.fireCd = u.def.fireRate / u.spd;
-            u.recoil = 0.14; u.facing = best.x >= u.x ? 1 : -1;
+            u.recoil = 0.18; u.facing = best.x >= u.x ? 1 : -1;
+            u.dir = computeDir(best.x - u.x, best.y - u.y, 'side');
+            if (!u.isAttacking || u.actionState === 'shoot') { u.isAttacking = true; u.attackProg = 0.01; u.actionState = 'shoot'; u.attackDur = 0.30; }
+            spawnCasing(u.x, u.y, u.facing);
             u.ammo = u.ammo <= 10 ? 100 : u.ammo - 6;
             if (u.def.projStyle === 'sniper') {
               projs.push({ beam: true, x1: u.x + u.facing * 18, y1: u.y - 30, x2: best.x, y2: best.y - 26, color: '#9ceeff', life: 0.16, maxLife: 0.16 });
@@ -1810,7 +2974,16 @@ const SFX = (() => {
     const aliveSquad = squad.filter(u => u.alive);
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
-      if (e.dead) { e.fade -= dt * 1.6; if (e.fade <= 0) enemies.splice(i, 1); continue; }
+      if (e.dead) {
+        e.deadTimer = (e.deadTimer || 0) + dt;
+        e.deathProg = Math.min(1, e.deadTimer / 0.42);
+        if (e.deadTimer > 1.1) { e.fade -= dt * 1.5; if (e.fade <= 0) enemies.splice(i, 1); }
+        continue;
+      }
+      if (e.isAttacking) {
+        e.attackProg += dt / (e.attackDur || 0.38);
+        if (e.attackProg >= 1) { e.attackProg = 0; e.isAttacking = false; }
+      }
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
       if (e.recoil > 0) e.recoil = Math.max(0, e.recoil - dt);
       if (e.defDownTimer > 0) e.defDownTimer = Math.max(0, e.defDownTimer - dt);
@@ -1823,24 +2996,41 @@ const SFX = (() => {
       for (const u of aliveSquad) { const d = Math.hypot(u.x - e.x, u.y - e.y); if (d < td) { td = d; target = u; } }
       if (!target) continue;
       if (!e.aggro && td < 275) { e.aggro = true; addFloater(e.x, e.y - 54, '!', '#ff5e4d', true); }
+      const er = e.isBoss ? 36 : 15;
       if (!e.aggro) {
         e.patrolTimer -= dt;
         if (e.patrolTimer <= 0) { e.patrolTimer = 2 + Math.random() * 2.5; e.patrolAng = Math.random() * Math.PI * 2; }
         if (e.def.moveSpd > 0) {
-          const px = e.homeX + Math.cos(e.patrolAng) * 55, py = e.homeY + Math.sin(e.patrolAng) * 42;
+          const px = clamp(e.homeX + Math.cos(e.patrolAng) * 55, 70, zone.width - 70);
+          const py = clamp(e.homeY + Math.sin(e.patrolAng) * 42, 70, zone.height - 70);
           const dx = px - e.x, dy = py - e.y, d = Math.hypot(dx, dy);
-          if (d > 8) { e.x += (dx / d) * e.def.moveSpd * 0.45 * dt; e.y += (dy / d) * e.def.moveSpd * 0.45 * dt; e.facing = dx >= 0 ? 1 : -1; e.walkPhase += dt * 6; }
-        }
+          if (d > 8) {
+            const ox = e.x, oy = e.y;
+            const np = CollisionNav.moveWithSlide(e.x, e.y, (dx / d) * e.def.moveSpd * 0.45 * dt, (dy / d) * e.def.moveSpd * 0.45 * dt, er);
+            e.x = np.x; e.y = np.y;
+            const mv = Math.hypot(e.x - ox, e.y - oy);
+            e.moving = mv > 0.15;
+            if (e.moving) { e.facing = dx >= 0 ? 1 : -1; e.dir = computeDir(dx, dy, e.dir); e.walkPhase += mv / 15.5; }
+          } else e.moving = false;
+        } else e.moving = false;
       } else {
         e.facing = target.x >= e.x ? 1 : -1;
-        if (e.def.moveSpd > 0 && td > e.def.range * 0.78) {
-          e.x = clamp(e.x + ((target.x - e.x) / td) * e.def.moveSpd * dt, 65, zone.width - 65);
-          e.y = clamp(e.y + ((target.y - e.y) / td) * e.def.moveSpd * dt, 85, zone.height - 65);
-          e.walkPhase += dt * 9;
-        }
+        const los = CollisionNav.hasLineOfSight(e.x, e.y, target.x, target.y, 10);
+        if (e.def.moveSpd > 0 && (td > e.def.range * 0.78 || !los)) {
+          const res = steerEntityAlongPath(e, target.x, target.y, e.def.moveSpd, dt, er, 0.42);
+          e.vx = res.vx; e.vy = res.vy; e.moving = res.moved > 0.18;
+          if (e.moving) {
+            e.walkPhase += res.moved / 15.5;
+            e.dir = computeDir(e.vx, e.vy, e.dir);
+            const half = Math.floor(e.walkPhase / Math.PI);
+            if (half !== e.lastStepHalf) { e.lastStepHalf = half; emitStepDust(e.x, e.y); }
+          }
+        } else { e.moving = false; e.vx = 0; e.vy = 0; }
         e.fireCd -= dt;
-        if (e.fireCd <= 0 && td <= e.def.range + 40) {
-          e.fireCd = e.def.fireRate; e.recoil = 0.16;
+        if (e.fireCd <= 0 && td <= e.def.range + 40 && (los || e.def.isMortar || e.isBoss)) {
+          e.fireCd = e.def.fireRate; e.recoil = 0.2;
+          e.isAttacking = true; e.attackProg = 0.01; e.actionState = 'shoot'; e.attackDur = 0.36;
+          if (!e.isBoss && e.id !== 'jpn_heavy') spawnCasing(e.x, e.y, e.facing);
           if (e.def.isMortar) {
             telegraphs.push({ type: 'circle', x: target.x, y: target.y, radius: 52, t: 0, dur: 1.35, dmg: Math.round(e.atk * 1.15), label: '박격포' });
           } else {
@@ -1918,6 +3108,14 @@ const SFX = (() => {
       else { p.x += p.vx * dt; p.y += p.vy * dt; }
       if (p.life <= 0) particles.splice(i, 1);
     }
+    applySoftSeparation();
+    for (let i = casings.length - 1; i >= 0; i--) {
+      const c = casings[i]; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 260 * dt; c.rot += c.vrot * dt; c.life -= dt;
+      if (c.life <= 0) casings.splice(i, 1);
+    }
+    for (let i = thrownArcs.length - 1; i >= 0; i--) {
+      const a = thrownArcs[i]; a.t += dt; if (a.t >= a.dur) thrownArcs.splice(i, 1);
+    }
     for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.y -= 34 * dt; f.life -= dt; if (f.life <= 0) floaters.splice(i, 1); }
     for (let i = planes.length - 1; i >= 0; i--) { const pl = planes[i]; pl.x += pl.vx * dt; pl.y += pl.vy * dt; pl.life -= dt; if (pl.life <= 0) planes.splice(i, 1); }
 
@@ -1960,7 +3158,13 @@ const SFX = (() => {
     let target = null, bestD = 9999;
     for (const e of alive) { const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d < bestD) { bestD = d; target = e; } }
     if (target) {
-      if (bestD > hero.def.range * 0.72) return { x: (target.x - hero.x) / bestD, y: (target.y - hero.y) / bestD };
+      const los = CollisionNav.hasLineOfSight(hero.x, hero.y, target.x, target.y, 12);
+      if (bestD > hero.def.range * 0.72 || !los) {
+        const path = CollisionNav.findPath(hero.x, hero.y, target.x, target.y, 15);
+        const wp = path.length > 0 ? path[0] : target;
+        const dx = wp.x - hero.x, dy = wp.y - hero.y, d = Math.hypot(dx, dy) || 1;
+        return { x: dx / d, y: dy / d };
+      }
       return { x: 0, y: 0 };
     }
     const m = getActiveMission();
@@ -2036,6 +3240,28 @@ const SFX = (() => {
     for (const e of enemies) drawList.push({ y: e.y, draw: () => drawEnemy(e) });
     drawList.sort((a, b) => a.y - b.y);
     for (const it of drawList) it.draw();
+    // Hero Y-occlusion golden silhouette when walking behind a tent/ruin/hedgerow/palm!
+    const h0 = squad[0];
+    if (h0 && h0.alive && isBehindTallProp(h0.x, h0.y)) {
+      RigRenderer.drawSilhouette(ctx, h0.x, h0.y, 1.0);
+    }
+    // Spinning brass shell casings
+    for (const c of casings) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, c.life / c.maxLife);
+      ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+      ctx.fillStyle = '#f2cc68'; ctx.fillRect(-2.6, -1.1, 5.2, 2.2);
+      ctx.restore();
+    }
+    // Thrown C4 / grenade arcs
+    for (const a of thrownArcs) {
+      const t = Math.min(1, a.t / a.dur);
+      const ax = a.sx + (a.tx - a.sx) * t;
+      const ay = a.sy + (a.ty - a.sy) * t - Math.sin(t * Math.PI) * 76;
+      ctx.save();
+      ctx.fillStyle = '#3b4232'; ctx.strokeStyle = a.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ax, ay, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
 
     for (const p of projs) {
       ctx.save();
@@ -2123,10 +3349,36 @@ const SFX = (() => {
       ctx.strokeStyle = '#3d2a1a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pr.x - 13, pr.y - 2); ctx.lineTo(pr.x + 13, pr.y - 10); ctx.moveTo(pr.x - 13, pr.y - 10); ctx.lineTo(pr.x + 13, pr.y - 2); ctx.stroke(); ctx.fillStyle = '#ff9838'; ctx.beginPath(); ctx.arc(pr.x, pr.y - 9, 7 * flk, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff2a6'; ctx.beginPath(); ctx.arc(pr.x, pr.y - 9, 3.5 * flk, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     } else if (pr.type === 'ruin') {
-      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.fillRect(pr.x - 42, pr.y - 4, 84, 14);
-      ctx.fillStyle = '#6f6c62'; ctx.strokeStyle = '#3b3a34'; ctx.lineWidth = 2;
-      ctx.fillRect(pr.x - 38, pr.y - 36, 76, 36); ctx.strokeRect(pr.x - 38, pr.y - 36, 76, 36);
-      ctx.fillStyle = '#56534b'; ctx.fillRect(pr.x - 28, pr.y - 48, 32, 16); ctx.restore();
+      const w = pr.w || 92, h = pr.h || 42;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(pr.x, pr.y + 8, w * 0.54, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6b675c'; ctx.strokeStyle = '#2d2b25'; ctx.lineWidth = 2.2;
+      ctx.fillRect(pr.x - w / 2, pr.y - h - 18, w, h + 22); ctx.strokeRect(pr.x - w / 2, pr.y - h - 18, w, h + 22);
+      ctx.fillStyle = '#524e45'; ctx.fillRect(pr.x - w * 0.36, pr.y - h - 34, w * 0.48, 20); ctx.strokeRect(pr.x - w * 0.36, pr.y - h - 34, w * 0.48, 20);
+      ctx.fillStyle = '#282520'; ctx.fillRect(pr.x - 10, pr.y - h - 2, 20, 18); // broken window
+      ctx.restore();
+    } else if (pr.type === 'hedgerow') {
+      const w = pr.w || 160, h = pr.h || 34;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(pr.x, pr.y + h * 0.38, w * 0.52, h * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2a3d20'; ctx.strokeStyle = '#182412'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(pr.x - w / 2, pr.y - h * 0.85, w, h * 1.15, 14); ctx.fill(); ctx.stroke();
+      for (let bx = -w * 0.4; bx <= w * 0.4; bx += 26) {
+        ctx.fillStyle = ((bx * 3) & 1) ? '#3c572b' : '#324a24';
+        ctx.beginPath(); ctx.arc(pr.x + bx, pr.y - h * 0.55 + Math.sin(bx) * 4, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(130,175,85,0.22)';
+        ctx.beginPath(); ctx.arc(pr.x + bx - 3, pr.y - h * 0.7, 9, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else if (pr.type === 'rock') {
+      const rx = pr.rx || 30, ry = pr.ry || 18;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.40)'; ctx.beginPath(); ctx.ellipse(pr.x + 2, pr.y + 6, rx * 1.08, ry * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+      const rg = ctx.createRadialGradient(pr.x - rx * 0.3, pr.y - ry * 0.7, 3, pr.x, pr.y - 4, rx * 1.15);
+      rg.addColorStop(0, '#7e7b72'); rg.addColorStop(0.65, '#4c4943'); rg.addColorStop(1, '#262420');
+      ctx.fillStyle = rg; ctx.strokeStyle = '#1f1d1a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(pr.x, pr.y - 6, rx, ry * 1.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
     } else if (pr.type === 'palm') {
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(pr.x + 8, pr.y + 4, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#694e34'; ctx.lineWidth = 8; ctx.lineCap = 'round';
@@ -2138,11 +3390,16 @@ const SFX = (() => {
   }
 
   function drawNpc(npc) {
-    const im = IMG[npc.sprite], bob = Math.sin(timeSec * 3.2) * 1.5;
+    const im = IMG[npc.sprite];
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 3, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(230,190,99,0.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 3, 24, 10, 0, 0, Math.PI * 2); ctx.stroke();
-    if (im && im.complete) { const h = 76, w = h * (im.naturalWidth / Math.max(1, im.naturalHeight)); ctx.drawImage(im, npc.x - w / 2, npc.y - h + bob, w, h); }
+    ctx.strokeStyle = 'rgba(230,190,99,0.58)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 3, 24, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    RigRenderer.drawCharacter(ctx, {
+      sprite: npc.sprite, img: im, x: npc.x, y: npc.y, drawH: 84,
+      dir: 'down', facing: 1, moving: false, walkPhase: 0, animTime: timeSec
+    });
+    ctx.save();
     ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(10,14,11,0.78)'; ctx.fillRect(npc.x - 42, npc.y + 8, 84, 14);
     ctx.fillStyle = '#f0c966'; ctx.fillText(npc.name, npc.x, npc.y + 18);
@@ -2151,7 +3408,7 @@ const SFX = (() => {
     else if (npc.action === 'shop') marker = '⚙️';
     else if (npc.action === 'recruit_check') marker = '!';
     if (marker) {
-      const my = npc.y - 88 + Math.sin(timeSec * 5) * 4;
+      const my = npc.y - 94 + Math.sin(timeSec * 5) * 4;
       ctx.fillStyle = marker === '?' ? '#5ce082' : '#ffd95e'; ctx.font = '900 20px sans-serif';
       ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(marker, npc.x, my); ctx.fillText(marker, npc.x, my);
     }
@@ -2159,37 +3416,52 @@ const SFX = (() => {
   }
 
   function drawAlly(u) {
-    const im = IMG[u.def.sprite], moving = Math.hypot(u.vx, u.vy) > 14;
-    const bob = moving ? Math.abs(Math.sin(u.walkPhase)) * 5 : Math.sin(timeSec * 3.2 + u.idx) * 1.2;
-    const squashX = moving ? 1 + Math.sin(u.walkPhase * 2) * 0.04 : 1;
-    const squashY = moving ? 1 - Math.sin(u.walkPhase * 2) * 0.04 : 1 + Math.sin(timeSec * 3.2 + u.idx) * 0.015;
-    const recOff = u.recoil > 0 ? -u.facing * u.recoil * 18 : 0;
+    const im = IMG[u.def.sprite];
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(u.x, u.y + 3, 21, 8.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = u.isHero ? 'rgba(240, 201, 102, 0.85)' : 'rgba(104, 211, 132, 0.55)'; ctx.lineWidth = u.isHero ? 2 : 1.3;
+    ctx.strokeStyle = u.isHero ? 'rgba(240, 201, 102, 0.88)' : 'rgba(104, 211, 132, 0.58)';
+    ctx.lineWidth = u.isHero ? 2.1 : 1.4;
     ctx.beginPath(); ctx.ellipse(u.x, u.y + 3, u.isHero ? 24 : 19, u.isHero ? 10 : 8, 0, 0, Math.PI * 2); ctx.stroke();
-    if (squadShieldTimer > 0) { ctx.strokeStyle = 'rgba(90, 200, 255, 0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y - 34, 34, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.translate(u.x + recOff, u.y - bob); ctx.scale(u.facing * squashX, squashY);
-    if (im && im.complete) { const h = u.isHero ? 82 : 74, w = h * (im.naturalWidth / Math.max(1, im.naturalHeight)); ctx.drawImage(im, -w / 2, -h, w, h); }
+    if (squadShieldTimer > 0) {
+      ctx.strokeStyle = 'rgba(90, 200, 255, 0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(u.x, u.y - 36, 36, 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.restore();
-    if (u.hp < u.maxHp) { const bw = 36; ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(u.x - bw / 2, u.y - 88, bw, 4); ctx.fillStyle = '#4cd97b'; ctx.fillRect(u.x - bw / 2, u.y - 88, bw * (u.hp / u.maxHp), 4); }
+
+    RigRenderer.drawCharacter(ctx, {
+      sprite: u.def.sprite, img: im, x: u.x, y: u.y,
+      drawH: u.isHero ? 90 : 82,
+      dir: u.dir || 'side', facing: u.facing, moving: !!u.moving,
+      walkPhase: u.walkPhase, animTime: timeSec + u.idx * 0.7,
+      isAttacking: u.isAttacking, attackProg: u.attackProg, actionState: u.actionState,
+      hitFlash: u.hitFlash, dead: !u.alive, deathProg: 0
+    });
+
+    if (u.hp < u.maxHp) {
+      const bw = 38;
+      ctx.fillStyle = 'rgba(0,0,0,0.68)'; ctx.fillRect(u.x - bw / 2, u.y - 96, bw, 4.5);
+      ctx.fillStyle = '#4cd97b'; ctx.fillRect(u.x - bw / 2, u.y - 96, bw * (u.hp / u.maxHp), 4.5);
+    }
   }
 
   function drawEnemy(e) {
-    const im = IMG[e.def.sprite], hBase = e.isBoss ? 148 : 74 * (e.def.scale || 1);
-    const bob = e.def.moveSpd > 0 && !e.dead ? Math.abs(Math.sin(e.walkPhase)) * 4 : 0;
-    const recOff = e.recoil > 0 ? -e.facing * e.recoil * 14 : 0;
-    ctx.save(); ctx.globalAlpha = Math.max(0, e.fade);
-    ctx.fillStyle = 'rgba(0,0,0,0.44)'; const shR = e.isBoss ? 64 : 21 * (e.def.scale || 1);
-    ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, shR, shR * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.translate(e.x + recOff, e.y - bob);
-    if (!e.isBoss) ctx.scale(e.facing > 0 ? -1 : 1, 1);
-    if (im && im.complete) { const w = hBase * (im.naturalWidth / Math.max(1, im.naturalHeight)); ctx.drawImage(im, -w / 2, -hBase * 0.92, w, hBase); }
-    ctx.restore();
+    const im = IMG[e.def.sprite];
+    const drawH = e.isBoss ? 156 : Math.round(82 * (e.def.scale || 1));
+    RigRenderer.drawCharacter(ctx, {
+      sprite: e.def.sprite, img: im, x: e.x, y: e.y, drawH,
+      dir: e.dir || 'side', facing: e.facing, moving: !!e.moving && !e.dead,
+      walkPhase: e.walkPhase, animTime: timeSec,
+      isAttacking: e.isAttacking, attackProg: e.attackProg, actionState: 'shoot',
+      hitFlash: e.hitFlash, dead: e.dead, deathProg: e.deathProg || 0,
+      hpRatio: e.hp / Math.max(1, e.maxHp), alpha: Math.max(0, e.fade)
+    });
     if (!e.dead && !e.isBoss && (e.aggro || e.hp < e.maxHp)) {
-      const bw = 38; ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(e.x - bw / 2, e.y - hBase - 6, bw, 5);
-      ctx.fillStyle = '#eb4d42'; ctx.fillRect(e.x - bw / 2, e.y - hBase - 6, bw * (e.hp / e.maxHp), 5);
-      if (e.stunTimer > 0) { ctx.fillStyle = '#6ce2ff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★ 기절', e.x, e.y - hBase - 12); }
+      const bw = 40;
+      ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.fillRect(e.x - bw / 2, e.y - drawH - 6, bw, 5);
+      ctx.fillStyle = '#eb4d42'; ctx.fillRect(e.x - bw / 2, e.y - drawH - 6, bw * (e.hp / e.maxHp), 5);
+      if (e.stunTimer > 0) {
+        ctx.fillStyle = '#6ce2ff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('★ 기절', e.x, e.y - drawH - 12);
+      }
     }
   }
 
@@ -2623,6 +3895,20 @@ const SFX = (() => {
     useSkill: (idx) => useSquadSkill(idx),
     setAutoHunt: (v) => { if (autoHunt !== v) toggleAutoHunt(); },
     saveNow: () => saveGame()
+  };
+
+  window.WW2Field = {
+    getHero: () => squad[0],
+    getSquad: () => squad,
+    getEnemies: () => enemies,
+    getZone: () => zone,
+    getState: () => S,
+    enterZone,
+    useSquadSkill,
+    setAutoHunt: (v) => { if (autoHunt !== !!v) toggleAutoHunt(); },
+    setDebug: (v) => CollisionNav.setDebug(v),
+    CollisionNav,
+    RigRenderer
   };
 
   initTitle();
