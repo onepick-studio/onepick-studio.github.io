@@ -818,5 +818,20 @@ nav [aria-current=page]:hover{background:linear-gradient(180deg,#ffe14d,#ffc400)
 #tools #shoot{min-width:76px;font-size:15px}
 #sum{margin-top:10px}
 #cv{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+
+/* 헤더·하단메뉴가 당구대 가리지 않게 */
+.hd{position:static}
+body{padding-bottom:118px}
+@media(max-width:900px){nav{bottom:8px;padding:5px}nav button{min-height:42px}}
+@media(orientation:landscape) and (max-height:560px){
+ .top{padding-top:8px}
+ .hd{margin-bottom:6px;padding:6px 10px}
+ .hd h1{font-size:19px}
+ .hd .sub{display:none}
+ .play:not(.v) #cv{width:min(100%,calc((100dvh - 215px)*1.85));margin-inline:auto}
+ .play.v #cv{width:min(calc(100vw - 148px),calc(max(300px,100dvh - 215px)*.5536))}
+ nav button{min-height:38px;font-size:13px}
+ body{padding-bottom:76px}
+}
 </style>
 </body></html>
