@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>달빛 연못 낚시꾼 · Moonpond Fisher</title>
+<meta name="description" content="달빛 연못에서 찌를 던지고 입질을 기다려 릴을 감는 낚시 게임. 연못 5곳, 물고기 도감, 낚싯대 강화.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#071522;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#fff}
+#wrap{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:8px 10px;background:linear-gradient(#04101ecc,#04101e00);font-size:13px;font-weight:700;pointer-events:none;z-index:5}
+.pill{background:#0b2a3fcc;border:1px solid #7fd4ff55;border-radius:999px;padding:4px 10px;white-space:nowrap}
+#hud .sp{flex:1}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:#08202e;background:linear-gradient(#ffe9a3,#ffc94d);font-weight:900;box-shadow:0 4px 0 #a96f00,0 8px 18px #0008}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a96f00}
+button.ghost{background:#123a52;color:#dff4ff;box-shadow:0 4px 0 #061c2a;border:1px solid #7fd4ff66}
+#muteBtn{pointer-events:auto;padding:4px 10px;border-radius:999px;font-size:13px}
+#goal{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:5;background:#04101e99;border:1px solid #ffe9a366;color:#ffe9a3;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
+#toast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:6;text-align:center;font-weight:900;font-size:clamp(22px,5vw,40px);text-shadow:0 3px 0 #000a,0 0 24px #ffd166;opacity:0;transition:.18s;pointer-events:none;line-height:1.25}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast small{display:block;font-size:clamp(13px,2.6vw,18px);color:#bfeaff}
+#controls{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+.moveBtns{display:flex;gap:8px;pointer-events:auto}
+.moveBtns button{width:52px;height:52px;font-size:20px}
+#actionBtn{pointer-events:auto;width:min(46vw,230px);height:68px;font-size:clamp(17px,4.5vw,23px);border-radius:20px}
+#hint{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);z-index:5;font-size:13px;font-weight:700;color:#dff4ff;text-shadow:0 2px 4px #000;white-space:nowrap;pointer-events:none}
+.panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#123a5266,#04101eb8)}
+.card{width:min(560px,96vw);max-height:94dvh;overflow:auto;background:linear-gradient(#0e324acc,#082236e8);border:1px solid #7fd4ff77;border-radius:24px;padding:22px;text-align:center;box-shadow:0 24px 60px #000c;backdrop-filter:blur(6px)}
+.card h1{margin:0 0 4px;font-size:clamp(30px,7vw,46px);letter-spacing:-1px;text-shadow:0 3px 0 #0008}
+.card h2{margin:0 0 10px;font-size:clamp(24px,6vw,34px)}
+.sub{color:#bfeaff;font-weight:700;margin:0 0 14px;line-height:1.55}
+.big{width:100%;padding:15px;font-size:20px;margin:6px 0}
+.row{display:flex;gap:8px}.row button{flex:1;padding:12px}
+.how{text-align:left;background:#04101e88;border-radius:16px;padding:12px 16px;line-height:1.75;font-size:14px;margin:12px 0}
+.shopItem{display:flex;align-items:center;gap:10px;text-align:left;background:#04101e88;border-radius:16px;padding:10px 12px;margin:8px 0}
+.shopItem .ic{font-size:30px}.shopItem .tx{flex:1}.shopItem b{display:block}
+.shopItem small{color:#bfeaff}.shopItem button{padding:10px 14px;white-space:nowrap}
+.shopItem button:disabled{opacity:.45;cursor:default;transform:none}
+.dots{color:#ffd166;letter-spacing:2px;font-size:12px}
+#collection{font-size:13px;line-height:1.9;color:#dff4ff}
+.hidden{display:none!important}
+@media (max-width:520px){#hud{font-size:11px;padding:6px}.pill{padding:3px 7px}#goal{top:38px;font-size:12px}.moveBtns button{width:46px;height:46px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <span class="pill" id="stagePill">🌙 달빛 연못</span>
+  <span class="pill" id="catchPill">🎣 0/3</span>
+  <span class="pill" id="timePill">⏰ 100</span>
+  <span class="sp"></span>
+  <span class="pill" id="coinPill">🪙 0</span>
+  <button id="muteBtn" class="ghost" aria-label="소리 켜기 끄기">🔊</button>
+</div>
+<div id="goal">목표: 물고기 3마리 잡기</div>
+<div id="toast"></div>
+<div id="hint">꾹 눌러 힘 모으고, 놓으면 찌를 던져요</div>
+<div id="controls">
+  <div class="moveBtns"><button id="leftBtn" class="ghost" aria-label="왼쪽으로 이동">◀</button><button id="rightBtn" class="ghost" aria-label="오른쪽으로 이동">▶</button></div>
+  <button id="actionBtn">🎣 꾹 눌러 던지기</button>
+  <div style="width:112px"></div>
+</div>
+
+<div class="panel" id="titlePanel">
+  <div class="card">
+    <div style="font-size:52px">🌙🎣</div>
+    <h1>달빛 연못 낚시꾼</h1>
+    <p class="sub">Moonpond Fisher · 밤 연못 낚시<br>찌를 멀리 던질수록 희귀한 물고기가 물어요.<br>연못 5곳을 돌며 황금 달고기를 잡아 보세요!</p>
+    <button class="big" id="startBtn">▶ 낚시 시작</button>
+    <div class="row"><button class="ghost" id="stageBtn">🗺️ 연못 고르기</button><button class="ghost" id="shopBtn">🛠️ 강화</button><button class="ghost" id="bookBtn">📖 도감</button></div>
+    <div class="how">
+      <b>하는 법</b><br>
+      ① <b>꾹 눌렀다 놓기</b> — 힘만큼 찌가 날아가요 (Space도 돼요)<br>
+      ② 찌가 <b>쑥 잠기고 ❗</b>가 뜨면 바로 눌러 챔질!<br>
+      ③ <b>꾹 눌러 릴 감기</b> — 긴장 게이지를 초록 구간에 유지하세요. 너무 세면 줄이 끊어져요<br>
+      ④ A·D / ◀ ▶ 로 부두 위를 걸어 자리를 옮길 수 있어요
+    </div>
+    <div id="titleInfo" class="sub"></div>
+  </div>
+</div>
+
+<div class="panel hidden" id="stagePanel"><div class="card">
+  <h2>🗺️ 연못 고르기</h2><p class="sub">열린 연못은 언제든 다시 갈 수 있어요.</p>
+  <div id="stageList"></div>
+  <button class="big ghost" data-close="stagePanel">닫기</button>
+</div></div>
+
+<div class="panel hidden" id="shopPanel"><div class="card">
+  <h2>🛠️ 낚시 강화</h2><p class="sub" id="shopCoins"></p>
+  <div id="shopList"></div>
+  <button class="big ghost" data-close="shopPanel">닫기</button>
+</div></div>
+
+<div class="panel hidden" id="bookPanel"><div class="card">
+  <h2>📖 물고기 도감</h2><p class="sub">잡은 물고기가 여기에 모여요.</p>
+  <div id="collection"></div>
+  <button class="big ghost" data-close="bookPanel">닫기</button>
+</div></div>
+
+<div class="panel hidden" id="endPanel"><div class="card">
+  <div id="endEmoji" style="font-size:56px">🏆</div>
+  <h2 id="endTitle">연못 완료!</h2>
+  <p class="sub" id="endText"></p>
+  <button class="big" id="nextBtn">다음 연못 ▶</button>
+  <div class="row"><button class="ghost" id="retryBtn">↻ 다시 하기</button><button class="ghost" id="shopBtn2">🛠️ 강화</button><button class="ghost" id="homeBtn">🏠 처음</button></div>
+</div></div>
+</div>
+
+<script>
+"use strict";
+/* ===== 데이터 표 (확장용 분리) ===== */
+const STAGES=[
+ {name:"달빛 연못",icon:"🌙",goal:3,time:100,sky:["#0a2340","#123a5e"],water:["#0d4a63","#062a3d"],moon:"#ffeec2",boss:false},
+ {name:"반딧불 개울",icon:"✨",goal:4,time:105,sky:["#0b2e2a","#14524a"],water:["#0e5a52","#06332e"],moon:"#eaffd0",boss:false},
+ {name:"안개 호수",icon:"🌫️",goal:4,time:105,sky:["#26324a","#43597a"],water:["#2c4a66","#16283c"],moon:"#eef4ff",boss:false},
+ {name:"노을 늪지",icon:"🌇",goal:5,time:110,sky:["#4a2340","#8a4a52"],water:["#5a3a52","#2c1c30"],moon:"#ffd9a3",boss:false},
+ {name:"별빛 심연",icon:"⭐",goal:5,time:115,sky:["#120a33","#2c1c66"],water:["#241a5e","#0d0830"],moon:"#fff6d8",boss:true},
+];
+const FISH=[
+ {id:"minnow",name:"은빛 피라미",icon:"🐟",color:"#cfe8f5",size:0.55,coin:8,stam:34,pull:0.7,rare:0},
+ {id:"carp",name:"달빛 붕어",icon:"🐠",color:"#ffd166",size:0.8,coin:16,stam:52,pull:1.0,rare:0},
+ {id:"catfish",name:"수염 메기",icon:"🐡",color:"#9db8c9",size:1.0,coin:26,stam:72,pull:1.25,rare:1},
+ {id:"koi",name:"홍련 비단잉어",icon:"🎏",color:"#ff8a7a",size:0.95,coin:44,stam:84,pull:1.4,rare:2},
+ {id:"eel",name:"번개 장어",icon:"⚡",color:"#a8f0c8",size:1.1,coin:62,stam:96,pull:1.65,rare:2},
+ {id:"turtle",name:"늙은 자라",icon:"🐢",color:"#7ac98a",size:1.15,coin:85,stam:125,pull:1.5,rare:3},
+ {id:"moonfish",name:"황금 달고기",icon:"🌕",color:"#ffe27a",size:1.5,coin:220,stam:190,pull:1.9,rare:4},
+];
+const UPGRADES=[
+ {id:"rod",icon:"🎣",name:"낚싯대",desc:"초록 구간이 넓어지고 릴이 빨라져요",cost:[40,80,140,220,340]},
+ {id:"bait",icon:"🪱",name:"특제 미끼",desc:"입질이 빨라지고 희귀 물고기가 잘 물어요",cost:[35,70,120,190,300]},
+ {id:"basket",icon:"🧺",name:"간식 바구니",desc:"연못마다 제한시간 +15초",cost:[30,60,110,170,260]},
+];
+const SAVE_KEY="moonpond-fisher-v1";
+let save={v:1,coins:0,unlocked:1,up:{rod:0,bait:0,basket:0},book:{},muted:false,bestStage:0};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1)save=Object.assign(save,s);}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+
+/* ===== 소리 ===== */
+let AC=null;
+function beep(f,d,type,vol,slide){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);g.gain.setValueAtTime(vol||0.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+const SFX={cast:()=>beep(500,.25,"sine",.1,900),splash:()=>beep(300,.18,"triangle",.12,120),bite:()=>{beep(880,.12,"square",.08);setTimeout(()=>beep(1174,.16,"square",.08),110);},hook:()=>beep(660,.15,"square",.1,990),catch:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.13),i*95));},escape:()=>beep(400,.4,"sawtooth",.07,140),coin:()=>beep(1318,.12,"square",.07),clear:()=>{[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.3,"triangle",.13),i*130));},fail:()=>beep(330,.6,"triangle",.1,165),click:()=>beep(700,.06,"sine",.06)};
+
+/* ===== 상태 ===== */
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+const G={mode:"title",stage:0,caught:0,time:0,earned:0,power:0,charging:false,
+ fisherX:0.16,walk:0,face:1,keys:{},bobber:null,fish:null,biteAt:0,biteWindow:0,
+ tension:50,progress:0,escapeMeter:0,surge:0,surgeWarn:0,reeling:false,castDist:0,shake:0,t:0,msg:""};
+let particles=[],ripples=[],swimmers=[],fireflies=[];
+for(let i=0;i<26;i++)fireflies.push({x:Math.random(),y:Math.random()*0.4,ph:Math.random()*9});
+function newSwimmers(){swimmers=[];for(let i=0;i<9;i++)swimmers.push({x:Math.random(),y:0.55+Math.random()*0.38,dir:Math.random()<.5?-1:1,sp:0.008+Math.random()*0.02,ph:Math.random()*9,sz:0.5+Math.random()*0.9,c:FISH[i%FISH.length].color});}
+newSwimmers();
+
+const $=id=>document.getElementById(id);
+function horizon(){return H*0.40;}
+function dockY(){return horizon()+6;}
+function rodTip(){const fx=G.fisherX*W,fy=dockY();const bend=G.mode==="reeling"?18+G.tension*0.25:(G.charging?G.power*0.18:0);return{x:fx+64,y:fy-96+bend};}
+function toast(main,sub,ms){const t=$("toast");t.innerHTML=main+(sub?`<small>${sub}</small>`:"");t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms||1600);}
+function updateHUD(){const st=STAGES[G.stage];$("stagePill").textContent=`${st.icon} ${st.name}`;$("catchPill").textContent=`🎣 ${G.caught}/${st.goal}`;$("timePill").textContent=`⏰ ${Math.max(0,Math.ceil(G.time))}`;$("timePill").style.color=G.time<=15&&G.mode!=="title"?"#ff9a9a":"";$("coinPill").textContent=`🪙 ${save.coins}`;$("goal").textContent=st.boss?`목표: ${st.goal}마리 — 마지막은 황금 달고기!`:`목표: 물고기 ${st.goal}마리 잡기`;}
+function setAction(label,hint){$("actionBtn").textContent=label;if(hint!==undefined)$("hint").textContent=hint;}
+
+function startStage(i){
+ G.stage=i;G.caught=0;G.earned=0;G.mode="idle";G.power=0;G.bobber=null;G.fish=null;G.fisherX=0.16;
+ G.time=STAGES[i].time+save.up.basket*15;particles=[];ripples=[];newSwimmers();
+ ["titlePanel","endPanel","stagePanel"].forEach(p=>$(p).classList.add("hidden"));
+ setAction("🎣 꾹 눌러 던지기","꾹 눌러 힘 모으고, 놓으면 찌를 던져요");
+ toast(`${STAGES[i].icon} ${STAGES[i].name}`,`목표 ${STAGES[i].goal}마리 · ${Math.ceil(G.time)}초`,1800);
+ updateHUD();
+}
+function pickFish(){
+ const st=STAGES[G.stage];
+ if(st.boss&&G.caught===st.goal-1)return FISH[FISH.length-1];
+ const far=G.castDist; // 0~1 멀수록 희귀
+ const pool=FISH.slice(0,6).map((f,i)=>{
+   let w=[34,26,16,9,5,2][i];
+   w*=1+far*(f.rare*0.9)+save.up.bait*0.16*f.rare+G.stage*0.22*f.rare;
+   if(f.rare>=2&&far<0.35)w*=0.25;
+   return{f,w};
+ });
+ let total=pool.reduce((a,p)=>a+p.w,0),r=Math.random()*total;
+ for(const p of pool){r-=p.w;if(r<=0)return p.f;}
+ return FISH[0];
+}
+function splash(x,y,n,color){for(let i=0;i<(n||14);i++)particles.push({x,y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*140,life:.7+Math.random()*.4,t:0,c:color||"#bfeaff",r:1.5+Math.random()*2.5});ripples.push({x,y,r:4,a:.8});}
+
+function pressStart(){
+ if(G.mode==="idle"){G.mode="charging";G.charging=true;G.power=0;setAction("💪 힘 모으는 중…","초록 구간에서 놓으면 멀리 날아가요!");}
+ else if(G.mode==="bite"){hookFish();}
+ else if(G.mode==="reeling"){G.reeling=true;}
+}
+function pressEnd(){
+ if(G.mode==="charging"&&G.charging){castBobber();}
+ if(G.mode==="reeling")G.reeling=false;
+}
+function castBobber(){
+ G.charging=false;const tip=rodTip();
+ const dist=0.18+G.power/100*0.72; // 화면 너비 비율
+ G.castDist=G.power/100;
+ const tx=Math.min(W*0.97,tip.x+W*dist*0.82),ty=horizon()+H*0.10+Math.random()*H*0.16;
+ G.bobber={x:tip.x,y:tip.y,sx:tip.x,sy:tip.y,tx,ty,t:0,dur:0.55+G.power/100*0.45};
+ G.mode="flying";SFX.cast();setAction("🎣 날아가는 중…","찌가 떨어지면 입질을 기다려요");
+}
+function landBobber(){
+ const b=G.bobber;b.x=b.tx;b.y=b.ty;G.mode="waiting";
+ splash(b.x,b.y,16);SFX.splash();
+ const wait=Math.max(0.9,(1.6+Math.random()*2.4)-save.up.bait*0.22);
+ G.biteAt=G.t+wait;G.fish=pickFish();
+ setAction("👀 입질 기다리는 중…","찌가 쑥 잠기면 바로 눌러요!");
+}
+function startBite(){
+ G.mode="bite";G.biteWindow=1.05;SFX.bite();G.shake=4;
+ if(G.bobber)splash(G.bobber.x,G.bobber.y,10,"#ffe9a3");
+ setAction("❗ 지금 눌러 챔질!","놓치면 물고기가 도망가요!");
+ toast("❗ 입질이다!","",700);
+}
+function hookFish(){
+ const f=G.fish;G.mode="reeling";G.tension=48;G.progress=0;G.escapeMeter=0;G.surge=0;G.surgeWarn=1.6+Math.random()*1.6;G.reeling=false;
+ SFX.hook();if(G.bobber)splash(G.bobber.x,G.bobber.y,22);
+ toast("🎣 걸렸다!",f.rare>=3?"묵직해요… 큰 놈이에요!":"릴을 감아 끌어오세요",1100);
+ setAction("🌀 꾹 눌러 릴 감기","긴장을 초록 구간에 유지하세요!");
+}
+function missBite(){
+ G.mode="idle";G.bobber=null;G.fish=null;SFX.escape();
+ toast("💨 놓쳤다…","찌가 잠기는 순간 눌러야 해요",1300);
+ setAction("🎣 꾹 눌러 던지기","다시 던져 보세요");
+}
+function catchFish(){
+ const f=G.fish;G.caught++;
+ const sizeCm=Math.round((14+f.size*22)*(0.85+Math.random()*0.5));
+ const coins=Math.round(f.coin*(0.8+sizeCm/60));
+ save.coins+=coins;G.earned+=coins;
+ save.book[f.id]=(save.book[f.id]||0)+1;persist();
+ splash(G.fisherX*W+70,dockY()+16,30,"#ffe9a3");SFX.catch();setTimeout(()=>SFX.coin(),250);
+ toast(`${f.icon} ${f.name} ${sizeCm}cm!`,`+🪙 ${coins} · ${G.caught}/${STAGES[G.stage].goal}마리`,1900);
+ G.bobber=null;G.fish=null;updateHUD();
+ if(G.caught>=STAGES[G.stage].goal){setTimeout(clearStage,900);G.mode="caught";}
+ else{G.mode="idle";setAction("🎣 꾹 눌러 던지기","좋아요! 다음 물고기를 노려요");}
+}
+function escapeFish(reason){
+ G.mode="idle";G.bobber=null;const f=G.fish;G.fish=null;SFX.escape();G.shake=6;
+ toast("💨 도망갔다…",reason,1500);
+ setAction("🎣 꾹 눌러 던지기","긴장을 초록 구간에 유지하세요");
+}
+function clearStage(){
+ G.mode="clear";SFX.clear();
+ const bonus=30+G.stage*20;save.coins+=bonus;G.earned+=bonus;
+ if(G.stage+1<STAGES.length)save.unlocked=Math.max(save.unlocked,G.stage+2);
+ save.bestStage=Math.max(save.bestStage,G.stage+1);persist();updateHUD();
+ const last=G.stage===STAGES.length-1;
+ $("endEmoji").textContent=last?"🌕🏆":"🏆";
+ $("endTitle").textContent=last?"황금 달고기를 잡았다!":"연못 완료!";
+ $("endText").innerHTML=last
+   ?`별빛 심연의 전설을 낚았어요!<br>이번 연못에서 🪙 ${G.earned} 벌었어요 (완료 보너스 ${bonus} 포함)`
+   :`${STAGES[G.stage].name} 목표 달성!<br>이번 연못에서 🪙 ${G.earned} 벌었어요 (완료 보너스 ${bonus} 포함)<br>다음 연못이 열렸어요.`;
+ $("nextBtn").textContent=last?"🌙 처음 연못부터 다시":"다음 연못 ▶";
+ $("endPanel").classList.remove("hidden");
+}
+function failStage(){
+ G.mode="fail";SFX.fail();persist();
+ $("endEmoji").textContent="🌧️";
+ $("endTitle").textContent="시간이 다 됐어요";
+ $("endText").innerHTML=`${G.caught}/${STAGES[G.stage].goal}마리까지 잡았어요.<br>멀리 던지면 희귀한 물고기가, 강화하면 더 쉬워져요.`;
+ $("nextBtn").textContent="↻ 이 연못 다시 하기";
+ $("endPanel").classList.remove("hidden");
+}
+
+/* ===== 업데이트 ===== */
+let lastTs=performance.now();
+function update(dt){
+ G.t+=dt;
+ // 이동
+ const spd=0.28*dt;let moving=false;
+ if(G.mode==="idle"||G.mode==="charging"){
+   if(G.keys.left){G.fisherX=Math.max(0.05,G.fisherX-spd);G.face=-1;moving=true;}
+   if(G.keys.right){G.fisherX=Math.min(0.42,G.fisherX+spd);G.face=1;moving=true;}
+ }
+ if(moving)G.walk+=dt*11;else G.walk*=0.8;
+ // 시간
+ if(["idle","charging","flying","waiting","bite","reeling"].includes(G.mode)){
+   G.time-=dt;updateHUD();
+   if(G.time<=0){G.time=0;failStage();}
+ }
+ if(G.mode==="charging"){
+   G.power+=dt*95;if(G.power>=100){G.power=100;castBobber();}
+ }
+ if(G.mode==="flying"&&G.bobber){
+   const b=G.bobber;b.t+=dt/b.dur;
+   if(b.t>=1)landBobber();
+   else{b.x=b.sx+(b.tx-b.sx)*b.t;b.y=b.sy+(b.ty-b.sy)*b.t-Math.sin(b.t*Math.PI)*(70+G.castDist*90);}
+ }
+ if(G.mode==="waiting"&&G.t>=G.biteAt)startBite();
+ if(G.mode==="bite"){G.biteWindow-=dt;if(G.biteWindow<=0)missBite();}
+ if(G.mode==="reeling"&&G.fish){
+   const f=G.fish,rod=save.up.rod;
+   // 물고기 돌진 패턴
+   if(G.surgeWarn>0){G.surgeWarn-=dt;if(G.surgeWarn<=0){G.surge=0.8+Math.random()*0.5;}}
+   else if(G.surge>0){G.surge-=dt;if(G.surge<=0)G.surgeWarn=1.4+Math.random()*1.8;}
+   const pull=f.pull*(G.surge>0?2.1:1);
+   if(G.reeling){G.tension+=dt*(26*pull);G.progress+=dt*(100/f.stam)*(9+rod*1.2);}
+   else{G.tension-=dt*30;G.progress=Math.max(0,G.progress-dt*1.6);}
+   G.tension+=Math.sin(G.t*7)*dt*7*pull;
+   G.tension=Math.max(0,Math.min(108,G.tension));
+   const lo=34-rod*2.5,hi=76+rod*2.5;
+   if(G.tension>hi+12||G.tension<lo-16){G.escapeMeter+=dt*(G.tension>hi+12?0.75:0.55);}
+   else G.escapeMeter=Math.max(0,G.escapeMeter-dt*0.8);
+   if(G.bobber&&Math.random()<dt*7)splash(G.bobber.x,G.bobber.y,3);
+   if(G.progress>=100)catchFish();
+   else if(G.escapeMeter>=1)escapeFish(G.tension>hi?"줄이 끊어졌어요! 너무 세게 감았어요":"줄이 느슨해 바늘이 빠졌어요");
+   else if(G.tension>=108)escapeFish("줄이 끊어졌어요!");
+ }
+ // 헤엄치는 물고기
+ for(const s of swimmers){s.x+=s.dir*s.sp*dt;if(s.x>1.05){s.x=-0.05;}if(s.x<-0.05){s.x=1.05;}}
+ for(const p of particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;}
+ particles=particles.filter(p=>p.t<p.life);
+ for(const r of ripples){r.r+=dt*46;r.a-=dt*0.9;}
+ ripples=ripples.filter(r=>r.a>0);
+ if(G.shake>0)G.shake=Math.max(0,G.shake-dt*16);
+}
+
+/* ===== 그리기 ===== */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawFishShape(x,y,sz,dir,color,ph,alpha){
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*sz,sz);ctx.globalAlpha=alpha;
+ const wag=Math.sin(ph)*0.35;
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.ellipse(0,0,22,9,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(-20,0);ctx.rotate(wag);
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-13,-9);ctx.lineTo(-13,9);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.beginPath();ctx.moveTo(-2,-8);ctx.lineTo(6,-15);ctx.lineTo(10,-7);ctx.closePath();ctx.fill();
+ ctx.globalAlpha=alpha*0.55;ctx.fillStyle="#ffffff";
+ ctx.beginPath();ctx.ellipse(4,-3,13,3.4,-0.15,0,7);ctx.fill();
+ ctx.globalAlpha=alpha;ctx.fillStyle="#10222e";ctx.beginPath();ctx.arc(14,-2,2.4,0,7);ctx.fill();
+ ctx.restore();
+}
+function draw(){
+ const st=STAGES[G.stage],hz=horizon();
+ ctx.save();
+ if(G.shake>0)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
+ // 하늘 (Night HDRI 느낌 그라데이션)
+ let g=ctx.createLinearGradient(0,0,0,hz);g.addColorStop(0,st.sky[0]);g.addColorStop(1,st.sky[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,hz+2);
+ // 별
+ ctx.fillStyle="#ffffff";
+ for(let i=0;i<70;i++){const x=(i*173.3)%W,y=(i*97.7)%(hz*0.85);ctx.globalAlpha=0.25+0.55*Math.abs(Math.sin(G.t*0.8+i));ctx.fillRect(x,y,2,2);}
+ ctx.globalAlpha=1;
+ // 달 + 빛무리 (Volumetric Light)
+ const mx=W*0.78,my=hz*0.34,mr=Math.min(W,H)*0.055+18;
+ let mg=ctx.createRadialGradient(mx,my,mr*0.4,mx,my,mr*4.2);
+ mg.addColorStop(0,st.moon+"aa");mg.addColorStop(1,st.moon+"00");
+ ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,mr*4.2,0,7);ctx.fill();
+ ctx.fillStyle=st.moon;ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();
+ ctx.fillStyle="#00000018";ctx.beginPath();ctx.arc(mx-mr*0.3,my-mr*0.2,mr*0.18,0,7);ctx.arc(mx+mr*0.25,my+mr*0.3,mr*0.13,0,7);ctx.fill();
+ // 먼 산·나무 실루엣
+ ctx.fillStyle="#0a1e2e";
+ ctx.beginPath();ctx.moveTo(0,hz);
+ for(let x=0;x<=W;x+=40)ctx.lineTo(x,hz-14-Math.abs(Math.sin(x*0.008+G.stage))*hz*0.16);
+ ctx.lineTo(W,hz);ctx.closePath();ctx.fill();
+ for(let i=0;i<14;i++){const x=(i*211+60)%W,th=26+(i%4)*9;ctx.beginPath();ctx.moveTo(x,hz-th);ctx.lineTo(x-11,hz);ctx.lineTo(x+11,hz);ctx.closePath();ctx.fill();}
+ // 반딧불 (Particle System)
+ for(const f of fireflies){const x=(f.x+Math.sin(G.t*0.4+f.ph)*0.012)*W,y=(0.12+f.y+Math.cos(G.t*0.6+f.ph)*0.015)*H;ctx.globalAlpha=0.35+0.6*Math.abs(Math.sin(G.t*1.6+f.ph));ctx.fillStyle="#ffe98a";ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
+ // 물 (PBR/반사 느낌)
+ g=ctx.createLinearGradient(0,hz,0,H);g.addColorStop(0,st.water[0]);g.addColorStop(1,st.water[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,hz,W,H-hz);
+ // 달빛 반사 길 (Planar Reflections)
+ for(let i=0;i<26;i++){const yy=hz+8+i*((H-hz)/26);const ww=8+i*2.6+Math.sin(G.t*2.2+i*1.7)*7;ctx.globalAlpha=0.20-i*0.005;ctx.fillStyle=st.moon;rr(mx-ww/2+Math.sin(G.t*1.8+i)*5,yy,ww,3,2);ctx.fill();}
+ ctx.globalAlpha=1;
+ // 물결
+ ctx.strokeStyle="#ffffff2e";ctx.lineWidth=1.6;
+ for(let i=0;i<12;i++){const yy=hz+16+i*((H-hz-30)/12);ctx.beginPath();for(let x=0;x<=W;x+=26){const y2=yy+Math.sin(x*0.02+G.t*1.6+i)*2.2;x===0?ctx.moveTo(x,y2):ctx.lineTo(x,y2);}ctx.stroke();}
+ // 헤엄치는 물고기 그림자
+ for(const s of swimmers){const y=hz+(s.y-0.4)*(H-hz)*1.25;if(y>hz+18&&y<H-70)drawFishShape(s.x*W,y,s.sz*0.85,s.dir,s.c,G.t*6+s.ph,0.34);}
+ // 부두
+ const dy=dockY();
+ ctx.fillStyle="#5a3d26";ctx.fillRect(0,dy,W*0.46,12);
+ ctx.fillStyle="#7a5535";for(let x=4;x<W*0.46;x+=34)ctx.fillRect(x,dy,28,5);
+ ctx.fillStyle="#3d2817";[0.06,0.22,0.40].forEach(p=>ctx.fillRect(W*p,dy+10,10,H*0.16));
+ // 등불
+ const lx=W*0.045;ctx.strokeStyle="#2c1c10";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lx,dy);ctx.lineTo(lx,dy-58);ctx.stroke();
+ let lg=ctx.createRadialGradient(lx,dy-64,2,lx,dy-64,52);lg.addColorStop(0,"#ffd166cc");lg.addColorStop(1,"#ffd16600");
+ ctx.fillStyle=lg;ctx.beginPath();ctx.arc(lx,dy-64,52,0,7);ctx.fill();
+ ctx.fillStyle="#ffca5f";rr(lx-8,dy-74,16,20,5);ctx.fill();ctx.strokeStyle="#7a4a12";ctx.lineWidth=2;ctx.stroke();
+ // 낚시꾼 (작은 캐릭터, 팔·다리 움직임)
+ const fx=G.fisherX*W,fy=dy,bob=Math.sin(G.t*2.2)*1.6,legSwing=Math.sin(G.walk)*7;
+ ctx.save();ctx.translate(fx,fy+bob*0.3);
+ ctx.strokeStyle="#22364a";ctx.lineWidth=6;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(-6+legSwing,0);ctx.moveTo(0,-26);ctx.lineTo(7-legSwing,0);ctx.stroke(); // 다리
+ ctx.fillStyle="#e8574d";rr(-11,-52,22,30,9);ctx.fill(); // 몸통 조끼
+ ctx.fillStyle="#ffd9b3";ctx.beginPath();ctx.arc(2,-60,11,0,7);ctx.fill(); // 얼굴
+ ctx.fillStyle="#2e7d6b";ctx.beginPath();ctx.arc(2,-64,12,Math.PI,0);ctx.fill();ctx.fillRect(8,-66,15,4); // 모자
+ ctx.fillStyle="#10222e";ctx.beginPath();ctx.arc(8,-59,1.8,0,7);ctx.fill();
+ const armSwing=G.charging?-G.power*0.0035:(G.mode==="reeling"?Math.sin(G.t*14)*0.16:Math.sin(G.t*2.2)*0.05);
+ ctx.strokeStyle="#e8574d";ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(6,-46);ctx.lineTo(24,-38+armSwing*40);ctx.stroke(); // 앞팔
+ ctx.beginPath();ctx.moveTo(-4,-46);ctx.lineTo(14,-30-armSwing*30);ctx.stroke(); // 뒷팔
+ ctx.restore();
+ // 낚싯대 + 줄
+ const tip=rodTip(),handX=fx+24,handY=fy-38+bob*0.3;
+ ctx.strokeStyle="#8a5a2e";ctx.lineWidth=3.4;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(handX-16,handY+9);
+ const bend=G.mode==="reeling"?16+G.tension*0.3:(G.charging?G.power*0.22:4);
+ ctx.quadraticCurveTo(fx+52,fy-78+bend*0.4,tip.x,tip.y+bend*0.35);ctx.stroke();
+ const tipY=tip.y+bend*0.35;
+ if(G.bobber){
+   const b=G.bobber;let by=b.y;
+   if(G.mode==="waiting")by+=Math.sin(G.t*3.2)*2.4;
+   if(G.mode==="bite")by+=7+Math.sin(G.t*26)*2;
+   if(G.mode==="reeling"){ // 물고기가 끌려옴
+     const p=G.progress/100;b.x=b.tx+(fx+86-b.tx)*p*0.85;by=b.ty+(dy+18-b.ty)*p*0.7+Math.sin(G.t*10)*3;
+   }
+   ctx.strokeStyle="#ffffffcc";ctx.lineWidth=1.4;
+   ctx.beginPath();ctx.moveTo(tip.x,tipY);ctx.quadraticCurveTo((tip.x+b.x)/2,Math.min(tipY,by)-14,b.x,by);ctx.stroke();
+   if(G.mode!=="flying"){
+     ctx.fillStyle="#ff5a4d";ctx.beginPath();ctx.arc(b.x,by,6,Math.PI,0);ctx.fill();
+     ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(b.x,by,6,0,Math.PI);ctx.fill();
+     ctx.strokeStyle="#10222e";ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x,by,6,0,7);ctx.stroke();
+   }else{ctx.fillStyle="#ff5a4d";ctx.beginPath();ctx.arc(b.x,by,5,0,7);ctx.fill();}
+   if(G.mode==="reeling"&&G.fish){
+     drawFishShape(b.x,by+16,G.fish.size*1.05,-1,G.fish.color,G.t*13,0.92);
+   }
+   if(G.mode==="bite"){
+     ctx.font="900 34px sans-serif";ctx.textAlign="center";
+     ctx.fillStyle="#ffd166";ctx.strokeStyle="#7a2c00";ctx.lineWidth=5;
+     const yy=by-26+Math.sin(G.t*16)*3;ctx.strokeText("❗",b.x,yy);ctx.fillText("❗",b.x,yy);
+   }
+ }
+ // 힘 게이지
+ if(G.mode==="charging"){
+   const gw=Math.min(320,W*0.6),gx=(W-gw)/2,gy=H-150;
+   ctx.fillStyle="#04101eb8";rr(gx-8,gy-26,gw+16,52,14);ctx.fill();
+   ctx.fillStyle="#dff4ff";ctx.font="800 13px sans-serif";ctx.textAlign="center";ctx.fillText("던지는 힘 — 놓으면 던져요!",W/2,gy-9);
+   ctx.fillStyle="#123a52";rr(gx,gy,gw,16,8);ctx.fill();
+   const grad=ctx.createLinearGradient(gx,0,gx+gw,0);grad.addColorStop(0,"#5fd68a");grad.addColorStop(.65,"#ffd166");grad.addColorStop(1,"#ff7a5c");
+   ctx.fillStyle=grad;rr(gx,gy,gw*G.power/100,16,8);ctx.fill();
+ }
+ // 릴 긴장 게이지
+ if(G.mode==="reeling"&&G.fish){
+   const gw=Math.min(360,W*0.72),gx=(W-gw)/2,gy=H-168,rod=save.up.rod;
+   const lo=(34-rod*2.5)/100,hi=(76+rod*2.5)/100;
+   ctx.fillStyle="#04101eb8";rr(gx-10,gy-30,gw+20,86,16);ctx.fill();
+   ctx.fillStyle=G.surge>0?"#ff9a9a":"#dff4ff";ctx.font="900 14px sans-serif";ctx.textAlign="center";
+   ctx.fillText(G.surge>0?"⚠️ 물고기가 돌진해요! 잠깐 놓으세요":"긴장을 초록 구간에 유지하세요",W/2,gy-12);
+   ctx.fillStyle="#5a2430";rr(gx,gy,gw,18,9);ctx.fill();
+   ctx.fillStyle="#37c978";rr(gx+gw*lo,gy,gw*(hi-lo),18,4);ctx.fill();
+   const tx=gx+gw*Math.min(1,G.tension/100);
+   ctx.fillStyle="#fff";ctx.strokeStyle="#10222e";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(tx,gy-5);ctx.lineTo(tx-7,gy-14);ctx.lineTo(tx+7,gy-14);ctx.closePath();ctx.fill();ctx.stroke();
+   rr(tx-3,gy,6,18,3);ctx.fill();
+   // 진행도
+   ctx.fillStyle="#123a52";rr(gx,gy+26,gw,12,6);ctx.fill();
+   ctx.fillStyle="#ffd166";rr(gx,gy+26,gw*G.progress/100,12,6);ctx.fill();
+   ctx.fillStyle="#04101e";ctx.font="800 10px sans-serif";ctx.fillText("끌어오기",W/2,gy+36);
+   if(G.escapeMeter>0.05){ctx.fillStyle="#ff5a4d";ctx.font="900 13px sans-serif";ctx.fillText(G.tension>76?"줄이 끊어지려 해요!":"줄이 느슨해요!",W/2,gy+56);}
+ }
+ // 물방울·파문
+ for(const r of ripples){ctx.globalAlpha=Math.max(0,r.a);ctx.strokeStyle="#bfeaff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.32,0,0,7);ctx.stroke();}
+ ctx.globalAlpha=1;
+ for(const p of particles){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
+ ctx.restore();
+}
+function loop(ts){
+ const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+ update(dt);draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ===== 입력 ===== */
+const act=$("actionBtn");
+act.addEventListener("pointerdown",e=>{e.preventDefault();act.setPointerCapture&&e.pointerId!==undefined&&act.setPointerCapture(e.pointerId);pressStart();});
+act.addEventListener("pointerup",e=>{e.preventDefault();pressEnd();});
+act.addEventListener("pointercancel",()=>pressEnd());
+cv.addEventListener("pointerdown",e=>{if(G.mode==="bite")hookFish();});
+addEventListener("keydown",e=>{
+ if(e.code==="Space"){e.preventDefault();if(!e.repeat)pressStart();}
+ if(e.code==="KeyA"||e.code==="ArrowLeft")G.keys.left=true;
+ if(e.code==="KeyD"||e.code==="ArrowRight")G.keys.right=true;
+});
+addEventListener("keyup",e=>{
+ if(e.code==="Space"){e.preventDefault();pressEnd();}
+ if(e.code==="KeyA"||e.code==="ArrowLeft")G.keys.left=false;
+ if(e.code==="KeyD"||e.code==="ArrowRight")G.keys.right=false;
+});
+function holdBtn(id,key){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();G.keys[key]=true;});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>G.keys[key]=false));}
+holdBtn("leftBtn","left");holdBtn("rightBtn","right");
+$("muteBtn").textContent=save.muted?"🔇":"🔊";
+$("muteBtn").onclick=()=>{save.muted=!save.muted;persist();$("muteBtn").textContent=save.muted?"🔇":"🔊";if(!save.muted)SFX.click();};
+
+/* ===== 패널 ===== */
+function refreshTitle(){
+ $("titleInfo").innerHTML=`🪙 ${save.coins} · 열린 연못 ${save.unlocked}/${STAGES.length}곳 · 도감 ${Object.keys(save.book).length}/${FISH.length}종`;
+ $("startBtn").textContent=save.bestStage>0?`▶ 이어서 낚시 (${STAGES[Math.min(save.unlocked-1,STAGES.length-1)].name})`:"▶ 낚시 시작";
+}
+$("startBtn").onclick=()=>{SFX.click();startStage(Math.min(save.unlocked-1,STAGES.length-1));};
+$("stageBtn").onclick=()=>{
+ SFX.click();const list=$("stageList");list.innerHTML="";
+ STAGES.forEach((st,i)=>{
+   const b=document.createElement("button");b.className="big"+(i<save.unlocked?"":" ghost");
+   b.textContent=i<save.unlocked?`${st.icon} ${i+1}. ${st.name} — 목표 ${st.goal}마리`:`🔒 ${i+1}. ${st.name}`;
+   b.disabled=i>=save.unlocked;b.onclick=()=>startStage(i);list.appendChild(b);
+ });
+ $("stagePanel").classList.remove("hidden");
+};
+function refreshShop(){
+ $("shopCoins").textContent=`🪙 ${save.coins} 보유`;
+ const list=$("shopList");list.innerHTML="";
+ UPGRADES.forEach(u=>{
+   const lv=save.up[u.id],max=lv>=u.cost.length,cost=max?null:u.cost[lv];
+   const div=document.createElement("div");div.className="shopItem";
+   div.innerHTML=`<span class="ic">${u.icon}</span><span class="tx"><b>${u.name} <span class="dots">${"●".repeat(lv)}${"○".repeat(u.cost.length-lv)}</span></b><small>${u.desc}</small></span>`;
+   const b=document.createElement("button");
+   b.textContent=max?"최고 단계":`🪙 ${cost} 강화`;
+   b.disabled=max||save.coins<cost;
+   b.onclick=()=>{if(save.coins<cost)return;save.coins-=cost;save.up[u.id]++;persist();SFX.coin();refreshShop();refreshTitle();updateHUD();};
+   div.appendChild(b);list.appendChild(div);
+ });
+}
+$("shopBtn").onclick=()=>{SFX.click();refreshShop();$("shopPanel").classList.remove("hidden");};
+$("shopBtn2").onclick=()=>{SFX.click();refreshShop();$("shopPanel").classList.remove("hidden");};
+$("bookBtn").onclick=()=>{
+ SFX.click();
+ $("collection").innerHTML=FISH.map(f=>{
+   const n=save.book[f.id]||0;
+   return n?`${f.icon} <b>${f.name}</b> × ${n}`:`❔ <span style="opacity:.55">아직 못 잡은 물고기</span>`;
+ }).join("<br>");
+ $("bookPanel").classList.remove("hidden");
+};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{SFX.click();$(b.dataset.close).classList.add("hidden");refreshTitle();});
+$("nextBtn").onclick=()=>{SFX.click();if(G.mode==="fail")startStage(G.stage);else startStage(G.stage+1<STAGES.length?G.stage+1:0);};
+$("retryBtn").onclick=()=>{SFX.click();startStage(G.stage);};
+$("homeBtn").onclick=()=>{SFX.click();G.mode="title";$("endPanel").classList.add("hidden");$("titlePanel").classList.remove("hidden");refreshTitle();updateHUD();};
+refreshTitle();updateHUD();
+
+/* 테스트용 상태 노출 */
+window.GAME={G,save,STAGES,FISH,startStage,pressStart,pressEnd,hookFish,catchFish};
+</script>
+</body>
+</html>
