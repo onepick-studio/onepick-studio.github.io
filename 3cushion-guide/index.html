@@ -448,7 +448,7 @@ const settle=()=>{clearTimeout(T.tm);T.tm=setTimeout(()=>{T.moving=false;T.draw(
 const zoomBy=(f,p)=>{const c=p||[cc.width/2,cc.height/2];T.moving=true;T.zoom(T.z*f,...c);zl();settle()};
 $('zi').onclick=()=>zoomBy(1.4);$('zo').onclick=()=>zoomBy(1/1.4);$('zt').onclick=()=>{T.ox=T.oy=0;T.zoom(1,0,0);zl()};
 cc.addEventListener('wheel',e=>{if(!e.ctrlKey&&T.z<=1&&e.deltaY>0)return;e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015),cpx(e))},{passive:false});
-cc.onpointerdown=e=>{PT2.set(e.pointerId,cpx(e));cc.setPointerCapture(e.pointerId);if(PT2.size===2){if(T.drag){T.drag=null;if(hist.length)S.L=JSON.parse(hist.pop());T.L=S.L;find()}const[a,b]=[...PT2.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}if(PT2.size>2)return;const p=at(e),k=['c','a','b'].map(k=>[k,dist(p,S.L[k])]).sort((x,y)=>x[1]-y[1])[0],lim=Math.max(.12,26/(T.k/(cc.width/cc.clientWidth)));if(k[1]>lim){T.pan=T.z>1;return}T.pan=false;T.stop&&T.stop();T.pos=null;T.path=null;T.sys=null;hist.push(JSON.stringify(S.L));T.drag=k[0];job++};
+cc.onpointerdown=e=>{PT2.set(e.pointerId,cpx(e));cc.setPointerCapture(e.pointerId);if(PT2.size===2){if(T.drag){T.drag=null;if(hist.length)S.L=JSON.parse(hist.pop());T.L=S.L;find()}const[a,b]=[...PT2.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}if(PT2.size>2)return;const p=at(e),k=['c','a','b'].map(k=>[k,dist(p,S.L[k])]).sort((x,y)=>x[1]-y[1])[0],lim=Math.max(.2,(e.pointerType==='touch'?52:34)/(T.k/(cc.width/cc.clientWidth)));if(k[1]>lim){T.pan=T.z>1;return}T.pan=false;T.stop&&T.stop();T.pos=null;T.path=null;T.sys=null;hist.push(JSON.stringify(S.L));T.drag=k[0];job++};
 cc.onpointermove=e=>{const was=PT2.get(e.pointerId);if(!was)return;const now=cpx(e);PT2.set(e.pointerId,now);if(PT2.size===2&&pin){const[a,b]=[...PT2.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];T.moving=true;T.ox-=m[0]-pin.m[0];T.oy-=m[1]-pin.m[1];T.zoom(T.z*d/(pin.d||1),...m);pin={d,m};zl();settle();return}
 if(T.pan&&PT2.size===1){T.moving=true;T.ox-=now[0]-was[0];T.oy-=now[1]-was[1];T.view();T.draw();settle();return}if(!T.drag)return;const p=at(e),q=[Math.max(R+.001,Math.min(W-R-.001,p[0])),Math.max(R+.001,Math.min(H-R-.001,p[1]))];for(const k of['c','a','b'])if(k!==T.drag&&dist(q,S.L[k])<2*R+.004)return;S.L={...S.L,[T.drag]:q};T.L=S.L;T.draw()};
 cc.onpointerup=cc.onpointercancel=e=>{PT2.delete(e.pointerId);if(PT2.size<2)pin=null;if(!PT2.size)T.pan=false;if(T.drag){T.drag=null;save();find()}};
@@ -817,5 +817,6 @@ nav [aria-current=page]:hover{background:linear-gradient(180deg,#ffe14d,#ffc400)
 #tools button{flex:0 0 auto;min-height:38px;padding:5px 12px;font-size:14.5px;white-space:nowrap}
 #tools #shoot{min-width:76px;font-size:15px}
 #sum{margin-top:10px}
+#cv{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 </style>
 </body></html>
