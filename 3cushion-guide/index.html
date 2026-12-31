@@ -720,4 +720,82 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};ad
 T.L=S.L;T.cols=cols();head();const ro=new ResizeObserver(()=>{for(const t of[T,D,Q])if(t.cv.clientWidth&&t.L&&t.w!==t.cv.clientWidth){t.w=t.cv.clientWidth;t.fit()}});ro.observe($('cv'));ro.observe($('dcv'));ro.observe($('qcv'));
 S.snd=true;head();window.claude?.hot?.snapshot?.(()=>S);const boot=d=>{if(d&&d.L){S=Object.assign(S,d);T.L=S.L;T.vert=S.vert;T.cols=cols();head()}go(location.hash.slice(1)||'find');T.fit();find()};
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
-}</script></body></html>
+}</script><!-- 2026-12-31 디자인/UI 위치만 수정 (기능·내용 무변경). 되돌리려면 이 style 블록만 지우면 됩니다. 백업 브랜치: backup-3cushion-20261231 -->
+<style id="design-20261231">
+:root{--deep:#082f52;--yel:#ffd21f;--felt:#0e5f6e;--glass:#ffffff14;--glassline:#ffffff2e}
+body{padding-bottom:96px}
+.in{max-width:1280px;padding:0 20px}
+button,select,input[type=number]{border-radius:12px;transition:background .15s,transform .15s,box-shadow .15s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+.go{background:linear-gradient(180deg,#ffe14d,#ffc400);border-color:#ffc400;box-shadow:0 4px 14px #ffc40040}
+/* 상단 길 찾기 화면 */
+.top{background:radial-gradient(1100px 520px at 18% -8%,#17708a 0%,transparent 60%),radial-gradient(900px 480px at 95% 0%,#0c4a7d 0%,transparent 55%),linear-gradient(165deg,#06263f 0%,#082f52 46%,#0a3d5c 100%);padding:18px 0 34px}
+.hd{position:sticky;top:0;z-index:4;margin:0 -8px 16px;padding:10px 8px;background:#06263fd9;backdrop-filter:blur(10px);border-radius:0 0 16px 16px}
+.hd h1{font-size:30px;letter-spacing:-.5px;padding-left:14px;border-left:6px solid var(--yel);line-height:1.1}
+#hb{gap:8px}
+#hb button{background:var(--glass);border-color:var(--glassline);border-radius:999px;padding:8px 16px;font-weight:600}
+#hb button.go{background:linear-gradient(180deg,#ffe14d,#ffc400);color:#10202f}
+.play{gap:26px;grid-template-columns:minmax(0,1fr) 392px}
+.play>div:last-child{position:sticky;top:84px}
+canvas{border-radius:18px;box-shadow:0 22px 44px #00000066,0 0 0 1px #ffffff22}
+.card{border-radius:16px;padding:18px;box-shadow:0 14px 30px #00000038}
+#sum{margin-top:16px}
+.tools{gap:8px;margin-top:16px}
+.tools button{flex:1 1 auto;background:var(--glass);border-color:var(--glassline);border-radius:999px;font-weight:600;padding:8px 14px}
+.tools button.go{background:linear-gradient(180deg,#ffe14d,#ffc400);color:#10202f;border-color:#ffc400}
+.tools .zm{flex:0 0 auto}
+.tools .zm button{border-radius:0;background:var(--glass)}
+.tools .zm button:first-child{border-radius:999px 0 0 999px}
+.tools .zm button:last-child{border-radius:0 999px 999px 0}
+#say{color:#cfe2f2;font-size:15px;margin-top:14px;max-width:72ch}
+#bar{height:10px;border-radius:999px;margin-top:12px}
+#man{margin-top:16px;background:var(--glass);border:1px solid var(--glassline);border-radius:16px;padding:4px 16px 12px}
+#man summary{min-height:50px}
+.sl{padding:4px 0}
+.rd button{border-radius:999px;background:var(--glass);border-color:var(--glassline);font-weight:600}
+.rd button.go{background:linear-gradient(180deg,#ffe14d,#ffc400);color:#10202f}
+#list{gap:10px;margin-top:14px}
+#list button{background:#ffffff0f;border-color:var(--glassline);border-radius:14px;padding:12px 16px}
+#list button:hover:not(:disabled){background:#ffffff1c}
+#list [aria-pressed=true]{background:linear-gradient(180deg,#ffe14d,#ffc400);box-shadow:0 8px 20px #ffc40038}
+#slist{gap:10px}
+#slist button{background:#ffffff0f;border-radius:14px;padding:12px 16px}
+.sy{border-radius:16px;padding:16px 18px;box-shadow:0 10px 24px #00000026}
+/* 나머지 화면(도감·퀴즈·시스템·연습·기록) */
+.pg{padding:36px 0 56px}
+.pg h2{font-size:34px;letter-spacing:-.5px;padding-left:14px;border-left:6px solid var(--yel);line-height:1.15}
+.lead{margin-top:12px}
+.chips{gap:8px;margin:20px 0}
+.chips button{border-radius:999px;padding:8px 16px;font-weight:600;background:var(--soft);border-color:transparent}
+.dex,.qz{gap:30px}
+.sys{gap:18px}
+.sys section{border-radius:16px;padding:18px;box-shadow:0 8px 22px #0c42731a;border:1px solid color-mix(in srgb,var(--deep) 10%,transparent)}
+.lb{border-radius:18px;padding:20px}
+.nums button{border-radius:12px}
+.lg i{border-radius:6px}
+/* 하단 메뉴: 떠 있는 알약 바 */
+nav{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:min(700px,calc(100% - 20px));border-radius:20px;overflow:hidden;border:1px solid #ffffff38;box-shadow:0 16px 36px #00000055;background:#072a47f2;backdrop-filter:blur(10px)}
+nav button{min-height:58px;max-width:none;font-weight:600}
+nav button:hover:not(:disabled){transform:none;background:#ffffff14}
+nav [aria-current=page]{background:linear-gradient(180deg,#ffe14d,#ffc400)}
+nav [aria-current=page]:hover{background:linear-gradient(180deg,#ffe14d,#ffc400)}
+/* 세로보기(넓은 화면) 왼쪽 메뉴는 기존 위치 유지 */
+@media(min-width:901px){body.vv nav{left:0;right:auto;transform:none;bottom:0;width:112px;border-radius:0;box-shadow:none}}
+/* 좁은 화면 */
+@media(max-width:900px){
+ .play{grid-template-columns:minmax(0,1fr)}
+ .play>div:last-child{position:static}
+ .hd h1{font-size:25px}
+ #hb{width:100%}
+ #hb button{flex:1 1 0;padding:8px 6px;font-size:15px;white-space:nowrap}
+ .in{padding:0 14px}
+ .pg h2{font-size:28px}
+}
+@media(max-width:520px){
+ .tools button{padding:8px 10px;font-size:15px}
+ .card{padding:14px}
+ nav button{font-size:13.5px;min-height:54px}
+ body{padding-bottom:86px}
+}
+</style>
+</body></html>
