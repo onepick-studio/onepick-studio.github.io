@@ -833,5 +833,20 @@ body{padding-bottom:118px}
  nav button{min-height:38px;font-size:13px}
  body{padding-bottom:76px}
 }
+
+/* 레이아웃: 메뉴·헤더가 내용을 전혀 덮지 않게 흐름 안에 배치 */
+body{display:flex;flex-direction:column;padding-bottom:24px}
+nav{order:-1;position:static;transform:none;left:auto;right:auto;bottom:auto;width:100%;border-radius:0;box-shadow:none;backdrop-filter:none}
+.play>div:last-child{position:static}
+.hd{position:static;margin:0 0 10px}
+@media(max-width:900px){
+ .hd{padding:8px 10px;gap:6px}
+ .hd h1{font-size:20px}
+ #hb{gap:6px}
+ #hb button{min-height:36px;padding:5px 10px;font-size:13px}
+ nav{padding:4px}
+ nav button{min-height:42px;font-size:13px;padding:4px 2px}
+}
+@media(min-width:901px){body.vv nav{position:fixed;order:0}}
 </style>
 </body></html>
