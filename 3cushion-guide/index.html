@@ -797,5 +797,19 @@ nav [aria-current=page]:hover{background:linear-gradient(180deg,#ffe14d,#ffc400)
  nav button{font-size:13.5px;min-height:54px}
  body{padding-bottom:86px}
 }
+
+/* 2026-12-31 치기 버튼: 당구대 바로 아래, 당구대 안 가리게, 작게 */
+.play:not(.v) #lft{display:flex;flex-direction:column}
+.play:not(.v) #cv{order:0}
+.play:not(.v) #tools{order:1}
+.play:not(.v) #sum{order:2}
+.play:not(.v) #say{order:3}
+.play:not(.v) #bar{order:4}
+.play:not(.v) #man{order:5}
+#tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}
+#tools button{flex:0 0 auto;min-height:38px;padding:5px 12px;font-size:14.5px;white-space:nowrap}
+#tools #shoot{min-width:76px;font-size:15px}
+#sum{margin-top:10px}
 </style>
 </body></html>
