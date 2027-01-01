@@ -109,6 +109,27 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @media(max-height:560px){.gtabs button{min-height:32px}.gsec{margin:2px 2px}.eqNow{margin-bottom:2px}.gtile{min-height:36px}}
 @media(max-height:560px){#hub .simpleIn:has(.gtabs) .tabs{padding:6px 10px}}
 @media(max-height:560px){.gtile .row button{white-space:nowrap}}
+
+/* 아이템 장착 너비 수정: 옆으로 넘어가지 않게 */
+#hub{overflow-x:hidden}
+#hub .in,#hub .simpleIn{box-sizing:border-box;width:100%;min-width:0}
+#hub .simpleIn:has(.gtabs){max-width:min(900px,100vw)}
+.tabs,.ups,.gtabs,.eqNow,.ggrid,.gch,.gups,.chgrid{box-sizing:border-box;max-width:100%;min-width:0}
+.gtabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gtabs button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqNow b{max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ggrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+.gch{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chgrid{grid-template-columns:repeat(auto-fill,minmax(min(118px,100%),1fr))}
+.gtile,.gch .ch,.gups .u{min-width:0;box-sizing:border-box;overflow:hidden}
+.gtile b,.gtile small,.gch .ch b,.gch .ch small{max-width:100%;overflow-wrap:anywhere;word-break:break-all}
+.gtile .row{width:100%;min-width:0}
+.gtile .row button{flex:1 1 0;min-width:0;padding-left:1px;padding-right:1px;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:560px){.ggrid{grid-template-columns:repeat(8,minmax(0,1fr))}.gtile .row button{font-size:10px}}
+@media(max-width:640px){.ggrid{grid-template-columns:repeat(5,minmax(0,1fr))}.gch{grid-template-columns:repeat(4,minmax(0,1fr))}.gups{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:560px){.gtabs button{min-height:30px}.eqNow{margin-bottom:1px}.gsec{margin:1px 2px;font-size:11px}.ggrid{gap:3px}.gtile{min-height:29px;padding:2px 2px;gap:0}.gtile em{font-size:13px}.gtile b{font-size:10.5px}.gtile small{font-size:9px}.gtile .row button{min-height:15px;font-size:9.5px}}
+@media(max-height:380px){#hub .simpleIn:has(.gtabs){padding:3px 8px;gap:3px}#hub .simpleIn:has(.gtabs) .tabs{padding:4px 8px}.panelTop{margin-bottom:3px}.gtabs{margin-bottom:3px}.gtabs button{min-height:26px;font-size:14px}.eqNow{font-size:11px}.eqNow b{padding:2px 6px}.gtile{min-height:25px}.gtile em{font-size:11px}.gtile .row button{min-height:13px}}
 </style></head><body><canvas id="cv"></canvas><div id="hud"><div class="top"><div class="sd"><div class="nm" id="n0"></div><div class="bar" id="h0"><i></i><b></b></div><div class="ar" id="a0"></div><div class="bar gz" id="gz"><i></i></div></div><button class="men" id="men" aria-label="멈춤">❚❚</button><div class="sd rr"><div class="nm" id="n1"></div><div class="bar" id="h1"><i></i><b></b></div><div class="ar" id="a1"></div></div></div>
 <div id="cb"></div>
 <button id="tear" hidden></button><button class="ab dim" id="bP"><em>✋</em><span>줍기</span><small></small></button>
