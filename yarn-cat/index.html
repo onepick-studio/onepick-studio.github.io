@@ -50,6 +50,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 .cardBtn{display:block;width:100%;margin-top:11px;padding:14px;border-radius:999px;font-size:16.5px;font-weight:900;background:#ffe9cf;color:#5a3a1a}
 .cardBtn.primary{background:linear-gradient(#ff8a5c,#f2603c);color:#fff;box-shadow:0 4px 0 #b53f22}
 .cardBtn.danger{background:#fde3e0;color:#c0392b}
+.cardBtn:disabled{opacity:.45;cursor:not-allowed}
+#continueInfo{background:#fff1d6;border:2px dashed #f0a51c;border-radius:18px;padding:12px 14px;margin:10px 0 4px;font-weight:800;color:#7a4a12;line-height:1.55;font-size:15px}
 #clearStars{font-size:46px;color:#f0a51c;letter-spacing:6px;text-shadow:0 3px 0 rgba(180,120,20,.35)}
 #clearReward{background:#fff1d6;border:2px dashed #f0a51c;border-radius:18px;padding:12px 14px;margin:10px 0 4px;font-weight:800;color:#7a4a12;line-height:1.55;font-size:15px}
 #clearReward .big{font-size:21px;color:#e07b00}
@@ -119,6 +121,13 @@ button{font-family:inherit;cursor:pointer;border:0}
  <button class="cardBtn" id="btnPauseRestart">다시 시작</button>
  <button class="cardBtn" id="btnPauseLevels">단계 목록</button>
  <button class="cardBtn" id="btnHome">처음 화면</button></div></div>
+<div class="panel" id="continuePanel"><div class="card">
+ <h2>🧶 실이 엉켰어요!</h2><div class="sub" id="continueSub"></div>
+ <div id="continueInfo"></div>
+ <button class="cardBtn primary" id="btnContinueCoin"></button>
+ <button class="cardBtn" id="btnContinueAd">📺 광고 보고 이어하기</button>
+ <button class="cardBtn" id="btnContinueRestart">↻ 처음부터 다시 하기</button>
+ <button class="cardBtn" id="btnContinueLevels">단계 목록</button></div></div>
 <div class="panel" id="clearPanel"><div class="card">
  <h2 id="clearTitle">클리어!</h2><div id="clearStars">★★★</div>
  <div class="sub" id="clearInfo"></div>
@@ -139,7 +148,21 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 </script>
 <script>'use strict';
 /* ===== DATA (확장용 표 분리) ===== */
-const CONFIG={saveKey:'yarn-cat-save',version:2,comboWindow:3000,maxTangle:3,hintsPerStage:2};
+const CONFIG={saveKey:'yarn-cat-save',version:2,comboWindow:3000};
+/* ===== 난이도·이어하기 경제 표 (데이터 분리) =====
+   초반은 엉킴 허용 5회·힌트 3회로 쉽게, 중반부터 허용이 줄고,
+   후반 71~100단계는 엉킴 2회·힌트 1회라 아이템·힌트 없이 실수하면 막힌다.
+   정상 순서로 누르면 항상 풀린다(솔버·동시 가능 실 1개 검사는 그대로).
+   이어하기 1회 비용은 그 단계 클리어 보상(약 80+단계x10코인)의 약 55~60% 수준,
+   같은 판에서 이어할수록 2배씩 오른다. */
+const DIFFICULTY=[
+ {to:10,maxTangle:5,hints:3,label:'쉬움'},
+ {to:30,maxTangle:4,hints:2,label:'보통'},
+ {to:70,maxTangle:3,hints:2,label:'어려움'},
+ {to:100,maxTangle:2,hints:1,label:'매우 어려움'}];
+function difficultyOf(stage){return DIFFICULTY.find(d=>stage<=d.to)||DIFFICULTY[DIFFICULTY.length-1];}
+function continueBaseCost(stage){return Math.round((50+stage*6)/10)*10;}
+function continueCost(stage,count){return continueBaseCost(stage)*Math.pow(2,count||0);}
 const CATS=[
  {id:'cheese',name:'치즈',body:0xf59a3c,belly:0xfff3e0,stripe:0xd97a1e,eye:0x7a3b00,ear:0xffb6c1,unlock:1},
  {id:'black',name:'까망',body:0x2b2733,belly:0x453f52,stripe:0x17141d,eye:0x9b5de5,ear:0x8a6d8f,unlock:2},
@@ -504,7 +527,7 @@ function burst(pos,color,n,spread){for(let i=0;i<(n||16);i++){
  m.position.copy(pos);scene.add(m);
  particles.push({m,v:new THREE.Vector3((Math.random()-.5)*(spread||2.4),1.6+Math.random()*1.8,(Math.random()-.5)*(spread||2.4)),life:1});}}
 /* ===== 게임 상태 ===== */
-let shake=0,hitStop=0,paused=false,scissorsArmed=false,cutting=false,comboFreezeUntil=0,dailyMode=false,dailySeed=0,sessionStreak=0,levelIdx=0,level=null,items=[],done=new Set(),tangles=0,score=0,combo=0,lastSuccess=0,hintsLeft=2,busy=false,playing=false,history=[],treatsGot=0,treatsTotal=0,anim=null,kingBall=null;
+let shake=0,hitStop=0,paused=false,scissorsArmed=false,cutting=false,comboFreezeUntil=0,dailyMode=false,dailySeed=0,sessionStreak=0,levelIdx=0,level=null,items=[],done=new Set(),tangles=0,maxTangle=3,continueCount=0,failed=false,score=0,combo=0,lastSuccess=0,hintsLeft=2,busy=false,playing=false,history=[],treatsGot=0,treatsTotal=0,anim=null,kingBall=null;
 const board=new THREE.Group();scene.add(board);
 function clearBoard(){while(board.children.length){const c=board.children.pop();board.remove(c);
  c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}
@@ -592,7 +615,7 @@ function catScaleFor(n){return n>=15?.34:n>=13?.38:n>=10?.44:n>=7?.66:.78;}
 function ballScaleFor(n){return n>=15?.4:n>=13?.45:n>=10?.5:n>=7?.74:.85;}
 function loadLevel(idx){
  levelIdx=idx;level=randomizeLevel(idx,dailyMode?dailySeed:null);
- {const z=zoneOf(idx+1);scene.background.setHex(z.bg);scene.fog.color.setHex(z.bg);}if(dailyMode)level.name='오늘의 실타래';done=new Set();scissorsArmed=false;tangles=0;score=0;combo=0;hintsLeft=CONFIG.hintsPerStage;
+ {const z=zoneOf(idx+1);scene.background.setHex(z.bg);scene.fog.color.setHex(z.bg);}if(dailyMode)level.name='오늘의 실타래';done=new Set();scissorsArmed=false;tangles=0;continueCount=0;failed=false;score=0;combo=0;{const df=difficultyOf(idx+1);maxTangle=df.maxTangle;hintsLeft=df.hints;}
  history=[];busy=false;anim=null;treatsGot=0;treatsTotal=0;clearBoard();
  tubeR=level.yarns.length>=15?.036:level.yarns.length>=13?.04:level.yarns.length>=10?.046:level.yarns.length>=8?.054:.062;
  const curves=level.yarns.map(yd=>curveOf(PATHS[yd[0]]));
@@ -678,9 +701,9 @@ function loadLevel(idx){
   c.meshes=[disc,seg];c.fill=fill;
   over.crossSegs=over.crossSegs||[];over.crossSegs.push(disc,seg);});
  refreshCrossings();
- updateHUD();showToast(level.name+(idx<2?' · ▼ 표시 고양이나 실타래를 눌러요':' · 가장 위에 있는 실의 고양이나 실타래를 눌러요'),2600);}
+ updateHUD();showToast(level.name+' · '+difficultyOf(idx+1).label+' · 엉킴 '+maxTangle+'회면 실패'+(idx<2?' · ▼ 표시 고양이나 실타래를 눌러요':' · 가장 위에 있는 실의 고양이나 실타래를 눌러요'),2800);}
 function updateHUD(){ $('hudStage').textContent=(levelIdx+1)+'단계';
- $('hudTangle').textContent='엉킴 '+'●'.repeat(tangles)+'○'.repeat(CONFIG.maxTangle-tangles);
+ $('hudTangle').textContent='엉킴 '+'●'.repeat(tangles)+'○'.repeat(Math.max(0,maxTangle-tangles));
  $('hudScore').textContent='점수 '+score;$('hudCoins').textContent='🪙 '+(save.coins||0);$('hudCombo').textContent=combo>1?combo+'콤보!':'';
  $('btnHint').textContent='💡 힌트 '+hintsLeft;
  $('itemScissors').textContent='✂️ 가위 '+(save.items.scissors||0);
@@ -736,9 +759,8 @@ function tapYarn(i){
    grp.position.copy(hp);board.add(grp);crossHi={grp,t:1.6};burst(hp.clone().add(new THREE.Vector3(0,.25,0)),0xff5544,18,2.2);burst(hp.clone().add(new THREE.Vector3(0,.25,0)),YARNS[bIt.yarnI].color,12,1.6);
   burst(it.cat.position.clone().add(new THREE.Vector3(0,.8,0)),YARNS[it.yarnI].color,10,1.6);
   updateHUD();
-  if(tangles>=CONFIG.maxTangle){showToast('실이 엉켰어요! 바로 다시 시작해요',1400);busy=true;sessionStreak=0;
-   setTimeout(()=>{loadLevel(levelIdx);},900);}
-  else showToast('앗, '+YARNS[items[blocks[0]].yarnI].name+' 실이 위에 있어요! ('+tangles+'/3)'+(tangles===2?' 아슬아슬! 한 번 더 엉키면 실패예요':''),2400);
+  if(tangles>=maxTangle){failStage();}
+  else showToast('앗, '+YARNS[items[blocks[0]].yarnI].name+' 실이 위에 있어요! ('+tangles+'/'+maxTangle+')'+(tangles===maxTangle-1?' 아슬아슬! 한 번 더 엉키면 실패예요':''),2400);
   return;}
  history.push(snapshot());busy=true;
  const now=performance.now();
@@ -764,6 +786,46 @@ function finishRoll(it){
  if(kingBall){kingBall.scale.multiplyScalar(.82);burst(new THREE.Vector3(2.95,1.1,-4.55),0xffd166,18,3);}
  updateHUD();
  if(done.size===level.yarns.length)setTimeout(clearStage,650);}
+/* ===== 실패·이어하기 =====
+   실패해도 푼 실(진행도)은 유지한다. 이어하기 효과: 엉킴 전부 풀기 + 힌트 1회 추가
+   + 다음 실 표시. 캐쉬(코인) 비용은 같은 판에서 이어할수록 2배씩 오른다.
+   광고는 보상형만, 실제 보상 콜백을 받았을 때만 이어진다(강제 광고 없음). */
+function failStage(){
+ failed=true;busy=true;sessionStreak=0;buzz([80,50,80]);
+ showToast('실이 엉켰어요!',1400);
+ setTimeout(openContinuePanel,700);}
+function openContinuePanel(){
+ const stage=levelIdx+1,cost=continueCost(stage,continueCount),coins=save.coins||0;
+ $('continueSub').textContent=stage+'단계 · 고양이 '+done.size+'/'+level.yarns.length+' 바구니 도착 · 점수 '+score;
+ $('continueInfo').innerHTML='이어하면 <b>엉킴이 전부 풀리고 힌트 1회</b>를 받아요.<br>푼 실 '+done.size+'개는 그대로예요.'+
+  (continueCount>0?'<br>이 판에서 '+(continueCount+1)+'번째 이어하기예요.':'')+
+  '<br>모은 코인 🪙 '+coins+'개';
+ const bc=$('btnContinueCoin');
+ bc.textContent='🪙 코인 '+cost+'개 쓰고 이어하기'+(coins<cost?' (코인 부족)':'');
+ bc.disabled=coins<cost;
+ const ba=$('btnContinueAd');
+ ba.textContent=adReady()?'📺 광고 보고 이어하기':'📺 광고 보고 이어하기 (준비 중)';
+ ba.disabled=!adReady();
+ showPanel('continuePanel');}
+function applyContinue(source){
+ continueCount++;failed=false;busy=false;tangles=0;hintsLeft++;combo=0;
+ hidePanels();updateHUD();
+ const av=available(level,done);
+ if(av.length)items[av[0]].hintPulse=2.2;
+ popS();buzz(40);
+ showToast((source==='ad'?'📺 광고 보상! ':'🪙 ')+'엉킴이 풀렸어요. 힌트 +1, 이어서 풀어 보세요!',2800);}
+function continueWithCoins(){
+ if(!failed)return false;
+ const cost=continueCost(levelIdx+1,continueCount);
+ if((save.coins||0)<cost){showToast('🪙 코인이 부족해요 ('+(save.coins||0)+'/'+cost+')',2400);openContinuePanel();return false;}
+ save.coins-=cost;persist();applyContinue('coin');return true;}
+async function watchAdForContinue(){
+ if(!failed||adBusy)return false;
+ if(!adReady()){showToast('📺 광고는 앱 버전에서 열려요. 지금은 준비 중이에요',2600);return false;}
+ const ok=await showRewardedAd();
+ if(ok)applyContinue('ad');
+ else openContinuePanel();
+ return ok;}
 function clearStage(){
  playing=false;shake=.5;winS();buzz([60,40,60]);
  const stars=1+(tangles===0?1:0)+(treatsGot>=treatsTotal?1:0);
@@ -845,21 +907,26 @@ function openAdPanel(from){adReturn=from||null;
   :'앱 버전에서 광고를 보고 아이템을 받을 수 있어요. (지금은 준비 중)';
  showPanel('adPanel');}
 let adBusy=false;
-async function watchAdForItem(kind){
- if(adBusy)return;
- if(!adReady()){showToast('📺 광고는 앱 버전에서 열려요. 지금은 준비 중이에요',2600);return;}
+/* 보상형 광고 공통 흐름: 실제 보상 콜백을 받았을 때만 true.
+   ID(ADMOB.rewardedUnitId)가 비었거나 웹이면 호출 전에 adReady()로 막아
+   가짜 광고·가짜 보상을 만들지 않는다. */
+async function showRewardedAd(){
+ if(adBusy||!adReady())return false;
  adBusy=true;
  try{
   const AdMob=adPlugin();
   await AdMob.prepareRewardVideoAd({adId:ADMOB.rewardedUnitId,isTesting:ADMOB.testMode});
   const reward=await AdMob.showRewardVideoAd();
-  /* 보상 콜백을 실제로 받았을 때만 아이템을 준다 */
-  if(reward&&(reward.amount>0||reward.type)){
-   save.items[kind]=(save.items[kind]||0)+1;persist();updateHUD();if(adReturn)showPanel(adReturn);else hidePanels();
-   showToast('🎁 '+ITEMS[kind].emoji+' '+ITEMS[kind].name+' 1개를 받았어요!',2600);popS();}
-  else showToast('광고를 끝까지 봐야 아이템을 받아요',2400);
- }catch(e){showToast('광고를 불러오지 못했어요. 잠시 뒤 다시 해 보세요',2600);}
- adBusy=false;}
+  adBusy=false;
+  if(reward&&(reward.amount>0||reward.type))return true;
+  showToast('광고를 끝까지 봐야 보상을 받아요',2400);return false;
+ }catch(e){adBusy=false;showToast('광고를 불러오지 못했어요. 잠시 뒤 다시 해 보세요',2600);return false;}}
+async function watchAdForItem(kind){
+ if(adBusy)return;
+ if(!adReady()){showToast('📺 광고는 앱 버전에서 열려요. 지금은 준비 중이에요',2600);return;}
+ if(await showRewardedAd()){
+  save.items[kind]=(save.items[kind]||0)+1;persist();updateHUD();if(adReturn)showPanel(adReturn);else hidePanels();
+  showToast('🎁 '+ITEMS[kind].emoji+' '+ITEMS[kind].name+' 1개를 받았어요!',2600);popS();}}
 function useItem(kind){
  if(!playing||busy){showToast('놀이 중에 쓸 수 있어요');return;}
  if(!save.items[kind]){showToast(ITEMS[kind].emoji+' '+ITEMS[kind].name+'이 없어요. 단계를 깨면 얻어요!');return;}
@@ -872,7 +939,7 @@ function useItem(kind){
   showToast('🔍 다음 순서: '+next.map(i=>YARNS[items[i].yarnI].name).join(' → '),3000);}
  else if(kind==='eraser'){if(tangles===0){showToast('엉킴이 없어요');return;}
   save.items.eraser--;tangles--;persist();buzz(40);
-  showToast('🧹 엉킴 1회를 지웠어요 ('+tangles+'/3)');}
+  showToast('🧹 엉킴 1회를 지웠어요 ('+tangles+'/'+maxTangle+')');}
  else if(kind==='hourglass'){save.items.hourglass--;persist();
   comboFreezeUntil=performance.now()+10000;lastSuccess=performance.now();
   showToast('⏳ 10초 동안 콤보가 끊기지 않아요!');}
@@ -952,6 +1019,10 @@ $('itemEraser').onclick=()=>useItem('eraser');
 $('itemHourglass').onclick=()=>useItem('hourglass');
 $('itemAd').onclick=()=>{audio();popS();openAdPanel();};
 $('btnClearAd').onclick=()=>{popS();openAdPanel('clearPanel');};
+$('btnContinueCoin').onclick=()=>{audio();continueWithCoins();};
+$('btnContinueAd').onclick=()=>{audio();watchAdForContinue();};
+$('btnContinueRestart').onclick=()=>{popS();hidePanels();loadLevel(levelIdx);};
+$('btnContinueLevels').onclick=()=>{popS();openLevels();};
 document.querySelectorAll('[data-ad-item]').forEach(b=>b.onclick=()=>watchAdForItem(b.dataset.adItem));
 $('btnAdClose').onclick=()=>{popS();if(adReturn)showPanel(adReturn);else hidePanels();};
 $('setSound').onchange=e=>{save.settings.sound=e.target.checked;persist();bgm();};
@@ -1050,12 +1121,12 @@ function animate(){requestAnimationFrame(animate);
 animate();
 /* 테스트 훅 */
 window.__yarnCat={LEVELS,YARNS,ZONES,zoneOf,buildLevels,openLevels,ADMOB,adReady,openAdPanel,watchAdForItem,solvable,available,blockersOf,difficulty,crossBlockers,graphCheck,randomizeLevel,
- state:()=>({level:levelIdx+1,done:[...done],tangles,score,combo,hintsLeft,playing,busy,treatsGot,treatsTotal}),
+ state:()=>({level:levelIdx+1,done:[...done],tangles,maxTangle,continueCount,failed,coins:save.coins||0,score,combo,hintsLeft,playing,busy,treatsGot,treatsTotal}),
  tap:tapYarn,start:startLevel,hint,undo,crossings:()=>crossList.map(c=>({i:c.i,j:c.j,over:c.over,under:c.under,x:c.x,z:c.z})),crossHi:()=>!!crossHi,items:()=>items.map(it=>({i:it.i,cat:[it.cat.position.x,it.cat.position.z],ball:[it.ball.position.x,it.ball.position.z]})),
  solution:()=>level.order.map(i=>YARNS[level.yarns[i][2]].name),
  currentYarns:()=>level.yarns.map(y=>({path:y[0],cat:y[1],color:YARNS[y[2]].name,treats:y[3]})),
  currentDifficulty:()=>difficulty(level),currentSolvable:()=>solvable(level),
- saveState:()=>JSON.parse(JSON.stringify(save)),useItem,cutYarn,startDaily,todayStr,
+ saveState:()=>JSON.parse(JSON.stringify(save)),useItem,cutYarn,startDaily,todayStr,difficultyOf,continueCost,continueWithCoins,watchAdForContinue,openContinuePanel,
  ballScreen:i=>{const v=items[i].ball.position.clone();v.y=.3;v.project(camera);
   return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};},
  catScreen:i=>{const v=items[i].cat.position.clone();v.y=.38;v.project(camera);
