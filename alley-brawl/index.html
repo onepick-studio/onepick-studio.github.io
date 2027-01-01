@@ -127,8 +127,8 @@ function spawnEnemy(boss=false){
  const t=types[irand(0,Math.min(types.length-1,1+ch))];
  const scale=endless?1+wave*.12:1+stage*.045;
  const e={x:rand(620,900),y:rand(350,490),z:0,vx:0,vy:0,hp:(boss?150:30)*t[2]*(boss?1+stage*.035:scale),max:(boss?150:30)*t[2]*(boss?1+stage*.035:scale),
- name:boss?BOSSES[stage][0]:t[0],color:boss?'#8c1f1f':t[1],speed:(boss?55:62)*t[3]*rand(.85,1.15),pow:(boss?9:4)*(1+stage*.018),
- face:-1,atkT:rand(.4,1.2),hurtT:0,walk:rand(0,6),boss:!!boss,bossKind:boss?BOSSES[stage][2]:-1,phase:1,throwT:rand(1,2),dead:false};
+ name:boss?BOSSES[stage][0]:t[0],color:boss?'#8c1f1f':t[1],speed:(boss?78:92)*t[3]*rand(.9,1.2),pow:(boss?9:4)*(1+stage*.018),
+ face:-1,atkT:rand(.3,.9),hurtT:0,walk:rand(0,6),boss:!!boss,bossKind:boss?BOSSES[stage][2]:-1,phase:1,throwT:rand(1,2),dead:false,state:'rush',stateT:rand(.2,.8),side:Math.random()<.5?-1:1,slot:rand(-70,70)};
  if(boss&&stage===100){e.hp=e.max=1800;e.name='차도윤 + 불도저'}
  enemies.push(e);return e;
 }
@@ -193,6 +193,9 @@ window.startWith=auto=>{S.auto=auto;save();updateAutoBtn();goFull();story(Math.m
 function updateAutoBtn(){$('autoBtn').textContent=S.auto?'자동 ON':'자동 OFF';$('autoBtn').classList.toggle('on',S.auto)}
 function burst(x,y,c,n=10){for(let i=0;i<n;i++)parts.push({x,y,vx:rand(-160,160),vy:rand(-180,40),life:rand(.25,.6),c,r:rand(2,5)})}
 function damage(e,pow,kx=0,launch=0){
+ if(!e.boss&&e.hurtT<=0&&(e.z||0)===0&&Math.random()<(e.name==='빠른 놈'?.34:e.name==='방패'?.4:.16)){
+   if(Math.random()<.5){e.state='dodge';e.stateT=.32;e.vx=-Math.sign(kx||1)*330;e.vy=rand(-90,90);texts.push({x:e.x,y:e.y-150,vy:-70,life:.5,txt:'피했다!'});beep(880,.05);return}
+   pow*=.18;e.vx+=kx*3;texts.push({x:e.x,y:e.y-150,vy:-70,life:.5,txt:'막았다!'});burst(e.x-Math.sign(kx||1)*26,e.y-80,'#cfe8ff',10);beep(240,.07)}
  const crit=Math.random()<.15;if(crit)pow*=1.8;
  e.hp-=pow;e.hurtT=.22;e.vx+=kx*11;if(launch&&!e.boss){e.vz=Math.max(e.vz||0,launch)}combo++;comboT=1.4;P.skill=clamp(P.skill+5+S.shop.sign,0,100);
  texts.push({x:e.x+rand(-14,14),y:e.y-150-(e.z||0),vy:-95,life:.65,txt:(crit?'치명 ':'')+Math.round(pow),crit});
@@ -255,9 +258,9 @@ function update(dt){
      if(Math.random()<.55)doAttack();else doKick()}
  }
  const len=Math.hypot(mx,my);P.moving=len>.15;
- const sp=250+S.body.speed*9;
+ const sp=(Math.hypot(mx,my)>.92?345:265)+S.body.speed*9;
  const tx=P.moving?mx/Math.max(1,len)*sp:0,ty=P.moving?my/Math.max(1,len)*sp*.62:0;
- const acc=P.moving?9:7;P.vx+=(tx-P.vx)*Math.min(1,acc*dt);P.vy+=(ty-P.vy)*Math.min(1,acc*dt);
+ const acc=P.moving?14:11;P.vx+=(tx-P.vx)*Math.min(1,acc*dt);P.vy+=(ty-P.vy)*Math.min(1,acc*dt);
  P.x=clamp(P.x+P.vx*dt,45,915);P.y=clamp(P.y+P.vy*dt,330,505);
  const spd=Math.hypot(P.vx,P.vy);if(spd>18){P.walk+=dt*spd/24;if(Math.abs(P.vx)>25)P.face=P.vx>0?1:-1;
   if(Math.random()<dt*7)parts.push({x:P.x-P.face*14,y:P.y-2,vx:-P.vx*.18,vy:rand(-24,-6),life:.35,c:'rgba(255,220,180,.8)',r:rand(2,4)})}
@@ -270,14 +273,30 @@ function update(dt){
    e.hurtT-=dt;if(e.atkAnim>0)e.atkAnim-=dt;
    if((e.z||0)>0||(e.vz||0)>0){e.z=(e.z||0)+e.vz*dt;e.vz-=1250*dt;if(e.z<=0){e.z=0;e.vz=0;burst(e.x,e.y-4,'rgba(255,220,180,.9)',9)}}
    if(e.dead){e.x=clamp(e.x+e.vx*dt,20,945);e.vx*=Math.max(0,1-3*dt);continue}
-   e.atkT-=dt;e.throwT-=dt;
+   e.atkT-=dt;e.throwT-=dt;e.stateT-=dt;
    const dx=P.x-e.x,dy=P.y-e.y,dist=Math.hypot(dx,dy*1.5);e.face=dx>=0?1:-1;
-   if(dist>66){e.vx+=(Math.sign(dx)*e.speed-e.vx)*Math.min(1,5*dt);e.vy+=(clamp(dy,-1,1)*e.speed*.55-e.vy)*Math.min(1,5*dt)}
-   else{e.vx*=Math.max(0,1-8*dt);e.vy*=Math.max(0,1-8*dt)}
-   for(const o of enemies){if(o!==e&&!o.dead){const sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy);if(sd>0&&sd<52){e.vx+=sx/sd*130*dt;e.vy+=sy/sd*70*dt}}}
-   e.x=clamp(e.x+e.vx*dt,40,925);e.y=clamp(e.y+e.vy*dt,330,505);e.walk+=dt*Math.hypot(e.vx,e.vy)/24
-   if(dist<=72&&e.atkT<=0&&P.hurtT<=0){e.atkT=e.boss?1.15:1.6;e.atkAnim=.32;P.hp-=e.pow;P.hurtT=.25;shake=Math.max(shake,4);vib(35);beep(120,.09);burst(P.x,P.y-55,'#ff5555',8);
-     if(P.hp<=0){P.hp=0;lose()}}
+   const hurt=e.hurtT>0||(e.z||0)>0;
+   if(!hurt){
+     if(e.stateT<=0){const r=Math.random();
+       e.state=dist>260?(r<.75?'rush':'circle'):dist>110?(r<.45?'rush':r<.75?'circle':'back'):(r<.55?'attack':r<.8?'circle':'back');
+       e.stateT=rand(.45,1.05);if(Math.random()<.4)e.side*=-1;e.slot=rand(-80,80)}
+     let tx=0,ty=0;const sp=e.speed*(e.state==='rush'?1.55:1.05);
+     if(e.state==='rush'){tx=Math.sign(dx)*sp;ty=clamp((P.y+e.slot*.35-e.y)/45,-1,1)*sp*.6}
+     else if(e.state==='circle'){tx=Math.sign(dx)*sp*.35;ty=e.side*sp*.75;if(Math.abs(dy)>95)ty=clamp(dy/60,-1,1)*sp*.7}
+     else if(e.state==='back'){tx=-Math.sign(dx)*sp*.8;ty=e.side*sp*.45}
+     else if(e.state==='dodge'){tx=e.vx;ty=e.vy}
+     else if(e.state==='attack'){tx=Math.sign(dx)*sp*1.9;ty=clamp(dy/35,-1,1)*sp*.8}
+     if(e.state!=='dodge'){e.vx+=(tx-e.vx)*Math.min(1,7*dt);e.vy+=(ty-e.vy)*Math.min(1,7*dt)}
+     else{e.vx*=Math.max(0,1-6*dt);e.vy*=Math.max(0,1-6*dt)}
+   }else{e.vx*=Math.max(0,1-2.2*dt);e.vy*=Math.max(0,1-2.2*dt)}
+   for(const o of enemies){if(o!==e&&!o.dead){const sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy);if(sd>0&&sd<54){e.vx+=sx/sd*170*dt;e.vy+=sy/sd*90*dt}}}
+   e.x=clamp(e.x+e.vx*dt,40,925);e.y=clamp(e.y+e.vy*dt,330,505);e.walk+=dt*Math.hypot(e.vx,e.vy)/20;
+   if(Math.hypot(e.vx,e.vy)>150&&Math.random()<dt*8)parts.push({x:e.x-e.face*12,y:e.y-2,vx:-e.vx*.15,vy:rand(-20,-5),life:.3,c:'rgba(255,220,180,.75)',r:rand(2,4)});
+   if(dist<=76&&e.atkT<=0&&P.hurtT<=0&&!hurt){e.atkT=e.boss?rand(.85,1.2):rand(.8,1.5);e.atkAnim=.3;e.state='back';e.stateT=rand(.35,.7);
+     e.vx+=Math.sign(dx)*190;
+     if(Math.abs(P.x-e.x)<88&&Math.abs(P.y-e.y)<50){P.hp-=e.pow;P.hurtT=.28;P.vx+=Math.sign(dx)*230;shake=Math.max(shake,5);vib(40);beep(115,.1);burst(P.x,P.y-60,'#ff5555',12);
+       texts.push({x:P.x,y:P.y-165,vy:-80,life:.6,txt:'-'+Math.round(e.pow),crit:true});
+       if(P.hp<=0){P.hp=0;lose()}}}
    if(e.boss&&e.throwT<=0){e.throwT=e.bossKind===2?1.4:2.2;projs.push({x:e.x,y:e.y-70,vx:Math.sign(dx)*260,vy:0,c:'#ffd23c'});if(e.bossKind>=1&&enemies.filter(x=>!x.dead).length<3&&Math.random()<.5)spawnEnemy(false)}
    if(e.name==='던지는 놈'&&e.throwT<=0&&dist>150){e.throwT=2.4;projs.push({x:e.x,y:e.y-65,vx:Math.sign(dx)*230,vy:0,c:'#b7e26b'})}
  }
