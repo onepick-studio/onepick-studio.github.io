@@ -451,7 +451,7 @@ const room=new THREE.Group();scene.add(room);
 const floor=mesh(new THREE.PlaneGeometry(30,34),new THREE.MeshStandardMaterial({map:woodTex,roughness:.9}),0,-.02,0);
 floor.rotation.x=-Math.PI/2;floor.castShadow=false;room.add(floor);
 const rug=mesh(new THREE.CylinderGeometry(3.85,3.95,.07,56),new THREE.MeshStandardMaterial({map:rugTex,roughness:.96}),0,.035,.1);
-rug.scale.set(1.06,1,1.62);rug.castShadow=false;room.add(rug);
+rug.scale.set(1.13,1,1.62);rug.castShadow=false;room.add(rug);
 const lightPatch=new THREE.Mesh(new THREE.PlaneGeometry(6.2,9.4),
  new THREE.MeshBasicMaterial({color:0xffe6b0,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
 lightPatch.rotation.x=-Math.PI/2;lightPatch.rotation.z=.5;lightPatch.position.set(-.9,.09,-.6);room.add(lightPatch);
@@ -551,7 +551,7 @@ const board=new THREE.Group();scene.add(board);
 function clearBoard(){while(board.children.length){const c=board.children.pop();board.remove(c);
  c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}
  items=[];kingBall=null;}
-function curveOf(path){return new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(p[0]*1.02,.12,p[1]*1.24-.05)),false,'catmullrom',.6);}
+function curveOf(path){return new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(p[0]*1.13,.12,p[1]*1.24-.05)),false,'catmullrom',.6);}
 let crossList=[],crossHi=null;
 function findCrossings(curves,levelArg){
  const S=curves.length>12?150:220;
@@ -605,7 +605,7 @@ function freeSpot(curves,anchor,taken,minD){
  let best=null,bestScore=-1e9;
  for(let r=.45;r<=.92;r+=.1)for(let a=0;a<28;a++){
   const th=a/28*Math.PI*2,x=anchor.x+Math.cos(th)*r,z=anchor.z+Math.sin(th)*r*.92;
-  if(x<-3.15||x>3.15||z<-5.75||z>5.8)continue;
+  if(x<-3.3||x>3.3||z<-5.75||z>5.8)continue;
   let dMin=9;const fStep=curves.length>=13?3:1;curves.forEach(c=>{for(let k=0;k<=60;k+=fStep){const p=c.getPoint(k/60);
    const d=Math.hypot(p.x-x,p.z-z);if(d<dMin)dMin=d;}});
   let dTaken=9;taken.forEach(t=>{const d=Math.hypot(t.x-x,t.z-z);if(d<dTaken)dTaken=d;});
@@ -623,7 +623,7 @@ function pairSpot(curves,anchor,taken,sep){
    for(let d=0;d<D;d++){
     const ph=d/D*Math.PI,dx=Math.cos(ph)*sep/2,dz=Math.sin(ph)*sep/2;
    const cat={x:cx-dx,z:cz-dz},ball={x:cx+dx,z:cz+dz};
-   if(cat.x<-2.95||cat.x>2.95||ball.x<-2.95||ball.x>2.95)continue;
+   if(cat.x<-3.12||cat.x>3.12||ball.x<-3.12||ball.x>3.12)continue;
    if(cat.z<-5.8||cat.z>5.85||ball.z<-5.8||ball.z>5.85)continue;
    let dMin=9;
    for(const q of samples){
@@ -631,7 +631,7 @@ function pairSpot(curves,anchor,taken,sep){
     if(dc<dMin)dMin=dc;if(db<dMin)dMin=db;if(dMin<.18)break;}
    let dTaken=9;taken.forEach(t=>{
     dTaken=Math.min(dTaken,Math.hypot(t.x-cat.x,t.z-cat.z),Math.hypot(t.x-ball.x,t.z-ball.z));});
-   const score=Math.min(dMin,.8)*3.2-r*1.25-Math.max(0,.8-dTaken)*4.5-Math.max(0,.55-dMin)*7-Math.max(0,Math.abs(cz)-5.2)*2.4-Math.max(0,Math.abs(cx)-2.6)*1.6;
+   const score=Math.min(dMin,.8)*3.2-r*1.25-Math.max(0,.8-dTaken)*4.5-Math.max(0,.55-dMin)*7-Math.max(0,Math.abs(cz)-5.2)*2.4-Math.max(0,Math.abs(cx)-2.85)*1.6;
    if(score>bestScore){bestScore=score;best={cat,ball,dMin};}}}
  return best||{cat:{x:anchor.x-.3,z:anchor.z},ball:{x:anchor.x+.3,z:anchor.z},dMin:0};}
 function refreshCrossings(){
@@ -707,7 +707,7 @@ function loadLevel(idx){
    cushion.position.set(spot.x,0,spot.z);cushion.scale.setScalar(.44);board.add(cushion);
    cushion.userData.homePos=cushion.position.clone();}
   items.push({i,yd,curve,tube,cat,ball,basket,treats,cushion,blob,pairGrp,catI,yarnI,home:start.clone(),ballHome:ball.position.clone(),phase:Math.random()*7,dizzy:0,happy:0,hintPulse:0,blockPulse:0});});
- if(level.king){kingBall=buildBall(0,true);kingBall.scale.setScalar(.72);kingBall.position.set(2.95,0,-5.85);board.add(kingBall);}
+ if(level.king){kingBall=buildBall(0,true);kingBall.scale.setScalar(.72);kingBall.position.set(3.1,0,-5.85);board.add(kingBall);}
  /* 교차 지점: 아래 실은 끊어져 있고(틈), 위 실은 자기 색 그대로 끊기지 않고 지나간다.
     위 실이 풀리면 아래 실의 끊긴 자리가 채워진다. */
  crossList.forEach(c=>{
