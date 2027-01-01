@@ -18,6 +18,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261227a" />
     <link rel="stylesheet" href="home.css?v=20261228b" />
+  <style>.room--MG{background:linear-gradient(145deg,#2b1860,#6a3fd8 60%,#1f8a9e);color:#fff}.room--MG .room-letter{font-size:clamp(54px,7vw,86px);letter-spacing:-2px}</style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -90,7 +91,7 @@
               </a>
             </div>
             <ul class="hero-stats">
-              <li><strong>62</strong><span class="i18n-ko">플레이 가능 게임</span><span class="i18n-en">Playable games</span></li>
+              <li><strong>63</strong><span class="i18n-ko">플레이 가능 게임</span><span class="i18n-en">Playable games</span></li>
               <li><strong>1</strong><span class="i18n-ko">학습 프로그램</span><span class="i18n-en">Learning program</span></li>
               <li><strong>0</strong><span class="i18n-ko">설치 필요</span><span class="i18n-en">Install needed</span></li>
             </ul>
@@ -129,8 +130,8 @@
             <p class="section-kicker"><span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></p>
             <h2><span class="i18n-ko">게임 라인업</span><span class="i18n-en">Game lineup</span></h2>
             <p>
-              <span class="i18n-ko">63작품 모두 휴대폰 브라우저에서 바로 플레이할 수 있습니다.</span>
-              <span class="i18n-en">All 63 titles can be played now in a phone browser.</span>
+              <span class="i18n-ko">64작품 모두 휴대폰 브라우저에서 바로 플레이할 수 있습니다.</span>
+              <span class="i18n-en">All 64 titles can be played now in a phone browser.</span>
             </p>
           </div>
 
@@ -138,6 +139,7 @@
             <a class="room room--C" href="#C" aria-label="C 방 열기"><span class="room-letter">C</span><span class="room-icons" aria-hidden="true"><i>🌱</i><i>🛻</i><i>🏰</i></span></a>
             <a class="room room--G" href="#G" aria-label="G 방 열기"><span class="room-letter">G</span><span class="room-icons" aria-hidden="true"><b class="face face-y"></b><b class="face face-b"></b></span></a>
             <a class="room room--M" href="#M" aria-label="M 방 열기"><span class="room-letter">M</span><span class="room-icons" aria-hidden="true"><i>✉️</i></span></a>
+            <a class="room room--MG" href="#MG" aria-label="MG 방 열기"><span class="room-letter">MG</span><span class="room-icons" aria-hidden="true"><i>🌙</i><i>✂️</i></span></a>
             <a class="room room--A" href="#A" aria-label="A 방 열기"><span class="room-letter">A</span><span class="room-icons" aria-hidden="true"><i>📻</i><i>🔦</i><i>🧾</i></span></a>
             <a class="room room--soon" href="#soon" aria-label="준비중 방 열기"><span class="room-letter"><span class="i18n-ko">준비중</span><span class="i18n-en">In progress</span></span><span class="room-icons" aria-hidden="true"><i>🏗️</i><i>⛏️</i><i>🏝️</i><i>👔</i><i>🚕</i><i>🤿</i></span></a>
           </div>
@@ -145,6 +147,19 @@
           <p class="room-empty" hidden><span class="i18n-ko">아직 준비 중입니다.</span><span class="i18n-en">Coming soon.</span></p>
 
           <div class="game-grid">
+            <article data-maker="MG" class="card card--g2">
+              <a class="card-art art-g2" href="dream-editor/" aria-label="꿈 편집자 플레이">
+                <span class="game-emoji" aria-hidden="true">🌙</span>
+                <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
+              </a>
+              <div class="card-body">
+                <div class="card-meta"><span class="genre">꿈 편집 퍼즐 · Dream Editing Puzzle</span><span class="badge"><span class="i18n-ko">신작</span><span class="i18n-en">New</span></span></div>
+                <h3><span class="i18n-ko">꿈 편집자</span><span class="i18n-en">Dream Editor</span></h3>
+                <p><span class="i18n-ko">잠든 사람의 꿈 장면 순서를 바꿔 악몽의 결말을 뒤집는 게임입니다. 괴물을 문에 끼우고 비를 피하며 10단계를 깨 보세요. 마지막은 문지기 악몽입니다.</span>
+                <span class="i18n-en">Rearrange the scenes of a sleeper's dream to flip the nightmare's ending. Trap the monster in the door, dodge the rain, and clear 10 stages up to the Gatekeeper Nightmare.</span></p>
+              </div>
+            </article>
+
             <article data-maker="M" class="card card--g5">
               <a class="card-art art-g5" href="cloud-attic-stacker/" aria-label="구름 위 다락 쌓기 플레이">
                 <span class="game-emoji" aria-hidden="true">☁️</span>
@@ -1522,7 +1537,7 @@
         var games = document.getElementById("games");
         function showRoom(move) {
           var k = location.hash.slice(1), n = 0;
-          var open = /^([CGMA]|soon)$/.test(k);
+          var open = /^(MG|[CGMA]|soon)$/.test(k);
           rooms.hidden = open;
           bar.hidden = !open;
           bar.querySelector(".room-name").innerHTML = !open ? "" : k === "soon" ? '<span class="i18n-ko">준비중</span><span class="i18n-en">In progress</span>' : k;
