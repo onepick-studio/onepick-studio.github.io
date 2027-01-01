@@ -18,7 +18,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261227a" />
     <link rel="stylesheet" href="home.css?v=20261228b" />
-  <style>.room--MG{background:linear-gradient(145deg,#2b1860,#6a3fd8 60%,#1f8a9e);color:#fff}.room--MG .room-letter{font-size:clamp(54px,7vw,86px);letter-spacing:-2px}</style>
+  <style>.room--MG{background:linear-gradient(145deg,#2b1860,#6a3fd8 60%,#1f8a9e);color:#fff}.room--MG .room-letter{font-size:clamp(54px,7vw,86px);letter-spacing:-2px}.room--release{background:linear-gradient(120deg,#211c16,#3a2f22);color:#f7f0e2}.badge--release{background:#a8742c;color:#fff}/* 심플·고급 디자인: 아이보리 배경, 잉크+골드 포인트 1색, 얇은 테두리, 넉넉한 여백 */:root{--bg:#f7f4ee;--bg2:#efe9dd;--ink:#1c1915;--muted:#6b6257}body{background:#f7f4ee}.site-header{background:#1c1915}.hero{padding:56px 0 0}h1{font-size:clamp(42px,7vw,76px);letter-spacing:-.01em}.lead{font-size:18px;color:#4a433a}.btn{border:1px solid #1c1915;box-shadow:none}.btn-primary{background:#1c1915;color:#fff;box-shadow:none}.btn-primary:hover{background:#000;box-shadow:none}.btn-ghost,.btn-card{background:transparent}.btn-ghost:hover,.card .btn-card:hover,.room-bar .btn-card:hover{background:#1c1915;color:#fff}.sticker,.marquee{display:none}.stage-card{border:1px solid rgba(28,25,21,.14);box-shadow:0 14px 34px rgba(28,25,21,.08);transform:none!important;border-radius:20px}.hero-stats li{border-left:1px solid rgba(28,25,21,.18)}.section{padding:64px 0}.rooms{gap:16px}.room,.room--soon,.room--MG{background:#fff;color:#1c1915;border:1px solid rgba(28,25,21,.14);box-shadow:0 10px 26px rgba(28,25,21,.06);transform:none!important;border-radius:20px}.room:hover{transform:translateY(-3px)!important;border-color:rgba(168,116,44,.55)}.room-letter{font-size:clamp(52px,7vw,84px)}.room--MG .room-letter{font-size:clamp(44px,6vw,72px)}.room-icons{font-size:24px;opacity:.85}.room--release{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;aspect-ratio:auto;min-height:104px;padding:22px 28px;border-color:rgba(168,116,44,.55)}.room--release .room-letter{font-size:clamp(34px,5vw,52px);color:#e9c884;letter-spacing:0}.room--release .room-icons{font-size:34px;opacity:1}.card{background:#fff;border:1px solid rgba(28,25,21,.13);box-shadow:0 12px 30px rgba(28,25,21,.07);border-radius:20px}.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(28,25,21,.11)}.card-art{filter:saturate(.78) contrast(.97)}.badge,.badge--learn,.badge--soon{background:transparent;border:1px solid rgba(28,25,21,.28);color:#5a5247}.card .badge--release{background:#a8742c;border:1px solid #a8742c;color:#fff}.room-name{font-size:30px;white-space:nowrap}.room-bar .btn-card{padding:10px 16px;white-space:nowrap}.lang-toggle button[aria-pressed="true"]{background:#f7f4ee;color:#1c1915}.stage-art{filter:saturate(.82)}.card[data-maker="release"]{border-color:rgba(168,116,44,.65);box-shadow:0 20px 44px rgba(122,84,32,.16)}.card[data-maker="release"] h3{font-size:26px}.genre{color:#6b6257;font-size:13px;letter-spacing:.04em}.play-pill{background:rgba(28,25,21,.92)}.card:hover .play-pill{background:#a8742c;color:#fff}.room-bar{border-bottom:1px solid rgba(28,25,21,.2)}.info-list li{border-top:1px solid rgba(28,25,21,.16)}.info-list li:last-child{border-bottom:1px solid rgba(28,25,21,.16)}@media (max-width:560px){h1{font-size:44px}.hero{padding-top:34px}.section{padding:48px 0}.room{min-height:118px}.room--release{min-height:92px;padding:18px 20px}.card h3{font-size:20px}}</style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -80,10 +80,10 @@
               No install — play now in your browser.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" href="#games">
+              <a class="btn btn-primary btn-lg" href="#release">
                 <span aria-hidden="true">▶</span>
-                <span class="i18n-ko">게임 플레이</span>
-                <span class="i18n-en">Play games</span>
+                <span class="i18n-ko">출시 게임 보기</span>
+                <span class="i18n-en">Coming soon</span>
               </a>
               <a class="btn btn-ghost btn-lg" href="3cushion-guide/">
                 <span class="i18n-ko">3쿠션 길잡이</span>
@@ -136,6 +136,7 @@
           </div>
 
           <div class="rooms">
+            <a class="room room--release" href="#release" aria-label="출시 방 열기"><span class="room-letter"><span class="i18n-ko">출시</span><span class="i18n-en">Release</span></span><span class="room-icons" aria-hidden="true"><i>🧶</i><i>🌪️</i></span></a>
             <a class="room room--C" href="#C" aria-label="C 방 열기"><span class="room-letter">C</span><span class="room-icons" aria-hidden="true"><i>🌱</i><i>🛻</i><i>🏰</i></span></a>
             <a class="room room--G" href="#G" aria-label="G 방 열기"><span class="room-letter">G</span><span class="room-icons" aria-hidden="true"><b class="face face-y"></b><b class="face face-b"></b></span></a>
             <a class="room room--M" href="#M" aria-label="M 방 열기"><span class="room-letter">M</span><span class="room-icons" aria-hidden="true"><i>✉️</i></span></a>
@@ -147,16 +148,16 @@
           <p class="room-empty" hidden><span class="i18n-ko">아직 준비 중입니다.</span><span class="i18n-en">Coming soon.</span></p>
 
           <div class="game-grid">
-            <article data-maker="MG" class="card card--g1">
+            <article data-maker="release" class="card card--g1">
               <a class="card-art art-g1" href="yarn-cat/" aria-label="실타래 고양이 플레이">
                 <span class="game-emoji" aria-hidden="true">🧶</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
               <div class="card-body">
-                <div class="card-meta"><span class="genre">실타래 순서 퍼즐 · Yarn Order Puzzle</span><span class="badge"><span class="i18n-ko">신작</span><span class="i18n-en">New</span></span></div>
+                <div class="card-meta"><span class="genre">실타래 순서 퍼즐 · 100단계</span><span class="badge badge--release"><span class="i18n-ko">출시 준비 중</span><span class="i18n-en">Coming soon</span></span></div>
                 <h3><span class="i18n-ko">실타래 고양이</span><span class="i18n-en">Yarn Cat</span></h3>
-                <p><span class="i18n-ko">막히지 않은 실타래를 눌러 고양이를 데굴데굴 굴려 바구니에 보내세요. 순서가 틀리면 실이 엉킵니다. 방석과 밀려난 실타래가 길을 바꾸는 10단계, 마지막은 왕실타래입니다.</span>
-                <span class="i18n-en">Tap the yarn ball that is not blocked and roll each cat into its basket. Wrong order tangles the yarn. Ten stages with cushions and runaway yarn balls, ending with the King Yarn.</span></p>
+                <p><span class="i18n-ko">막히지 않은 실 끝부터 눌러 고양이를 굴려 실타래를 전부 푸는 순서 퍼즐. 100단계, 매판 랜덤 배치, 보상과 아이템. 구글플레이 출시 준비 중.</span>
+                <span class="i18n-en">Tap the loose yarn end first and roll the cat to unravel every ball. 100 stages, a new random layout every run, rewards and items. Coming soon to Google Play.</span></p>
               </div>
             </article>
 
@@ -479,21 +480,21 @@
               </div>
             </article>
 
-            <article data-maker="C" class="card card--g3">
+            <article data-maker="release" class="card card--g3">
               <a class="card-art art-g3" href="typhoon-pilot/" aria-label="태풍 조종사 플레이">
                 <span class="game-emoji" aria-hidden="true">🌪️</span>
                 <span class="play-pill">▶ <span class="i18n-ko">플레이</span><span class="i18n-en">Play</span></span>
               </a>
               <div class="card-body">
-                <div class="card-meta"><span class="genre">Typhoon Pilot</span><span class="badge"><span class="i18n-ko">시험판</span><span class="i18n-en">Test version</span></span></div>
+                <div class="card-meta"><span class="genre">3D 자연재해 액션 · 100판</span><span class="badge badge--release"><span class="i18n-ko">출시 준비 중</span><span class="i18n-en">Coming soon</span></span></div>
                 <h3>
                   <span class="i18n-ko">태풍 조종사</span>
                   <span class="i18n-en">Typhoon Pilot</span>
                   <span class="sub-title i18n-ko">Typhoon Pilot</span>
                   <span class="sub-title i18n-en">태풍 조종사</span>
                 </h3>
-                <p class="i18n-ko">꼬마 태풍이 되어 간판, 자동차, 집, 빌딩까지 빨아들이고 골라서 던지는 3D 자연재해 액션입니다. 번개, 우박, 물기둥을 쓰고, 구름을 가둔 회사와 대장 셋에게서 구름을 구하세요. 마을, 항구, 도시로 이어지는 열두 판이 있습니다.</p>
-                <p class="i18n-en">Become a little typhoon, swallow signs, cars, houses, and whole buildings, then pick what to throw. Use lightning, hail, and waterspouts to free the captured clouds. Three bosses and twelve stages. Korean text.</p>
+                <p class="i18n-ko">꼬마 태풍이 되어 작은 물건은 빨아들여 골라 던지고, 집과 빌딩은 부숴서 파편을 먹어 커지는 3D 자연재해 액션입니다. 번개, 우박, 물기둥을 쓰고, 구름을 가둔 회사와 대장 셋에게서 구름을 구하세요. 마을, 항구, 도시로 이어지는 100판, 정식 출시 준비 중입니다.</p>
+                <p class="i18n-en">Become a little typhoon: swallow small objects and pick what to throw, smash houses and buildings and eat the debris to grow. Use lightning, hail, and waterspouts to free the captured clouds. Three bosses and 100 stages. Preparing for official release. Korean text.</p>
                 <a class="btn btn-card" href="typhoon-pilot/"><span class="i18n-ko">게임 플레이</span><span class="i18n-en">Play game</span><span aria-hidden="true">→</span></a>
               </div>
             </article>
@@ -1550,10 +1551,10 @@
         var games = document.getElementById("games");
         function showRoom(move) {
           var k = location.hash.slice(1), n = 0;
-          var open = /^(MG|[CGMA]|soon)$/.test(k);
+          var open = /^(MG|[CGMA]|soon|release)$/.test(k);
           rooms.hidden = open;
           bar.hidden = !open;
-          bar.querySelector(".room-name").innerHTML = !open ? "" : k === "soon" ? '<span class="i18n-ko">준비중</span><span class="i18n-en">In progress</span>' : k;
+          bar.querySelector(".room-name").innerHTML = !open ? "" : k === "soon" ? '<span class="i18n-ko">준비중</span><span class="i18n-en">In progress</span>' : k === "release" ? '<span class="i18n-ko">출시 준비 중</span><span class="i18n-en">Coming soon</span>' : k;
           cards.forEach(function (c) {
             c.hidden = !(open && c.getAttribute("data-maker") === k);
             if (!c.hidden) n++;
