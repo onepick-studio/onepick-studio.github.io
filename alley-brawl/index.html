@@ -20,9 +20,10 @@ button{font:inherit;color:var(--bt);background:var(--bb);border:2px solid var(--
 @media(max-height:660px) and (max-aspect-ratio:1/1){body:not(.rot) #bs{transform:scale(.9);transform-origin:right center}}
 #qt{opacity:.75;font-size:13px!important;min-height:32px!important;padding:2px 12px!important;border-radius:999px;background:rgba(20,16,30,.35);border:1px solid rgba(255,255,255,.35);color:#fff}
 #bauto{right:114px;bottom:0;width:44px!important;height:44px!important;font-size:11px!important;background:rgba(20,16,30,.3);border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);opacity:.65}#bauto.on{background:rgba(46,160,110,.55);opacity:1;border-color:#9fe8c8}
+#bup,#bmenu{background:rgba(20,16,30,.35);border:1px solid rgba(255,255,255,.35);color:#fff1d6;border-radius:10px;padding:4px 10px;font-size:13px;opacity:.85}
 </style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><button id="how">하는 법</button><button class="snd"></button><button id="ls">세로로 하기</button></div></section>
 <section class="scr" id="map"><div class="top"><button id="bk">처음으로</button><span id="tot"></span><button class="snd"></button></div><p id="pk"></p><div id="ms"></div></section>
-<section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="qt">나가기</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="br">구르기</button><button id="bauto">자동<br>OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
+<section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="bup">강화</button><button id="bmenu">메뉴</button><button id="qt">나가기</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="br">구르기</button><button id="bauto">자동<br>OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
 <div class="pop" id="pop"></div><script>
 const G=(()=>{
 // 이름, 배경, 물결(적 글자), 놓인 상 [위치, 나올 물건]
@@ -118,7 +119,15 @@ let ac,mg,NB;const au=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkit
 const tone=(f,to,d,v,at=0,ty='triangle')=>{if(V.mute||!au())return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mg);o.start(t);o.stop(t+d+.02)},noise=(d,v,f,at=0,q=1)=>{if(V.mute||!au())return;if(!NB){NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;s.buffer=NB;s.loop=true;l.type='bandpass';l.Q.value=q;l.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(l).connect(g).connect(mg);s.start(t,Math.random()*.7);s.stop(t+d)};
 const chord=(a,v=.11,w=.07)=>a.forEach((f,i)=>tone(f,f*1.005,.32,v,i*w)),vib=n=>{try{if(!V.mute&&navigator.vibrate)navigator.vibrate(n)}catch(e){}};
 const on=i=>$(i).classList.contains('on'),paused=()=>on('pop'),scr=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));if(typeof onscr==='function')onscr(id);fit()},off=()=>$('pop').classList.remove('on');
-function card(h,f){$('pop').innerHTML=`<div class="card">${h}</div>`;$('pop').classList.add('on');$('pop').querySelectorAll('.card>button').forEach((x,i)=>x.onclick=()=>f(i))}
+let cardSeq=0;
+function card(h,f){$('pop').innerHTML=`<div class="card">${h}</div>`;$('pop').classList.add('on');
+ const seq=++cardSeq,btns=$('pop').querySelectorAll('.card>button');
+ btns.forEach((x,i)=>x.onclick=()=>{cardSeq++;f(i)});
+ const go=$('pop').querySelector('.card>button.go');
+ if(go&&/싸우러 가기|다음 판|끝없는 밤/.test(go.textContent)){
+  let n=5;const base=go.textContent;go.textContent=base+` (${n}초 뒤 자동)`;
+  const iv=setInterval(()=>{if(seq!==cardSeq||!paused()){clearInterval(iv);return}
+   n--;if(n<=0){clearInterval(iv);go.click()}else go.textContent=base+` (${n}초 뒤 자동)`},1000)}}
 const mb=()=>document.querySelectorAll('.snd').forEach(b=>b.textContent=V.mute?'소리 켜기':'소리 끄기'),stars=n=>[0,1,2].map(j=>j<n?'★':'<i>★</i>').join(''),pick=(a,r=Math.random)=>a[r()*a.length|0],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{V.mute=!V.mute;mb();save();if(!V.mute)chord([523,784]);if(typeof onmute==='function')onmute()});mb();
 const cv=$('cv'),g=cv.getContext('2d');let KK=1,clock=0,last=0;
@@ -223,6 +232,15 @@ function onscr(id){if(id==='map')map();if(id!=='play')ph=''}
 const HOW='<p>왼쪽 동그라미로 걷고 <b>치기</b>를 이어 누르세요.<br>세 번째 주먹이 제일 세요.</p><p>상대 머리에 <b style="color:#ff6a4a">!</b>가 빨개지면 <b>구르기</b>!<br>딱 맞춰 피하면 다음 주먹이 <b>두 배</b>예요.</p><p>상을 부수면 <b>무기</b>나 <b>어묵</b>이 나와요.<br><b>국물</b>이 다 끓으면 한 번에 쏟아요.</p>';
 $('how').onclick=()=>card(`<h2>하는 법</h2>${HOW}<p>컴퓨터: 방향키 · Z 치기 · X 구르기 · C 집기/던지기 · 스페이스 국물. 마우스로 상대를 꾹 누르면 다가가서 때려요.</p><button class="go">알겠어요</button>`,off);const full=()=>{if(!coarse||!V.ls)return;try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});q&&q.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}};$('ls').onclick=()=>{V.ls=!V.ls;save();if(!V.ls&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});orient();fit()};$('go').onclick=()=>{full();au();punch(1);V.st[0]?scr('map'):start(0)};$('bk').onclick=()=>scr('title');$('qt').onclick=()=>{ph='';S=null;rel();off();scr('title')};
 function map(){$('tot').textContent=`별 ${V.st.reduce((a,b)=>a+b,0)}/300`;const k=Object.keys(V.pk);$('pk').textContent=k.length?'먹은 안주: '+k.map(a=>G.PK[a][0]+(V.pk[a]>1?' ×'+V.pk[a]:'')).join(', '):'판을 깨면 안주를 하나씩 골라 강해져요.';$('ms').innerHTML=G.C.map((c,i)=>{const o=!i||V.st[i-1];return`<button data-i="${i}" ${o?'':'disabled'}>${i+1}. ${o?c[0]:'잠김'}<small>${'★'.repeat(V.st[i])}</small></button>`}).join('')+`<button class="e" data-i="-1" ${V.st[99]?'':'disabled'}>끝없는 밤<small>${V.st[99]?V.en?`최고 ${V.en}물결`:'어디까지 버틸까':'100판을 깨면 열려요'}</small></button>`}
+$('bmenu').onclick=()=>{S=null;rel();scr('map')};
+function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0),left=stars-(V.upSpent||0);
+ const rows=Object.keys(G.PK).map(k=>{const lv=V.pk[k]||0,cost=(lv+1)*3;
+  return `<button class="pk" data-k="${k}" ${lv>=5||left<cost?'disabled':''}>${G.PK[k][0]} Lv.${lv}<small>${G.PK[k][1]} · 별 ${cost}개</small></button>`}).join('');
+ card(`<h2>강화</h2><p>쓸 수 있는 별: ${left}개 (모은 별 ${stars}개)</p>${rows}<button class="go">닫기</button>`,n=>{
+  const ks=Object.keys(G.PK);if(n<ks.length){const k=ks[n],lv=V.pk[k]||0,cost=(lv+1)*3;
+   if(lv<5&&left>=cost){V.pk[k]=lv+1;V.upSpent=(V.upSpent||0)+cost;save();chord([523,659,784,1047]);upgPanel();return}}
+  off()})}
+$('bup').onclick=()=>{au();upgPanel()};
 $('ms').onclick=e=>{const b=e.target.closest('[data-i]');if(b)start(+b.dataset.i)};
 const NW={0:HOW,2:'<p>확성기 소리는 <b>앞으로 넓게</b> 퍼져요. 뒤로 돌아가세요.</p>',3:'<p>날아오는 <b>계란</b>은 주먹으로 되받아칠 수 있어요!</p>',4:'<p><b>쟁반</b>은 앞에서 치면 막혀요. 굴러서 등 뒤로 가거나, 때리려는 순간을 노리세요. 의자와 세 번째 주먹도 통해요.</p>',5:'<p>돌진하는 줄에서 <b>위아래로</b> 비키세요. 벽에 박으면 그때가 기회!</p>',8:'<p>사장님은 <b>연달아</b> 휘둘러요. 끝까지 보고 치세요.</p>','-1':'<p>물결이 끝없이 와요. 다섯 번째마다 대장이 섞여요.</p>'};
 function start(i){S=G.mk(i,V.pk);ph='';fx=[];pop=[];shk=0;fz=0;ko=0;ban=null;sl=0;cam=W>500?-190:-34;rel();off();scr('play');hud(1);$('dn').textContent=i<0?S.c[0]:`${i+1}. ${S.c[0]}`;card(`<h2>${S.c[0]}</h2>${NW[i]||''}${i>=0?`<p>별: 체력 70% 이상 · 연타 ${G.CB[i]}번</p>`:''}<button class="go">싸우러 가기</button>`,()=>{off();au();ph='run';say(i<0?'시작!':'가자!')})}
