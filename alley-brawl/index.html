@@ -76,8 +76,7 @@ function hidePanel(){$('panel').style.display='none'}
 function title(){
  mode='title';$('panel').className='panel simple';
  showPanel(`<h1>포장마차 골목 싸움</h1><p>이 골목은 못 비켜 준다 · ${S.clear}/100판</p>
- <div class="row"><button class="big" onclick="startWith(false)">수동으로 시작</button>
- <button class="big" style="background:#2e7d6b" onclick="startWith(true)">자동으로 시작</button></div>
+ <div class="row"><button class="big" onclick="goFull();story(${Math.min(100,S.clear+1)})">${S.clear?'이어서 하기':'시작하기'}</button></div>
  <div class="row"><button class="small" onclick="stageSelect()">판 선택</button>
  <button class="small" onclick="upgrade()">강화</button>
  <button class="small" onclick="startEndless()">끝없는 밤</button>
