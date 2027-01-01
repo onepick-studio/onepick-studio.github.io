@@ -509,6 +509,216 @@ function drawWeapon(ctx,armId,x,y,dir,scale,swing,glow){
   ctx.fillStyle="rgba(0,0,0,.35)";[-16,0,16].forEach(yy=>ctx.fillRect(40,yy-3,14,6));}
  else{ctx.fillStyle=dark;ctx.beginPath();ctx.arc(16,0,13,0,7);ctx.fill();}
  ctx.restore();}
+/* ===== 관절 퍼펫: 시안 몸통·머리 유지 + 팔·다리 실제 관절 움직임 =====
+   원래 3D 게임 타이밍 기준: 다리 ±0.65rad, 팔 반대 흔들림, 공격 젖힘→휘두름→복귀,
+   몸통 비틀림, 피격 젖힘, 걷기 위상=이동 거리. 그 이상으로 키웠다. */
+function easeOut(x){return 1-Math.pow(1-x,3);}
+function easeIn(x){return x*x*x;}
+function limbSeg(ctx,x1,y1,x2,y2,w,c,depth){
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx);
+ ctx.save();ctx.translate(x1,y1);ctx.rotate(ang);
+ const gr=ctx.createLinearGradient(0,-w/2,0,w/2);
+ gr.addColorStop(0,shade(c,1.25*depth));gr.addColorStop(0.45,shade(c,1.0*depth));
+ gr.addColorStop(1,shade(c,0.55*depth));
+ ctx.fillStyle=gr;rr(ctx,-4,-w/2,len+8,w,w*0.42);ctx.fill();
+ ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=1.6;ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.20)";rr(ctx,2,-w/2+3,len-6,w*0.26,w*0.13);ctx.fill();
+ /* 장갑판 이음선·리벳 */
+ ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(len*0.52,-w/2+3);ctx.lineTo(len*0.52,w/2-3);ctx.stroke();
+ ctx.fillStyle="rgba(0,0,0,.4)";
+ [0.18,0.82].forEach(k=>{ctx.beginPath();ctx.arc(len*k,-w*0.28,2.2,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(len*k,w*0.28,2.2,0,7);ctx.fill();});
+ ctx.restore();}
+function jointBolt(ctx,x,y,r,depth){
+ const gr=ctx.createRadialGradient(x-r*0.35,y-r*0.35,r*0.15,x,y,r);
+ gr.addColorStop(0,shade("#c8ccd2",1.15*depth));gr.addColorStop(0.6,shade("#8a8f96",depth));
+ gr.addColorStop(1,shade("#3a3f46",depth));
+ ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=1.8;ctx.stroke();
+ ctx.fillStyle="rgba(20,22,26,.85)";ctx.beginPath();
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.5;
+  ctx[i?"lineTo":"moveTo"](x+Math.cos(a)*r*0.42,y+Math.sin(a)*r*0.42);}
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.5)";ctx.beginPath();
+ ctx.arc(x-r*0.34,y-r*0.38,r*0.16,0,7);ctx.fill();}
+function poseOf(f){
+ const t=B?B.time:performance.now()/1000;
+ const wb=f.walkBlend!==undefined?f.walkBlend:(f.moving?1:0);
+ const ph=f.walk,r=Math.sin(ph),air=f.y<0;
+ const hurt=Math.min(1,f.hurtT||0);
+ let wind=0,swing=0;
+ if(f.attackT>0){const p=1-f.attackT;
+  if(p<0.32)wind=easeOut(p/0.32);
+  else if(p<0.58){swing=easeIn((p-0.32)/0.26);wind=1-swing;}
+  else swing=1-easeOut((p-0.58)/0.42);}
+ const arm=f.arm||"hammer";
+ const heavy=["hammer","gold","bigfist","chainmace","bomb"].includes(arm);
+ const thrust=["cannon","laser","missile","drill","spring","rocket","suction","flame","freeze","shock","magnet"].includes(arm);
+ /* 무기 팔: 어깨 각도(아래 방향 기준, +앞) / 팔꿈치 상대 각도(-앞으로 굽힘) */
+ let sh=0.28-r*0.52*wb, el=-0.42-Math.max(0,Math.cos(ph))*0.35*wb;
+ if(heavy){sh=sh*(1-wind-swing)+wind*(-2.45)+swing*0.95;
+  el=el*(1-wind-swing)+wind*(-0.25)+swing*(-0.08);}
+ else if(thrust){sh=sh*(1-wind-swing)+wind*(-0.75)+swing*1.5;
+  el=el*(1-wind-swing)+wind*(-1.55)+swing*(-0.04);}
+ else{sh=sh*(1-wind-swing)+wind*(-1.95)+swing*1.15;
+  el=el*(1-wind-swing)+wind*(-0.85)+swing*(-0.12);}
+ /* 반대 팔: 걷기 반대 흔들림 + 공격 때 균형 + 피격 때 허우적 */
+ let sh2=0.22+r*0.52*wb-swing*0.95+wind*0.45, el2=-0.5-Math.max(0,-Math.cos(ph))*0.4*wb-swing*0.5;
+ if(hurt>0){sh+=hurt*(0.75+Math.sin(t*30)*0.35);sh2+=hurt*(0.65+Math.sin(t*30+2)*0.4);
+  el-=hurt*0.5;el2-=hurt*0.4;}
+ if(air){sh=-0.85;sh2=-0.7;el=-0.5;el2=-0.6;}
+ /* 다리: 번갈아 크게, 무릎 굽힘 */
+ let legN=r*0.64*wb+(1-wb)*0.17, legF=-r*0.64*wb-(1-wb)*0.17;
+ let kneeN=0.08+(Math.max(0,-Math.cos(ph))*0.85)*wb, kneeF=0.08+(Math.max(0,Math.cos(ph))*0.85)*wb;
+ if(air){legN=0.55;kneeN=0.7;legF=-0.5;kneeF=0.25;}
+ const lean=0.10*wb+swing*0.30-wind*0.20-hurt*0.40+(f.stunT>0?Math.sin(t*9)*0.14:0);
+ const twist=wind*0.85-swing*0.95+r*0.22*wb;
+ const bob=wb*Math.abs(r)*5.5+Math.sin(t*3+(f=== (B&&B.enemy)?1:0))*1.6-swing*3+wind*2;
+ return{wb,ph,r,wind,swing,sh,el,sh2,el2,legN,legF,kneeN,kneeF,lean,twist,bob,hurt,t};}
+function drawArmP(ctx,ch,sx,sy,shAng,elAng,depth,weapon,up,missing,glow){
+ const L1=44,L2=42;
+ const ex=sx+Math.sin(shAng)*L1,ey=sy+Math.cos(shAng)*L1;
+ if(missing){
+  limbSeg(ctx,sx,sy,sx+Math.sin(shAng)*18,sy+Math.cos(shAng)*18,24,ch.c2,depth);
+  jointBolt(ctx,sx,sy,13,depth);
+  const tx=sx+Math.sin(shAng)*18,ty=sy+Math.cos(shAng)*18;
+  ctx.strokeStyle="#e8b13a";ctx.lineWidth=2.6;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(tx,ty);
+   ctx.quadraticCurveTo(tx+10+i*4,ty+12+Math.sin(performance.now()/70+i)*5,tx+16+i*5,ty+24);ctx.stroke();}
+  if(Math.random()<0.6){ctx.fillStyle="#ffd27d";ctx.beginPath();
+   ctx.arc(tx+(Math.random()-0.5)*20,ty+Math.random()*16,2.6,0,7);ctx.fill();}
+  return{x:tx,y:ty};}
+ const hx=ex+Math.sin(shAng+elAng)*L2,hy=ey+Math.cos(shAng+elAng)*L2;
+ limbSeg(ctx,sx,sy,ex,ey,27,ch.c1,depth);            /* 위팔 */
+ jointBolt(ctx,sx,sy,14,depth);                       /* 어깨 관절 */
+ limbSeg(ctx,ex,ey,hx,hy,23,ch.c2,depth);             /* 아래팔 */
+ jointBolt(ctx,ex,ey,11,depth);                       /* 팔꿈치 관절 */
+ /* 손 */
+ const hs=12+(up?up.hand*0.9:0);
+ const gr=ctx.createRadialGradient(hx-4,hy-4,2,hx,hy,hs);
+ gr.addColorStop(0,shade(ch.c1,1.25*depth));gr.addColorStop(1,shade(ch.c1,0.6*depth));
+ ctx.fillStyle=gr;ctx.beginPath();ctx.arc(hx,hy,hs,0,7);ctx.fill();
+ ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=1.6;ctx.stroke();
+ if(weapon)drawWeapon(ctx,weapon,hx,hy,1,1.12+(up?up.hand*0.02:0),
+   Math.PI/2-(shAng+elAng)-0.35,glow);
+ return{x:hx,y:hy};}
+function drawLegP(ctx,ch,hx,hy,thighAng,kneeBend,depth,up,groundY){
+ const L1=42,L2=44;
+ const kx=hx+Math.sin(thighAng)*L1,ky=hy+Math.cos(thighAng)*L1;
+ const shinAng=thighAng-kneeBend;
+ const fx=kx+Math.sin(shinAng)*L2,fy=ky+Math.cos(shinAng)*L2;
+ /* 발 그림자: 발이 들릴수록 옅고 작게 */
+ const lift=Math.max(0,groundY-fy);
+ ctx.fillStyle=`rgba(0,0,0,${Math.max(0.12,0.42-lift*0.006)})`;
+ ctx.beginPath();ctx.ellipse(fx+8,groundY+3,26-lift*0.12,6,0,0,7);ctx.fill();
+ limbSeg(ctx,hx,hy,kx,ky,29,ch.c1,depth);            /* 허벅지 */
+ jointBolt(ctx,hx,hy,12,depth);                       /* 고관절 */
+ limbSeg(ctx,kx,ky,fx,fy,24,ch.c2,depth);             /* 정강이 */
+ jointBolt(ctx,kx,ky,11,depth);                       /* 무릎 관절 */
+ /* 발: 발목 각도 보정해 발바닥이 땅과 나란히 */
+ const fw=40+(up?up.foot*1.3:0);
+ ctx.save();ctx.translate(fx,fy);ctx.rotate(-shinAng*0.35);
+ if(up&&up.foot>=5){box3d(ctx,-fw/2,-13,fw+10,15,"#3a3a40");
+  ctx.fillStyle="#1c1c20";for(let i=0;i<5;i++){ctx.beginPath();
+   ctx.arc(-fw/2+8+i*11,-5,4,0,7);ctx.fill();}}
+ else{box3d(ctx,-fw/2,-13,fw,14,ch.c2);
+  ctx.fillStyle="rgba(0,0,0,.4)";ctx.fillRect(fw/2-8,-13,8,14);} /* 발끝 */
+ ctx.restore();
+ return{x:fx,y:fy};}
+function drawTracks(ctx,ch,f,pose,hipY){
+ /* 차량형: 바퀴·궤도 회전 + 몸체 흔들림 */
+ const rot=f.x/15;
+ for(const s of[-1,1]){const cx=s*34,cy=-16+(s>0?0:-3),dep=s>0?1:0.72;
+  ctx.fillStyle=`rgba(0,0,0,${s>0?0.4:0.25})`;ctx.beginPath();
+  ctx.ellipse(cx,3,46,7,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle=shade("#33363c",dep);rr(ctx,-48,-17,96,32,16);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=2;ctx.stroke();
+  /* 궤도 마디가 이동 거리만큼 흐름 */
+  ctx.fillStyle=shade("#565b63",dep);
+  const off=((f.x*1.4)%16+16)%16;
+  for(let i=-3;i<4;i++)ctx.fillRect(i*16+off-48,-17,7,32);
+  [-30,0,30].forEach(wx=>{ctx.save();ctx.translate(wx,0);ctx.rotate(rot);
+   ctx.fillStyle=shade(ch.c2,dep);ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();
+   ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(10,0);ctx.moveTo(0,-10);ctx.lineTo(0,10);ctx.stroke();
+   ctx.restore();jointBolt(ctx,wx,0,5,dep);});
+  ctx.restore();}}
+const TORSO_CACHE={};
+function torsoCanvas(ch,im,cx,cw,chh,dw,dh){
+ const key=ch.id+"_"+Math.round(dw)+"x"+dh;
+ if(TORSO_CACHE[key])return TORSO_CACHE[key];
+ const c=document.createElement("canvas");c.width=Math.round(dw);c.height=dh;
+ const g=c.getContext("2d"),W=im.naturalWidth,H=im.naturalHeight;
+ g.drawImage(im,(cx-cw/2)*W,0,cw*W,chh*H,0,0,dw,dh);
+ /* 가장자리 페더링: 잘린 사각형 티 제거 */
+ g.globalCompositeOperation="destination-in";
+ const gr=g.createRadialGradient(dw/2,dh*0.46,dh*0.18,dw/2,dh*0.5,dh*0.72);
+ gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(0.78,"rgba(0,0,0,1)");
+ gr.addColorStop(1,"rgba(0,0,0,0)");
+ g.fillStyle=gr;g.fillRect(0,0,dw,dh);
+ TORSO_CACHE[key]=c;return c;}
+function drawPuppet(f,gy){
+ const ch=f.ch,up=f.up||{hand:0,foot:0,torso:0,head:0,atk:0,def:0};
+ const pose=poseOf(f);
+ const sc=1.08*(ch.big||1)*(1+up.torso*0.012);
+ const im=SPRITES[ch.id];
+ const vehicle=["crane","excavator"].includes(ch.shape)||ch.id==="tank";
+ ctx.save();ctx.translate(f.x,gy+f.y);ctx.scale(f.dir*sc,sc);
+ /* 몸통 그림자 */
+ ctx.fillStyle="rgba(0,0,0,.42)";ctx.beginPath();
+ ctx.ellipse(0,4,62-pose.bob*1.2,11,0,0,7);ctx.fill();
+ const hipY=(vehicle?-60:-84)-pose.bob,shY=(vehicle?-138:-168)-pose.bob;
+ const twistX=pose.twist*11;
+ /* 먼 쪽 다리·팔 (어둡고 작게 = 입체감) */
+ if(vehicle)drawTracks(ctx,ch,f,pose,hipY);
+ else drawLegP(ctx,ch,-15,hipY,pose.legF,pose.kneeF,0.66,up,0);
+ drawArmP(ctx,ch,-58+twistX*0.5,shY+8,pose.sh2,pose.el2,0.66,null,up,false,false);
+ /* 몸통·머리: 승인 시안 이미지 중앙부 (팔·다리는 관절로 따로 그림) */
+ ctx.save();ctx.translate(0,hipY);ctx.rotate(pose.lean);
+ ctx.scale(1-Math.abs(pose.twist)*0.10,1);ctx.translate(twistX*0.35,0);
+ if(f.flash>0.25)ctx.filter="brightness("+(1+f.flash*1.1)+")";
+ if(f.slowT>0)ctx.filter=(ctx.filter==="none"?"":ctx.filter+" ")+"hue-rotate(160deg) saturate(1.4)";
+ if(im&&im.complete&&im.naturalWidth){
+  const W=im.naturalWidth,H=im.naturalHeight;
+  let cx=0.5,cw=0.42,chh=0.60;
+  if(ch.shape==="crane"){cx=0.63;cw=0.52;chh=0.80;}
+  else if(ch.shape==="excavator"){cx=0.40;cw=0.58;chh=0.78;}
+  else if(ch.shape==="sub"){cx=0.50;cw=0.82;chh=0.74;}
+  else if(["bus","train","firetruck","tank","pilot"].includes(ch.id)){cx=0.50;cw=0.64;chh=0.76;}
+  const dw=Math.min(200,140*cw/0.42),dh=vehicle?138:160;
+  ctx.drawImage(torsoCanvas(ch,im,cx,cw,chh,dw,dh),-dw/2,-dh+8,dw,dh);
+ }else{box3d(ctx,-46,-138,92,132,ch.c1);box3d(ctx,-38,-96,76,34,ch.c2);}
+ ctx.filter="none";
+ /* 골반 장갑: 몸통과 다리 연결부 */
+ box3d(ctx,-30,-14,60,21,shade(ch.c1,0.85));
+ ctx.fillStyle="#7df9ff";ctx.shadowColor="#7df9ff";ctx.shadowBlur=10;
+ ctx.beginPath();ctx.arc(0,-3,6,0,7);ctx.fill();ctx.shadowBlur=0;
+ if(up.def>=5){ctx.strokeStyle="rgba(125,249,255,.5)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,-70,74,82,0,0,7);ctx.stroke();}
+ ctx.restore();
+ /* 가까운 쪽 다리 */
+ if(!vehicle)drawLegP(ctx,ch,15,hipY,pose.legN,pose.kneeN,1.0,up,0);
+ /* 무기 팔 (앞쪽, 밝고 크게) */
+ const weakGlow=B&&f===B.enemy&&!f.armMissing&&f.hp/f.maxHp<=B.player.weakAt;
+ drawArmP(ctx,ch,58+twistX,shY+8,pose.sh,pose.el,1.05,
+   f.armMissing?null:f.arm,up,f.armMissing,weakGlow);
+ if(f.flash>0){ctx.globalCompositeOperation="lighter";
+  ctx.fillStyle=`rgba(255,240,200,${f.flash*0.4})`;
+  ctx.beginPath();ctx.ellipse(0,-120,62,96,0,0,7);ctx.fill();
+  ctx.globalCompositeOperation="source-over";}
+ ctx.restore();
+ return pose;}
+function drawFlyingArms(){
+ if(!B.flyingArms)return;
+ for(const a of B.flyingArms){
+  ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.rot);
+  limbSeg(ctx,-34,0,0,0,25,a.c2,1);jointBolt(ctx,-34,0,12,1);
+  limbSeg(ctx,0,0,30,6,21,a.c1,1);jointBolt(ctx,0,0,10,1);
+  drawWeapon(ctx,a.arm,34,7,1,1.1,0.2,true);
+  ctx.restore();
+  if(Math.random()<0.8)sparks(a.x,a.y,2,"#ffd27d");}}
 /* o:{x,y(발밑),dir,scale,walk(위상),moving,attackT(0~1),hurtT,arm,armMissing,up,flash} */
 function drawRobot(ctx,ch,o){
  const up=o.up||{hand:0,foot:0,torso:0,head:0,atk:0,def:0};
@@ -795,14 +1005,14 @@ let B=null,rafId=0,lastT=0;
 function makeFighter(ch,up,x,dir,hpM,atkM,spdM){const st=statsOf(ch,up);
  return{ch,up,x,y:0,vy:0,dir,vx:0,hp:Math.round(st.hp*hpM),maxHp:Math.round(st.hp*hpM),
   spd:st.spd*spdM,atk:st.atk*atkM,def:st.def,arm:ch.arm,armMissing:false,
-  walk:0,moving:false,attackT:0,cd:0,hurtT:0,flash:0,burnT:0,special:0,
+  walk:0,walkBlend:0,moving:false,attackT:0,cd:0,hurtT:0,flash:0,burnT:0,special:0,
   weakAt:st.weakAt,specialRate:st.specialRate,ripSpeed:st.ripSpeed,dead:false,slowT:0,stunT:0};}
 function startBattle(stageIdx){const st=STAGES[stageIdx];
  const pch=charById(S.selected),ech=charById(st.char);
  const zero={hand:0,foot:0,torso:0,head:0,atk:0,def:0};
  B={stage:stageIdx,time:0,shake:0,slowmo:0,over:false,particles:[],floaters:[],shots:[],
   piles:Array.from({length:6},()=>({x:60+Math.random()*880,s:0.6+Math.random()*0.9})),
-  kit:{x:150+Math.random()*700,taken:false},overT:0,combo:0,comboT:0,ripped:false,
+  kit:{x:150+Math.random()*700,taken:false},overT:0,flyingArms:[],combo:0,comboT:0,ripped:false,
   player:makeFighter(pch,upsOf(pch.id),240,1,1,1,1),
   enemy:makeFighter(ech,zero,760,-1,st.hpM,st.atkM,st.spdM),
   ai:{t:0,move:0,actT:1.2}};
@@ -873,6 +1083,8 @@ function tryRip(){const p=B.player,e=B.enemy;
  if(e.armMissing||e.hp/e.maxHp>p.weakAt){popup(e.armMissing?"이미 뜯었다!":"아직 약해지지 않았다!");return;}
  if(Math.abs(e.x-p.x)>200){popup("더 가까이 가라!");return;}
  const taken=e.arm;e.armMissing=true;B.ripped=true;B.slowmo=0.55;B.shake=16;
+ e.hurtT=1;e.vx-=p.dir*190;p.attackT=1; /* 뜯기는 팔이 따로 날아감 */
+ B.flyingArms.push({x:e.x+e.dir*52,y:300,vx:(p.x-e.x)/0.42,vy:-280,rot:0,vr:p.dir*14,arm:taken,c1:e.ch.c1,c2:e.ch.c2,t:0});
  sparks(e.x-40,290,60);sRip();vibe([60,40,90]);
  floater(e.x,200,"팔을 뜯었다!","#ffd27d");
  setTimeout(()=>{if(!B)return;p.arm=taken;sEquip();vibe(70);
@@ -900,7 +1112,7 @@ function stepFighter(f,inp,foe,dt){if(f.dead)return;
  f.slowT=Math.max(0,f.slowT-dt);f.stunT=Math.max(0,f.stunT-dt);
  if(f.stunT>0)inp={move:0,attack:false,special:false,rip:false,repair:false,over:false};
  f.cd-=dt;f.hurtT=Math.max(0,f.hurtT-dt*2.4);f.flash=Math.max(0,f.flash-dt*5);
- f.attackT=Math.max(0,f.attackT-dt*3.2);
+ f.attackT=Math.max(0,f.attackT-dt*((armById(f.arm).cd<0.4)?2.7:1.85)); /* 젖힘→휘두름→복귀가 보이게 */
  if(f.burnT>0){f.burnT-=dt;f.hp-=4*dt;if(Math.random()<0.3)sparks(f.x,300,2,"#ff7a2f");}
  const prevX=f.x;
  f.x+=inp.move*f.spd*(f.slowT>0?0.45:1)*dt+f.vx*dt;f.vx*=Math.pow(0.0018,dt);
@@ -910,7 +1122,8 @@ function stepFighter(f,inp,foe,dt){if(f.dead)return;
    if(Math.abs(foe.x-f.x)<170&&f===B.enemy)damage(f,foe,13,300);}}
  const moved=Math.abs(f.x-prevX);
  f.moving=moved>0.4&&f.y===0;
- if(f.moving)f.walk+=moved/26; /* 걷기 위상 = 이동 거리 (발 안 미끄러짐) */
+ if(f.moving)f.walk+=moved/34; /* 걷기 위상 = 이동 거리 (발 안 미끄러짐) */
+ f.walkBlend+=((f.moving?1:0)-f.walkBlend)*Math.min(1,dt*9); /* 출발·정지 부드럽게 */
  if(inp.move!==0)f.dir=inp.move;
  if(inp.attack)tryAttack(f,foe);
  if(inp.special)trySpecial(f,foe);}
@@ -937,7 +1150,7 @@ $("btnNext").onclick=()=>startBattle(Math.min(B.stage+1,11));
 $("btnRetry").onclick=()=>startBattle(B.stage);
 $("btnGarage2").onclick=()=>{stopBattle();show("garageScreen");};
 function loop(now){if(!B)return;rafId=requestAnimationFrame(loop);
- let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ let dt=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
  if(B.slowmo>0){B.slowmo-=dt;dt*=0.3;}
  B.time+=dt;B.shake=Math.max(0,B.shake-dt*34);B.overT=Math.max(0,B.overT-dt);
  B.comboT-=dt;if(B.comboT<=0)B.combo=0;
@@ -975,6 +1188,7 @@ function loop(now){if(!B)return;rafId=requestAnimationFrame(loop);
   return s.x>-60&&s.x<1060&&s.t<3;});
  B.particles=B.particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;return p.life>0;});
  B.floaters=B.floaters.filter(f=>{f.life-=dt;f.y-=44*dt;return f.life>0;});
+ if(B.flyingArms)B.flyingArms=B.flyingArms.filter(a=>{a.t+=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=900*dt;a.rot+=a.vr*dt;return a.t<0.46;});
  if(!B.over){if(B.enemy.hp<=0){B.enemy.dead=true;B.shake=18;
    sparks(B.enemy.x,300,80);endBattle(true);}
   else if(B.player.hp<=0){B.player.dead=true;endBattle(false);}}
@@ -1011,49 +1225,20 @@ function drawBattle(){const W=cv.width,H=cv.height;
   ctx.fillRect(B.kit.x-9,424+bob,18,6);}
  /* 로봇 */
  const gy=452;
- const drawF=f=>{const im=SPRITES[f.ch.id];
-  if(!im||!im.complete||!im.naturalWidth){
-   drawRobot(ctx,f.ch,{x:f.x,y:gy+f.y,dir:f.dir,scale:1.34,walk:f.walk,
-    moving:f.moving,attackT:f.attackT,hurtT:f.hurtT,arm:f.arm,armMissing:f.armMissing,
-    up:f.up,flash:f.flash});return;}
-  const atk=f.attackT>0?Math.sin((1-f.attackT)*Math.PI):0;
-  const bob=f.moving?Math.abs(Math.sin(f.walk))*7:Math.sin(B.time*2.4+(f===B.enemy?2:0))*2.5;
-  let h=208*(f.ch.big||1)*(1+f.up.torso*0.012),w=h*im.naturalWidth/im.naturalHeight;
-  if(w>320){h*=320/w;w=320;}
-  /* 그림자 */
-  ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();
-  ctx.ellipse(f.x,gy+6,w*0.36,11,0,0,7);ctx.fill();
-  ctx.save();
-  ctx.translate(f.x+f.dir*atk*30-f.dir*f.hurtT*18,gy+f.y-bob);
-  ctx.rotate(f.dir*(f.moving?0.045:0.015)+f.dir*atk*0.10-f.dir*f.hurtT*0.09);
-  ctx.scale(f.dir,1);
-  if(f.flash>0.25)ctx.filter="brightness("+(1+f.flash*1.1)+")";
-  if(f.slowT>0)ctx.filter=(ctx.filter==="none"?"":ctx.filter+" ")+"hue-rotate(160deg) saturate(1.4)";
-  ctx.drawImage(im,-w/2,-h,w,h);
-  ctx.filter="none";
-  /* 뜯어 붙인 무기는 앞에 크게 표시 (기본 무기와 다를 때) */
-  if(!f.armMissing&&f.arm!==f.ch.arm)
-   drawWeapon(ctx,f.arm,w*0.30,-h*0.58,1,1.25,-atk*0.9,false);
-  ctx.restore();
-  /* 팔 없음: 전선·스파크 */
-  if(f.armMissing){const sx=f.x+f.dir*w*0.30,sy=gy+f.y-bob-h*0.62;
-   ctx.strokeStyle="#e8b13a";ctx.lineWidth=3;
-   for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(sx,sy);
-    ctx.quadraticCurveTo(sx+f.dir*(12+i*5),sy+16+Math.sin(B.time*14+i)*5,
-     sx+f.dir*(20+i*6),sy+30);ctx.stroke();}
-   if(Math.random()<0.6){ctx.fillStyle="#ffd27d";ctx.beginPath();
-    ctx.arc(sx+(Math.random()-0.5)*26,sy+Math.random()*24,3,0,7);ctx.fill();}}
+ const drawF=f=>{
+  const h=222*(f.ch.big||1),w=150*(f.ch.big||1);
+  drawPuppet(f,gy);
   /* 약점(뜯을 수 있음) 표시 */
   if(f===B.enemy&&!f.armMissing&&f.hp/f.maxHp<=B.player.weakAt){
    const pulse=1+Math.sin(B.time*10)*0.08;
    ctx.strokeStyle="rgba(255,210,125,.95)";ctx.lineWidth=4;
    ctx.shadowColor="#ffd27d";ctx.shadowBlur=16;
-   ctx.beginPath();ctx.ellipse(f.x,gy-h*0.52,w*0.42*pulse,h*0.52*pulse,0,0,7);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(f.x,gy-h*0.52,w*0.52*pulse,h*0.52*pulse,0,0,7);ctx.stroke();
    ctx.shadowBlur=0;ctx.fillStyle="#ffd27d";ctx.font="900 19px sans-serif";
    ctx.textAlign="center";ctx.fillText("팔 뜯기!",f.x,gy-h-14);}
   if(f.stunT>0){ctx.fillStyle="#ffe97d";ctx.font="900 20px sans-serif";
    ctx.textAlign="center";ctx.fillText("✦ ✦ ✦",f.x,gy-h-12);}};
- drawF(B.enemy);drawF(B.player);
+ drawF(B.enemy);drawF(B.player);drawFlyingArms();
  if(B.overT>0){ctx.strokeStyle="rgba(255,92,92,.7)";ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(B.player.x,gy-90,64,96,0,0,7);ctx.stroke();}
  /* 포탄·파편·숫자 */
@@ -1098,7 +1283,7 @@ function drawBattle(){const W=cv.width,H=cv.height;
   ctx.fillStyle="#ffb84d";ctx.fillText(B.combo+" 콤보",982,60);}}
 /* 테스트·확장용 공개 인터페이스 */
 window.__game={get B(){return B;},get S(){return S;},startBattle,show,tryRip,
- CHARS,ARMS,STAGES,PARTS,GRADES,save,LocalInput,RemoteInput};
+ CHARS,ARMS,STAGES,PARTS,GRADES,save,LocalInput,RemoteInput,poseOf,drawPuppet};
 refreshTop();drawMenu();
 </script>
 </body>
