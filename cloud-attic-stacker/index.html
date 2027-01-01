@@ -20,6 +20,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #goalBar{position:absolute;top:34px;left:12px;right:12px;height:7px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;pointer-events:none;z-index:3}
 #goalFill{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff8fab);border-radius:99px;transition:width .35s}
 #missionBar{position:absolute;top:45px;left:50%;transform:translateX(-50%);width:max-content;max-width:97%;background:rgba(10,14,38,.45);border-radius:999px;padding:2px 10px;text-align:center;font-size:11.5px;font-weight:700;color:#ffe9a8;text-shadow:0 1px 4px rgba(0,0,0,.75);pointer-events:none;z-index:3;}
+#balanceBar{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(62%,340px);height:16px;z-index:3;pointer-events:none}
+#balanceBar[hidden]{display:none}
+#balanceTrack{position:absolute;left:0;right:0;top:5px;height:8px;border-radius:99px;border:1px solid rgba(255,255,255,.55);background:linear-gradient(90deg,#ef476f 0%,#ffb703 22%,#95d5b2 42%,#95d5b2 58%,#ffb703 78%,#ef476f 100%);box-shadow:0 1px 5px rgba(0,0,0,.5)}
+#balanceNeedle{position:absolute;top:0;width:4px;height:16px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 1px 5px rgba(0,0,0,.6);left:50%}
+#balanceLabel{position:absolute;left:-54px;top:-1px;font-size:11.5px;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.8);white-space:nowrap}
 #msg{position:absolute;bottom:72px;left:0;right:0;text-align:center;font-size:15px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.7);pointer-events:none;min-height:20px;z-index:3}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;background:rgba(8,10,30,.45);backdrop-filter:blur(2px);text-align:center;padding:18px;z-index:5;overflow-y:auto}
 .overlay[hidden]{display:none}
@@ -63,6 +68,7 @@ h1{font-size:clamp(30px,8vw,44px);line-height:1.15;text-shadow:0 3px 0 rgba(0,0,
 </div>
 <div id="goalBar"><div id="goalFill"></div></div>
 <div id="missionBar"></div>
+<div id="balanceBar" hidden><span id="balanceLabel">⚖️ 균형</span><div id="balanceTrack"></div><div id="balanceNeedle"></div></div>
 <div id="msg"></div>
 <button id="dropBtn" hidden>떨어뜨리기 ⬇</button>
 
@@ -71,7 +77,7 @@ h1{font-size:clamp(30px,8vw,44px);line-height:1.15;text-shadow:0 3px 0 rgba(0,0,
   <h1>구름 위<br>다락 쌓기</h1>
   <p class="sub">층이 오를수록 비행선은 빨라지고 방은 좁아지며 바람이 거세져요!<br>
   💣폭탄방은 <b>일부러 빗나가게</b> · 🧲자석방 다음 방은 자동 착지 · 🧊얼음방은 미끄러져요 · ⭐황금방 동전 3배<br>
-  완벽 착지를 이어 <b>콤보</b>를 쌓고 하늘마다 <b>미션</b>을 깨세요.</p>
+  완벽 착지를 이어 <b>콤보</b>를 쌓고 하늘마다 <b>미션</b>을 깨세요.<br>⚖️ 한쪽으로만 비뚤게 쌓으면 무게중심이 쏠려 <b>탑이 무너져요!</b> 반대쪽에 얹어 균형을 맞추세요.</p>
   <div class="stageRow" id="stageRow"></div>
   <p class="small" id="missionTx"></p>
   <button class="btn" id="startBtn">쌓기 시작 ▶</button>
@@ -99,7 +105,7 @@ h1{font-size:clamp(30px,8vw,44px);line-height:1.15;text-shadow:0 3px 0 rgba(0,0,
 
 <div class="overlay" id="failOv" hidden>
   <div style="font-size:48px">💨🏠</div>
-  <h1>다락이 날아갔어요</h1>
+  <h1 id="failTitle">다락이 날아갔어요</h1>
   <p class="sub" id="failTx"></p>
   <button class="btn" id="retryBtn">다시 쌓기 ↻</button>
   <button class="btn ghost" id="failHomeBtn">처음으로</button>
@@ -113,11 +119,11 @@ const W=720;let H=1080;
 const $=id=>document.getElementById(id);
 /* ---------- data tables (expandable) ---------- */
 const STAGES=[
- {name:'새벽 구름',goal:8, speed:168,wind:10, sky:['#2b3a67','#7f9fd4','#f6c9a0'],cloud:'#ffffff',star:.25},
- {name:'노을 언덕',goal:10,speed:208,wind:34, sky:['#3a2b5c','#b56576','#f4a261'],cloud:'#ffe3d3',star:.4},
- {name:'별밤 하늘',goal:12,speed:242,wind:62, sky:['#0b1026','#1d2a52','#3a4a7a'],cloud:'#cfd8ff',star:1},
- {name:'비구름 골목',goal:14,speed:278,wind:92,sky:['#16202e','#2e4257','#58748c'],cloud:'#b9c9d6',star:.15,rain:true},
- {name:'오로라 꼭대기',goal:16,speed:315,wind:128,sky:['#071a24','#0f3a3a','#1d6a5a'],cloud:'#d8fff2',star:1,aurora:true},
+ {name:'새벽 구름',goal:8, speed:188,wind:11, sky:['#2b3a67','#7f9fd4','#f6c9a0'],cloud:'#ffffff',star:.25},
+ {name:'노을 언덕',goal:10,speed:233,wind:38, sky:['#3a2b5c','#b56576','#f4a261'],cloud:'#ffe3d3',star:.4},
+ {name:'별밤 하늘',goal:12,speed:271,wind:69, sky:['#0b1026','#1d2a52','#3a4a7a'],cloud:'#cfd8ff',star:1},
+ {name:'비구름 골목',goal:14,speed:311,wind:103,sky:['#16202e','#2e4257','#58748c'],cloud:'#b9c9d6',star:.15,rain:true},
+ {name:'오로라 꼭대기',goal:16,speed:353,wind:143,sky:['#071a24','#0f3a3a','#1d6a5a'],cloud:'#d8fff2',star:1,aurora:true},
 ];
 const ROOMS=[
  {name:'찻잔방',icon:'☕',wall:'#f4a261',roof:'#9d4edd'},
@@ -178,6 +184,7 @@ let stageIdx=0,blocks=[],falling=null,crane=null,lives=3,coinsRun=0,score=0,comb
 let camY=0,sway=0,swayV=0,lean=0,shake=0,time=0,windNow=0,windT=0,particles=[],floaters=[];
 let cat={x:0,dir:1,walk:0,jump:0,wave:0,y:0};
 let stats=null,magnetNext=false,guardLeft=0,zoomPulse=0,flash=0,recoil=null,slideAnim=null,forcedSpecial=null;
+let balanceShock=0,collapseAnim=null,creakT=0,catFallV=0,floorsAtCollapse=0;
 let stars=[];for(let i=0;i<130;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,tw:Math.random()*6.28});
 let clouds=[];for(let i=0;i<16;i++)clouds.push({x:Math.random()*W,y:Math.random()*H,s:.5+Math.random()*1.1,v:4+Math.random()*9});
 const baseW=()=>300+save.up.base*36;
@@ -186,6 +193,42 @@ const maxLives=()=>3+save.up.cushion;
 function topBlock(){return blocks.length?blocks[blocks.length-1]:null;}
 function topY(){return baseTopY()-blocks.length*BH;}
 function topCenterX(){const t=topBlock();return t?t.x+t.w/2:W/2;}
+/* ---------- balance physics ---------- */
+function comOffset(){ // weighted centre of mass vs base centre (upper floors weigh more)
+  if(mode==='collapse'&&collapseAnim)return collapseAnim.dir*supportLimit()*1.12;
+  if(!blocks.length)return balanceShock;
+  let num=0,den=0;
+  blocks.forEach((b,i)=>{const wgt=1+i*.35;num+=(b.x+b.w/2-W/2)*wgt;den+=wgt;});
+  return num/den+balanceShock;
+}
+function supportLimit(){ // effective half-width of support; narrows as tower grows
+  return Math.max(52,baseW()/2-blocks.length*3.5-stageIdx*4);
+}
+function balanceRatio(){return comOffset()/supportLimit();} // |ratio|>=1 -> collapse
+function checkBalance(){
+  if(mode!=='play')return false;
+  const r=balanceRatio();
+  if(Math.abs(r)>=1){startCollapse(r>0?1:-1);return true;}
+  return false;
+}
+function startCollapse(dir){
+  mode='collapse';floorsAtCollapse=blocks.length;
+  collapseAnim={t:0,dir,phase:'creak',debris:null};
+  crane=null;falling=null;$('dropBtn').hidden=true;
+  msg('⚖️ 균형이 무너졌어요!!');buzz([60,40,60,40,120]);
+  beep(220,.7,'sawtooth',.12,55);cat.wave=3;
+  updateHud();
+}
+function beginDebris(){
+  const dir=collapseAnim.dir,n=blocks.length;
+  collapseAnim.phase='fall';
+  collapseAnim.debris=blocks.map((b,i)=>({x:b.x,y:baseTopY()-(i+1)*BH,w:b.w,room:b.room,type:b.type,
+    rot:0,vr:dir*(.5+i*.16),vx:dir*(50+i*26),vy:-30,delay:(n-1-i)*.07}));
+  blocks=[];shake=20;flash=.35;sBoom();buzz([90,50,140]);
+  burst(W/2+dir*90,baseTopY()+30,42,'#ffffff',420,true);
+  burst(W/2,baseTopY()-40,26,'#ffd166',380);
+  catFallV=-300;
+}
 function freshStats(){return{perfects:0,maxCombo:0,misses:0,golds:0,bombsSeen:0,bombsLanded:0,bombsAvoided:0,magnets:0};}
 stats=freshStats();
 function rollSpecial(){
@@ -198,28 +241,28 @@ function rollSpecial(){
 function newCrane(){
   const st=STAGES[stageIdx],floor=blocks.length;
   const type=rollSpecial();
-  let w=Math.max(122,238-floor*5.5-stageIdx*4-Math.random()*22);
+  let w=Math.max(118,238-floor*6.2-stageIdx*4.5-Math.random()*22);
   if(type==='narrow')w=104+Math.random()*14;
   if(type==='wide')w=Math.min(310,w+72);
   const room=Object.assign({},ROOMS[Math.floor(Math.random()*ROOMS.length)]);
   if(type!=='normal'){room.wall=SPECIALS[type].wall;room.roof=SPECIALS[type].roof;room.icon=SPECIALS[type].icon;}
   if(type==='bomb')stats.bombsSeen++;
-  crane={x:W/2,dir:Math.random()<.5?-1:1,speed:st.speed+floor*10+stageIdx*6,room,w,type,
-    swing:Math.random()*6.28,swingAmp:Math.min(34,5+floor*1.6+stageIdx*2.5),swingFreq:1.9+floor*.07+stageIdx*.15,cool:0};
+  crane={x:W/2,dir:Math.random()<.5?-1:1,speed:st.speed+floor*11+stageIdx*7,room,w,type,
+    swing:Math.random()*6.28,swingAmp:Math.min(38,6+floor*1.8+stageIdx*2.8),swingFreq:2.05+floor*.08+stageIdx*.17,cool:0};
   if(type!=='normal')msg(SPECIALS[type].icon+' '+SPECIALS[type].label);
   updateHud();
 }
 function craneDropX(){return crane?crane.x+Math.sin(crane.swing)*crane.swingAmp:0;}
 function startStage(idx){
   stageIdx=idx;blocks=[];falling=null;lives=maxLives();coinsRun=0;score=0;combo=0;
-  sway=0;swayV=0;lean=0;camY=0;particles=[];floaters=[];stats=freshStats();
+  sway=0;swayV=0;lean=0;balanceShock=0;collapseAnim=null;creakT=0;camY=0;particles=[];floaters=[];stats=freshStats();
   magnetNext=false;guardLeft=save.up.comboGuard;zoomPulse=0;flash=0;recoil=null;slideAnim=null;
   windNow=0;windT=.4;newCrane();mode='play';
-  $('titleOv').hidden=true;$('clearOv').hidden=true;$('failOv').hidden=true;$('shopOv').hidden=true;$('dropBtn').hidden=false;
+  $('titleOv').hidden=true;$('clearOv').hidden=true;$('failOv').hidden=true;$('shopOv').hidden=true;$('dropBtn').hidden=false;$('balanceBar').hidden=false;
   msg(STAGES[idx].name+' · '+STAGES[idx].goal+'층까지! 미션을 확인하세요');
   updateHud();
 }
-function toTitle(){mode='title';falling=null;$('dropBtn').hidden=true;$('clearOv').hidden=true;$('failOv').hidden=true;$('shopOv').hidden=true;$('titleOv').hidden=false;
+function toTitle(){mode='title';falling=null;collapseAnim=null;balanceShock=0;$('dropBtn').hidden=true;$('balanceBar').hidden=true;$('clearOv').hidden=true;$('failOv').hidden=true;$('shopOv').hidden=true;$('titleOv').hidden=false;
   renderStages();updateHud();$('hudFloor').textContent='목표 층수까지 쌓기';$('goalFill').style.width='0';$('missionBar').textContent='';}
 function msg(t){$('msg').textContent=t;}
 function missionProgress(m){
@@ -233,7 +276,7 @@ function missionProgress(m){
 function missionDone(m){return missionProgress(m)>=m.target;}
 function updateHud(){
   const st=STAGES[stageIdx];
-  $('hudFloor').textContent=blocks.length+'/'+st.goal+'층';
+  $('hudFloor').textContent=(mode==='collapse'?floorsAtCollapse:blocks.length)+'/'+st.goal+'층';
   const wa=Math.abs(windNow);
   $('hudWind').textContent=wa<12?'💨 잔잔':('💨 '+(windNow>0?'→':'←').repeat(wa>95?3:wa>50?2:1)+' '+Math.round(wa));
   $('hudCombo').hidden=combo<2;
@@ -247,6 +290,11 @@ function updateHud(){
   $('shopCoin').textContent=save.coins;$('shopCoin2').textContent=save.coins;
   $('shopGem').textContent=save.gems;$('shopGem2').textContent=save.gems;
   $('bestTx').textContent=(save.best?'최고 기록: '+save.best+'층':'')+(save.bestScore?' · 최고 점수 '+save.bestScore.toLocaleString():'');
+  const br=balanceRatio(),needle=$('balanceNeedle');
+  if(needle)needle.style.left=(50+Math.max(-1.15,Math.min(1.15,br))/1.15*50)+'%';
+  const bl=$('balanceLabel');
+  if(bl){bl.textContent=Math.abs(br)>.85?'⚖️위험!':Math.abs(br)>.65?'기울어요':'⚖️ 균형';
+    bl.style.color=Math.abs(br)>.85?'#ff8f8f':Math.abs(br)>.65?'#ffd166':'#fff';}
   if(mode==='play')$('missionBar').textContent='🎯 '+MISSIONS[stageIdx].map(m=>(missionDone(m)?'✅':'⬜')+m.label).join(' · ');
   $('missionTx').textContent='🎯 '+st.name+' 미션: '+MISSIONS[stageIdx].map(m=>m.label+' (🪙'+m.coins+' 💎'+m.gems+')').join(' · ');
 }
@@ -293,11 +341,13 @@ function landCheck(){
     falling=null;stats.bombsLanded++;sBoom();shake=22;buzz([80,40,120]);flash=.5;
     burst(f.x+f.w/2,topY(),46,'#ff8500',460);burst(f.x+f.w/2,topY(),30,'#555',340,true);
     const lost=blocks.pop();
-    lean+= (off>0?1:-1)*.03;swayV+=(off>0?1:-1)*.12;breakCombo('💥 폭탄 폭발!');
+    balanceShock+=(off!==0?Math.sign(off):(Math.random()<.5?-1:1))*30;breakCombo('💥 폭탄 폭발!');
     score=Math.max(0,score-150);
     floater(W/2,topY()-80,lost?'💥 아래층이 날아갔어요! -150점':'💥 폭발!','#ff6b6b',true);
     msg('폭탄방을 얹으면 안 돼요! 다음엔 일부러 빗나가게 하세요');
     cat.jump=1.2;updateHud();
+    updateHud();
+    if(checkBalance())return;
     setTimeout(()=>{if(mode==='play')newCrane();},700);
     return;
   }
@@ -306,7 +356,7 @@ function landCheck(){
   const block={x:f.x,w:f.w,room:f.room,type:f.type,squash:1};
   blocks.push(block);falling=null;sThud();
   shake=Math.min(8,2+Math.abs(off)*.06);
-  swayV+=off*.0005;lean+=off*.00085;
+  
   burst(f.x+f.w/2,topY()+BH,perfect?24:10,'#ffffff',perfect?330:210,true); // cloud dust
   burst(f.x+f.w/2,topY()+BH,perfect?22:8,perfect?'#ffd166':'#ffe9a8',perfect?360:220);
   let coinGain=2,scoreGain=100;
@@ -314,15 +364,14 @@ function landCheck(){
   if(f.type==='magnet'){magnetNext=true;stats.magnets++;floater(f.x+f.w/2,topY()-64,'🧲 다음 방 자동 착지!','#ff8fab',true);}
   if(f.type==='ice'){
     const dir=off!==0?Math.sign(off):(Math.random()<.5?-1:1);
-    slideAnim={block,from:block.x,to:block.x+dir*30,t:0};
-    lean+=dir*.022;floater(f.x+f.w/2,topY()-64,'🧊 미끄러진다!','#a8dadc',true);buzz([20,30,20]);
+    slideAnim={block,from:block.x,to:block.x+dir*34,t:0};floater(f.x+f.w/2,topY()-64,'🧊 미끄러진다!','#a8dadc',true);buzz([20,30,20]);
   }
   if(perfect){
     combo++;stats.perfects++;stats.maxCombo=Math.max(stats.maxCombo,combo);
     const mult=Math.max(1,combo);
     coinGain=(5+combo*2)*(f.type==='gold'?3:1);
     scoreGain=150*mult+(f.type==='gold'?200:0);
-    lean*=.5;flash=Math.min(.55,.22+combo*.05);zoomPulse=Math.min(.05,.02+combo*.006);
+    balanceShock*=.35;flash=Math.min(.55,.22+combo*.05);zoomPulse=Math.min(.05,.02+combo*.006);
     sPerfect(combo);sCoin();buzz(combo>=3?[25,30,25,30,50]:35);
     cat.jump=1;cat.wave=1.6;
     floater(f.x+f.w/2,topY()-30,(combo>=2?'🔥 콤보 ×'+combo+' ':'완벽! ')+'+'+scoreGain+'점 🪙'+coinGain,'#ffd166',combo>=2);
@@ -331,12 +380,16 @@ function landCheck(){
   }else{
     breakCombo('완벽이 아니에요.');
     floater(f.x+f.w/2,topY()-24,'+'+scoreGain+'점 🪙'+coinGain,'#fff');
-    if(f.type==='normal')msg(blocks.length+'층! '+(STAGES[stageIdx].goal-blocks.length)+'층 남았어요'+(Math.abs(lean)>.04?' ⚠️ 탑이 기울어요!':''));
+    if(f.type==='normal')msg(blocks.length+'층! '+(STAGES[stageIdx].goal-blocks.length)+'층 남았어요');
   }
   score+=scoreGain;coinsRun+=coinGain;save.coins+=coinGain;
   if(blocks.length>save.best)save.best=blocks.length;
   if(score>save.bestScore)save.bestScore=score;
   persist();updateHud();
+  const brNow=balanceRatio();
+  if(Math.abs(brNow)>.85)msg('⚠️ 곧 무너져요! 반대쪽에 얹어 균형을 되돌리세요!');
+  else if(Math.abs(brNow)>.65)msg('⚖️ 탑이 '+(brNow>0?'오른쪽':'왼쪽')+'으로 기울어요! 반대쪽에 얹으세요');
+  if(checkBalance())return;
   if(blocks.length>=STAGES[stageIdx].goal){clearStage();return;}
   newCrane();crane.cool=.22;
 }
@@ -358,9 +411,11 @@ function clearStage(){
   setTimeout(()=>{if(mode==='clear')$('clearOv').hidden=false;},900);
   updateHud();
 }
-function fail(){
-  mode='fail';$('dropBtn').hidden=true;$('missionBar').textContent='';
-  $('failTx').innerHTML=blocks.length+'층까지 쌓았어요. 목표는 '+STAGES[stageIdx].goal+'층!<br>점수 <b>'+score.toLocaleString()+'</b> · 최대 콤보 ×'+Math.max(1,stats.maxCombo)+' · 완벽 '+stats.perfects+'회<br>모은 동전 🪙'+coinsRun+'은 그대로 가져가요.';
+function fail(reason){
+  mode='fail';$('dropBtn').hidden=true;$('missionBar').textContent='';$('balanceBar').hidden=true;
+  const floors=reason==='balance'?floorsAtCollapse:blocks.length;
+  $('failTitle').textContent=reason==='balance'?'균형이 무너졌어요!':'다락이 날아갔어요';
+  $('failTx').innerHTML=(reason==='balance'?'⚖️ 무게중심이 받침을 벗어나 탑이 무너졌어요.<br>반대쪽에 얹어 균형을 맞추면 오래 버틸 수 있어요.<br>':'')+floors+'층까지 쌓았어요. 목표는 '+STAGES[stageIdx].goal+'층!<br>점수 <b>'+score.toLocaleString()+'</b> · 최대 콤보 ×'+Math.max(1,stats.maxCombo)+' · 완벽 '+stats.perfects+'회<br>모은 동전 🪙'+coinsRun+'은 그대로 가져가요.';
   $('failOv').hidden=false;updateHud();
 }
 /* ---------- update ---------- */
@@ -371,19 +426,36 @@ function update(dt){
   particles=particles.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.puff)p.r+=dt*16;return p.t<p.life;});
   floaters=floaters.filter(f=>{f.t+=dt;f.y-=48*dt;return f.t<1.5;});
   shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*1.8);zoomPulse=Math.max(0,zoomPulse-dt*.09);
-  const warn=Math.abs(lean)>.04;
-  const swayTarget=lean+(warn?Math.sin(time*7)*.012:0);
+  balanceShock*=Math.exp(-dt*.05);
+  const br=balanceRatio();lean=Math.max(-1.3,Math.min(1.3,br))*.085;
+  const warn=Math.abs(br)>.65&&(mode==='play'||mode==='collapse');
+  let swayTarget=lean+(warn?Math.sin(time*7)*.014*Math.abs(br):0);
+  if(mode==='collapse'&&collapseAnim&&collapseAnim.phase==='creak')
+    swayTarget=collapseAnim.dir*(.085+collapseAnim.t*.16)+Math.sin(time*22)*.012;
   swayV+=((swayTarget-sway)*9-swayV*1.7)*dt;sway+=swayV*dt;
+  if(warn&&mode==='play'){creakT-=dt;if(creakT<=0){creakT=.75;beep(140+Math.abs(br)*90,.16,'sawtooth',.045,90);}}
+  if(mode==='collapse'&&collapseAnim){
+    collapseAnim.t+=dt;
+    if(collapseAnim.phase==='creak'&&collapseAnim.t>=.55)beginDebris();
+    else if(collapseAnim.phase==='fall'){
+      collapseAnim.debris.forEach(d=>{const lt=collapseAnim.t-.55-d.delay;if(lt<=0)return;
+        d.vy+=950*dt;d.x+=d.vx*dt*Math.min(1,lt*2.2);d.y+=d.vy*dt;d.rot+=d.vr*dt;});
+      catFallV+=720*dt;cat.y+=catFallV*dt;cat.x+=collapseAnim.dir*95*dt;
+      if(collapseAnim.t>=2.15){const ca=collapseAnim;collapseAnim=null;fail('balance');}
+    }
+  }
   blocks.forEach(b=>b.squash=Math.max(0,b.squash-dt*4));
   if(slideAnim){slideAnim.t+=dt*2.6;const k=Math.min(1,slideAnim.t),e=1-Math.pow(1-k,3);
     slideAnim.block.x=slideAnim.from+(slideAnim.to-slideAnim.from)*e;
-    if(k>=1)slideAnim=null;}
+    if(k>=1){slideAnim=null;updateHud();checkBalance();}}
   if(recoil){recoil.t+=dt;if(recoil.t>.7)recoil=null;}
   const t=topBlock(),catMin=t?t.x+26:W/2-baseW()/2+30,catMax=t?t.x+t.w-26:W/2+baseW()/2-30;
   cat.walk+=dt*(warn?14:9);cat.x+=cat.dir*(warn?64:42)*dt;
   if(cat.x>catMax){cat.x=catMax;cat.dir=-1;}if(cat.x<catMin){cat.x=catMin;cat.dir=1;}
   cat.jump=Math.max(0,cat.jump-dt*1.8);cat.wave=Math.max(0,cat.wave-dt);
-  cat.y=topY()-Math.sin(Math.min(1,cat.jump)*Math.PI)*34;
+  if(!(mode==='collapse'&&collapseAnim&&collapseAnim.phase==='fall'))
+    cat.y=topY()-Math.sin(Math.min(1,cat.jump)*Math.PI)*34;
+  if(mode==='play'||mode==='collapse')updateHud();
   if(mode!=='play')return;
   const st=STAGES[stageIdx];windT-=dt;
   if(windT<=0){windT=1.8+Math.random()*1.6;
@@ -401,14 +473,14 @@ function update(dt){
     const f=falling;
     f.trail.push({x:f.x,y:f.y});if(f.trail.length>7)f.trail.shift();
     f.vy+=1550*dt;
-    if(!f.magnetSnap)f.vx+=windNow*(1-save.up.shield*.13)*dt*3.0;
+    if(!f.magnetSnap)f.vx+=windNow*(1-save.up.shield*.13)*dt*3.3;
     f.x+=f.vx*dt;f.y+=f.vy*dt;
     if(f.magnetSnap&&Math.random()<.7)particles.push({x:f.x+Math.random()*f.w,y:f.y+BH,vx:0,vy:40,g:0,t:0,life:.4,r:3,color:'#ff8fab'});
     if(f.y+BH>=topY()){f.y=topY()-BH;landCheck();}
   }else if(falling&&falling.dead){
     const f=falling;f.vy+=1300*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;
   }
-  const targetCam=Math.max(0,(H-430)-topY());
+  const targetCam=mode==='collapse'?0:Math.max(0,(H-430)-topY());
   camY+=(targetCam-camY)*Math.min(1,dt*3.2);
 }
 /* ---------- draw ---------- */
@@ -441,7 +513,7 @@ function drawCloud(x,y,s,color,alpha){
   ctx.restore();
 }
 function drawCat(x,y){
-  const warn=Math.abs(lean)>.04&&mode==='play';
+  const warn=Math.abs(balanceRatio())>.65&&(mode==='play'||mode==='collapse');
   const bob=Math.abs(Math.sin(cat.walk))*3,leg=Math.sin(cat.walk)*7;
   ctx.save();ctx.translate(x,y-bob);ctx.scale(cat.dir,1);
   ctx.strokeStyle='#f2f2f2';ctx.lineWidth=5;ctx.lineCap='round';
@@ -512,6 +584,9 @@ function draw(){
   blocks.forEach((b,i)=>{const y=baseTopY()-(i+1)*BH,sq=b.squash*.07;
     ctx.save();ctx.translate(b.x+b.w/2,y+BH);ctx.scale(1+sq,1-sq);ctx.translate(-(b.x+b.w/2),-(y+BH));drawRoom(b.x,y,b.w,b.room,b.type);ctx.restore();});
   ctx.restore();
+  if(collapseAnim&&collapseAnim.debris)collapseAnim.debris.forEach(d=>{
+    ctx.save();ctx.translate(d.x+d.w/2,d.y+BH/2);ctx.rotate(d.rot);ctx.translate(-(d.x+d.w/2),-(d.y+BH/2));
+    drawRoom(d.x,d.y,d.w,d.room,d.type);ctx.restore();});
   drawCloud(W/2,baseTopY()+58,2.05,st.cloud,.96);
   drawCloud(W/2-160,baseTopY()+72,1.35,st.cloud,.8);drawCloud(W/2+165,baseTopY()+72,1.35,st.cloud,.8);
   ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(W/2,baseTopY()+96,baseW()*.62,20,0,0,6.29);ctx.fill();
@@ -553,11 +628,12 @@ function draw(){
     ctx.strokeStyle='rgba(120,40,0,.7)';ctx.lineWidth=8;ctx.strokeText('🔥 콤보 ×'+combo,0,0);
     ctx.fillStyle='#ffd166';ctx.fillText('🔥 콤보 ×'+combo,0,0);ctx.restore();
   }
-  if(Math.abs(lean)>.04&&mode==='play'){
-    ctx.save();ctx.globalAlpha=.25+.2*Math.sin(time*9);ctx.strokeStyle='#ff6b6b';ctx.lineWidth=10;
+  if(Math.abs(balanceRatio())>.65&&(mode==='play'||mode==='collapse')){
+    const crit=Math.abs(balanceRatio())>.85||mode==='collapse';
+    ctx.save();ctx.globalAlpha=(crit?.4:.22)+.2*Math.sin(time*9);ctx.strokeStyle='#ff6b6b';ctx.lineWidth=10;
     ctx.strokeRect(5,5,W-10,H-10);ctx.restore();
     ctx.fillStyle='#ff8f8f';ctx.font='900 20px sans-serif';ctx.textAlign='center';
-    ctx.fillText('⚠️ 탑이 기울고 있어요! 완벽 착지로 바로잡으세요',W/2,92);
+    ctx.fillText(mode==='collapse'?'⚖️ 균형이 무너졌어요!!':crit?'⚠️ 곧 무너져요! 반대쪽에 얹으세요!':'⚖️ 탑이 기울고 있어요! 반대쪽에 얹어 균형을 맞추세요',W/2,178);
   }
   particles.forEach(p=>{ctx.globalAlpha=(1-p.t/p.life)*(p.puff?.55:1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y+camY,p.r,0,6.29);ctx.fill();});
   ctx.globalAlpha=1;
@@ -621,6 +697,11 @@ window.__game={get mode(){return mode;},get blocks(){return blocks.length;},get 
  get combo(){return combo;},get score(){return score;},get wind(){return windNow;},
  get special(){return crane?crane.type:null;},get lean(){return lean;},get stats(){return stats;},
  get magnetNext(){return magnetNext;},get saveV(){return save.v;},
+ get balance(){return balanceRatio();},get com(){return comOffset();},get supportLimit(){return supportLimit();},
+ get collapsing(){return mode==='collapse';},
+ landAt:(off,type)=>{if(mode!=='play')return false;const t=topBlock(),w=t?t.w:210;
+   falling={x:topCenterX()+off-w/2,y:topY()-BH,w,vy:0,vx:0,room:ROOMS[0],type:type||'normal',rot:0,vr:0,trail:[],magnetSnap:false};
+   crane=null;landCheck();return true;},
  start:startStage,drop,setCoins:n=>{save.coins=n;persist();updateHud();},
  forceSpecial:t=>{forcedSpecial=t;if(mode==='play'&&!falling)newCrane();},
  setWind:n=>{windNow=n;windT=99;updateHud();}};
