@@ -665,7 +665,11 @@ function drawPuppet(f,gy){
  const sc=1.08*(ch.big||1)*(1+up.torso*0.012);
  const im=SPRITES[ch.id];
  const vehicle=["crane","excavator"].includes(ch.shape)||ch.id==="tank";
- ctx.save();ctx.translate(f.x,gy+f.y);ctx.scale(f.dir*sc,sc);
+ /* turn이 -1~1로 지나가며 몸이 옆모습을 거쳐 돌아간다 (순간 반전 없음) */
+ const turn=(f.turn===undefined?(f.face||f.dir||1):f.turn);
+ const turnK=1-Math.abs(turn); /* 도는 중일수록 1 */
+ const sx=(turn<0?-1:1)*Math.max(0.16,Math.abs(turn));
+ ctx.save();ctx.translate(f.x,gy+f.y-turnK*7);ctx.scale(sx*sc,sc);
  /* 몸통 그림자 */
  ctx.fillStyle="rgba(0,0,0,.42)";ctx.beginPath();
  ctx.ellipse(0,4,62-pose.bob*1.2,11,0,0,7);ctx.fill();
@@ -673,11 +677,12 @@ function drawPuppet(f,gy){
  const twistX=pose.twist*11;
  /* 먼 쪽 다리·팔 (어둡고 작게 = 입체감) */
  if(vehicle)drawTracks(ctx,ch,f,pose,hipY);
- else drawLegP(ctx,ch,-15,hipY,pose.legF,pose.kneeF,0.66,up,0);
- drawArmP(ctx,ch,-58+twistX*0.5,shY+8,pose.sh2,pose.el2,0.66,null,up,false,false);
+ else drawLegP(ctx,ch,-12,hipY,pose.legF,pose.kneeF,0.66,up,0);
+ drawArmP(ctx,ch,-46+twistX*0.5,shY+10,pose.sh2-0.18,pose.el2,0.62,null,up,false,false);
  /* 몸통·머리: 승인 시안 이미지 중앙부 (팔·다리는 관절로 따로 그림) */
- ctx.save();ctx.translate(0,hipY);ctx.rotate(pose.lean);
- ctx.scale(1-Math.abs(pose.twist)*0.10,1);ctx.translate(twistX*0.35,0);
+ ctx.save();ctx.translate(6,hipY);ctx.rotate(pose.lean+0.10+turnK*0.10);
+ ctx.transform(0.84-Math.abs(pose.twist)*0.08,0,-0.17,1,0,0); /* 몸통 3/4: 윗몸이 상대 쪽으로 */
+ ctx.translate(twistX*0.35+8,0);
  if(f.flash>0.25)ctx.filter="brightness("+(1+f.flash*1.1)+")";
  if(f.slowT>0)ctx.filter=(ctx.filter==="none"?"":ctx.filter+" ")+"hue-rotate(160deg) saturate(1.4)";
  if(im&&im.complete&&im.naturalWidth){
@@ -692,17 +697,23 @@ function drawPuppet(f,gy){
  }else{box3d(ctx,-46,-138,92,132,ch.c1);box3d(ctx,-38,-96,76,34,ch.c2);}
  ctx.filter="none";
  /* 골반 장갑: 몸통과 다리 연결부 */
- box3d(ctx,-30,-14,60,21,shade(ch.c1,0.85));
+ box3d(ctx,-26,-14,60,21,shade(ch.c1,0.85));
  ctx.fillStyle="#7df9ff";ctx.shadowColor="#7df9ff";ctx.shadowBlur=10;
- ctx.beginPath();ctx.arc(0,-3,6,0,7);ctx.fill();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(14,-3,6,0,7);ctx.fill();ctx.shadowBlur=0;
+ /* 상대 쪽 가장자리 빛: 얼굴·가슴이 상대 쪽을 향한다는 표시 */
+ const rim=ctx.createLinearGradient(6,0,64,0);
+ rim.addColorStop(0,"rgba(125,249,255,0)");rim.addColorStop(1,"rgba(125,249,255,.30)");
+ ctx.fillStyle=rim;ctx.beginPath();ctx.ellipse(30,-78,30,72,0.12,0,7);ctx.fill();
+ ctx.fillStyle="rgba(160,250,255,.85)";ctx.shadowColor="#7df9ff";ctx.shadowBlur=12;
+ ctx.beginPath();ctx.ellipse(38,-132,7,4.5,0.2,0,7);ctx.fill();ctx.shadowBlur=0;
  if(up.def>=5){ctx.strokeStyle="rgba(125,249,255,.5)";ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(0,-70,74,82,0,0,7);ctx.stroke();}
  ctx.restore();
  /* 가까운 쪽 다리 */
- if(!vehicle)drawLegP(ctx,ch,15,hipY,pose.legN,pose.kneeN,1.0,up,0);
+ if(!vehicle)drawLegP(ctx,ch,17,hipY,pose.legN+0.10,pose.kneeN,1.0,up,0);
  /* 무기 팔 (앞쪽, 밝고 크게) */
  const weakGlow=B&&f===B.enemy&&!f.armMissing&&f.hp/f.maxHp<=B.player.weakAt;
- drawArmP(ctx,ch,58+twistX,shY+8,pose.sh,pose.el,1.05,
+ drawArmP(ctx,ch,62+twistX,shY+6,pose.sh+0.12,pose.el,1.08,
    f.armMissing?null:f.arm,up,f.armMissing,weakGlow);
  if(f.flash>0){ctx.globalCompositeOperation="lighter";
   ctx.fillStyle=`rgba(255,240,200,${f.flash*0.4})`;
@@ -1003,7 +1014,7 @@ document.addEventListener("contextmenu",e=>e.preventDefault());
 const cv=$("cv"),ctx=cv.getContext("2d");
 let B=null,rafId=0,lastT=0;
 function makeFighter(ch,up,x,dir,hpM,atkM,spdM){const st=statsOf(ch,up);
- return{ch,up,x,y:0,vy:0,dir,vx:0,hp:Math.round(st.hp*hpM),maxHp:Math.round(st.hp*hpM),
+ return{ch,up,x,y:0,vy:0,dir,face:dir,turn:dir,vx:0,hp:Math.round(st.hp*hpM),maxHp:Math.round(st.hp*hpM),
   spd:st.spd*spdM,atk:st.atk*atkM,def:st.def,arm:ch.arm,armMissing:false,
   walk:0,walkBlend:0,moving:false,attackT:0,cd:0,hurtT:0,flash:0,burnT:0,special:0,
   weakAt:st.weakAt,specialRate:st.specialRate,ripSpeed:st.ripSpeed,dead:false,slowT:0,stunT:0};}
@@ -1061,8 +1072,10 @@ function damage(att,def,base,kb,pierce){const arm=armById(att.arm);
   att.hp-=dmg*0.3;floater(att.x,215,"가시 반격","#ffb0b0");}
  if(att===B.player){B.combo++;B.comboT=2.2;if(B.combo>=5)floater(att.x,190,B.combo+" 콤보!","#ffb84d");}
  updateHud();}
+/* 항상 상대 쪽을 보고 싸운다: face=목표 방향, turn=-1~1 몸 돌리는 중간값 */
+function faceFoe(f,foe){if(Math.abs(foe.x-f.x)>6)f.face=foe.x>f.x?1:-1;f.dir=f.face;return f.face;}
 function tryAttack(att,def){if(att.cd>0||att.dead)return;const arm=armById(att.arm);
- const dist=Math.abs(def.x-att.x);att.dir=def.x>=att.x?1:-1;
+ const dist=Math.abs(def.x-att.x);faceFoe(att,def);
  att.attackT=1;att.cd=arm.cd;
  if(arm.dash)att.vx+=att.dir*430;
  if(arm.beam){beep(1200,0.18,"sawtooth",0.06);
@@ -1075,14 +1088,14 @@ function tryAttack(att,def){if(att.cd>0||att.dead)return;const arm=armById(att.a
    damage(att,def,arm.dmg,arm.kb,arm.pierce);},90);}
  else beep(500,0.06,"square",0.03);}
 function trySpecial(att,def){if(att.special<100||att.dead)return;att.special=0;
- att.dir=def.x>=att.x?1:-1;att.attackT=1;B.shake=Math.max(B.shake,10);
+ faceFoe(att,def);att.attackT=1;B.shake=Math.max(B.shake,10);
  popup(att===B.player?"필살기! 고철 대폭발!":"상대 필살기!");
  sparks(att.x+att.dir*60,300,40,"#ffb84d");sRip();vibe(80);
  if(Math.abs(def.x-att.x)<340)damage(att,def,42,420,0.3);}
 function tryRip(){const p=B.player,e=B.enemy;
  if(e.armMissing||e.hp/e.maxHp>p.weakAt){popup(e.armMissing?"이미 뜯었다!":"아직 약해지지 않았다!");return;}
  if(Math.abs(e.x-p.x)>200){popup("더 가까이 가라!");return;}
- const taken=e.arm;e.armMissing=true;B.ripped=true;B.slowmo=0.55;B.shake=16;
+ faceFoe(p,e);faceFoe(e,p);const taken=e.arm;e.armMissing=true;B.ripped=true;B.slowmo=0.55;B.shake=16;
  e.hurtT=1;e.vx-=p.dir*190;p.attackT=1; /* 뜯기는 팔이 따로 날아감 */
  B.flyingArms.push({x:e.x+e.dir*52,y:300,vx:(p.x-e.x)/0.42,vy:-280,rot:0,vr:p.dir*14,arm:taken,c1:e.ch.c1,c2:e.ch.c2,t:0});
  sparks(e.x-40,290,60);sRip();vibe([60,40,90]);
@@ -1122,9 +1135,12 @@ function stepFighter(f,inp,foe,dt){if(f.dead)return;
    if(Math.abs(foe.x-f.x)<170&&f===B.enemy)damage(f,foe,13,300);}}
  const moved=Math.abs(f.x-prevX);
  f.moving=moved>0.4&&f.y===0;
- if(f.moving)f.walk+=moved/34; /* 걷기 위상 = 이동 거리 (발 안 미끄러짐) */
+ /* 싸우는 방향은 이동 방향이 아니라 항상 상대 쪽. 교차하면 몸을 돌려 따라간다 */
+ faceFoe(f,foe);
+ const turnStep=dt*8.5; /* 약 0.25초에 몸을 돌림 (갑자기 뒤집히지 않음) */
+ f.turn+=Math.max(-turnStep,Math.min(turnStep,f.face-f.turn));
+ if(f.moving)f.walk+=(f.x-prevX)*f.face/34; /* 상대 쪽으로 걸으면 정방향, 물러나면 뒷걸음 위상 */
  f.walkBlend+=((f.moving?1:0)-f.walkBlend)*Math.min(1,dt*9); /* 출발·정지 부드럽게 */
- if(inp.move!==0)f.dir=inp.move;
  if(inp.attack)tryAttack(f,foe);
  if(inp.special)trySpecial(f,foe);}
 function endBattle(win){if(B.over)return;B.over=true;const st=STAGES[B.stage];
