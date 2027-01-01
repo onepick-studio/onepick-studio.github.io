@@ -130,20 +130,24 @@ const PATHS=[
  [[2.7,-.6],[1.3,.4],[-.3,-.4],[-1.7,.6],[-2.6,2.4],[-2.5,4.0]],
  [[0,4.4],[-1.9,3.2],[-2.2,1.0],[-.6,-.8],[1.2,-2.0],[2.2,-4.1]],
  [[0,-4.4],[1.9,-3.0],[2.2,-.8],[.5,1.0],[-1.3,2.2],[-2.2,4.1]]];
-/* yarns: [path,cat,yarnColor,treats]  over: 먼저 풀어야 하는 실 index
+/* yarns: [path,cat,yarnColor,treats]
+   order: 풀어야 하는 순서. 교차점에서는 order가 앞인 실이 항상 위(끊기지 않음),
+   뒤인 실이 아래(끊어져 보임)이며, 아래 실은 위 실이 풀린 뒤에만 풀린다.
+   판정은 교차점에서 직접 뽑으므로 보이는 위·아래와 판정이 어긋날 수 없다.
+   난이도 곡선: 실 3→8개, 교차점 3→34개, 막는 관계 깊이 3→8단계.
    ballBlock:{by,until} by 완료 후 실타래가 굴러와 막고 until 완료 시 치워짐
    cushion: 이 실 완료 시 방석이 밀려 길이 열림 */
 const LEVELS=[
- {name:'첫 실타래',yarns:[[0,0,0,1],[1,1,1,1],[4,2,2,1]],over:{0:[1],2:[0]}},
- {name:'간식 길',yarns:[[0,0,0,2],[1,2,1,1],[5,1,3,2],[2,3,2,1]],over:{1:[0],3:[1],2:[3]}},
- {name:'꼬인 골목',yarns:[[3,2,1,2],[0,0,0,1],[6,4,3,2],[5,1,4,1]],over:{0:[2],1:[0],3:[1]}},
- {name:'도착 자리',yarns:[[0,0,0,1],[1,1,1,2],[4,2,2,1],[7,3,3,2],[2,4,4,1]],over:{1:[0],3:[1],4:[3]},ballBlock:{2:{by:0,until:3}}},
- {name:'밀려난 실타래',yarns:[[8,3,4,2],[1,0,0,1],[5,2,2,2],[3,1,1,1],[6,4,5,2]],over:{0:[1],3:[0],4:[3]},ballBlock:{2:{by:1,until:4}}},
- {name:'여섯 색 방',yarns:[[0,0,0,2],[9,4,5,1],[4,1,1,2],[7,2,3,1],[2,3,2,2],[5,0,4,1]],over:{2:[0],3:[2],5:[3],1:[5]},ballBlock:{4:{by:0,until:3}}},
- {name:'방석 아래',yarns:[[0,0,0,2],[1,1,1,1],[4,2,2,2],[7,3,3,1],[2,4,4,2],[5,2,5,1],[8,1,6,2]],over:{1:[0],3:[1],5:[3],6:[5]},cushion:{2:3,4:5}},
- {name:'쿠션 미로',yarns:[[9,4,6,2],[0,0,0,1],[5,1,1,2],[3,2,2,1],[6,3,3,2],[2,4,4,1],[7,0,5,2]],over:{1:[0],3:[1],5:[3],6:[5]},cushion:{2:1,4:3},ballBlock:{6:{by:0,until:3}}},
- {name:'여덟 고양이 방',yarns:[[0,0,0,2],[1,1,1,2],[4,2,2,1],[7,3,3,2],[2,4,4,1],[5,0,5,2],[8,2,6,1],[9,3,7,2]],over:{1:[0],3:[1],5:[3],6:[5],7:[6]},cushion:{2:3,4:5}},
- {name:'왕실타래',yarns:[[0,0,0,2],[1,1,1,2],[4,2,2,2],[7,3,3,2],[2,4,4,2],[5,0,5,2],[8,1,6,2],[9,2,7,2]],over:{1:[0],3:[1],4:[3],6:[4],7:[6]},cushion:{2:1,5:4},ballBlock:{5:{by:0,until:4}},king:true}];
+ {name:'첫 실타래',yarns:[[0,0,0,1],[1,1,1,1],[4,2,2,1]],order:[1,0,2]},
+ {name:'간식 길',yarns:[[0,0,0,2],[1,2,1,1],[5,1,3,2],[2,3,2,1]],order:[0,1,3,2]},
+ {name:'꼬인 골목',yarns:[[0,0,0,1],[1,1,1,2],[4,2,2,1],[7,3,3,2],[2,4,4,1]],order:[0,1,3,2,4]},
+ {name:'도착 자리',yarns:[[0,0,0,2],[6,1,3,1],[7,2,1,2],[8,3,4,1],[9,4,5,2]],order:[0,1,2,3,4],ballBlock:{3:{by:0,until:2}}},
+ {name:'밀려난 실타래',yarns:[[0,0,0,2],[2,1,1,1],[4,2,2,2],[5,3,3,1],[8,4,4,2],[9,0,5,1]],order:[0,1,2,3,4,5],cushion:{3:1},ballBlock:{4:{by:0,until:2}}},
+ {name:'여섯 색 방',yarns:[[0,0,0,2],[1,1,1,1],[6,2,3,2],[7,3,2,1],[8,4,4,2],[9,0,5,1]],order:[0,1,2,3,4,5],cushion:{3:1,5:3},ballBlock:{4:{by:0,until:2}}},
+ {name:'방석 아래',yarns:[[0,0,0,2],[1,1,1,1],[4,2,2,2],[7,3,3,1],[2,4,4,2],[5,2,5,1],[8,1,6,2]],order:[0,1,3,2,5,4,6],cushion:{2:3,4:5}},
+ {name:'쿠션 미로',yarns:[[0,0,0,2],[1,1,1,1],[4,2,2,2],[6,3,3,1],[7,4,4,2],[8,0,5,1],[9,1,6,2]],order:[0,1,2,3,4,5,6],cushion:{3:1,5:3},ballBlock:{6:{by:0,until:4}}},
+ {name:'여덟 고양이 방',yarns:[[0,0,0,2],[1,1,1,2],[4,2,2,1],[7,3,3,2],[2,4,4,1],[5,0,5,2],[8,2,6,1],[9,3,7,2]],order:[0,1,3,2,5,4,6,7],cushion:{2:3,4:5}},
+ {name:'왕실타래',yarns:[[0,0,0,2],[1,1,1,2],[4,2,2,2],[5,3,3,2],[6,4,4,2],[7,0,5,2],[8,1,6,2],[9,2,7,2]],order:[0,1,2,3,4,5,6,7],cushion:{3:1,5:4},ballBlock:{6:{by:0,until:4}},king:true}];
 /* ===== 저장 ===== */
 let save={version:CONFIG.version,stars:{},unlocked:1,settings:{sound:true,vibrate:true,colorblind:false}};
 try{const s=localStorage.getItem(CONFIG.saveKey);if(s){const p=JSON.parse(s);if(p&&p.version===CONFIG.version)save=Object.assign(save,p);}}catch(e){}
@@ -158,18 +162,40 @@ function tangS(){tone(220,.25,'sawtooth',.06,110);}
 function winS(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.12),i*110));}
 function bgm(){clearInterval(bgmTimer);if(!save.settings.sound)return;const notes=[523,587,659,784,659,587,440,587];bgmTimer=setInterval(()=>{if(save.settings.sound)tone(notes[bgmStep++%notes.length],.5,'triangle',.028);},620);}
 function buzz(ms){if(save.settings.vibrate&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
-/* ===== 규칙 판정 (검증 가능하게 분리) ===== */
+/* ===== 규칙 판정 (검증 가능하게 분리) =====
+   막는 관계는 교차점에서 직접 뽑는다: 교차점에서 아래인 실은 위 실이 풀려야 풀린다.
+   그래서 화면에 위로 보이는 실이 먼저 풀리고, 아래 실은 그 뒤에만 풀린다. */
+const CROSS_CACHE={};
+function rankOf(level){const r={};(level.order||level.yarns.map((_,i)=>i)).forEach((v,k)=>r[v]=k);return r;}
+function crossBlockers(level){
+ const idx=LEVELS.indexOf(level);
+ if(CROSS_CACHE[idx])return CROSS_CACHE[idx];
+ const curves=level.yarns.map(yd=>curveOf(PATHS[yd[0]]));
+ const crosses=findCrossings(curves,level);
+ const map=level.yarns.map(()=>[]);
+ crosses.forEach(c=>{if(!map[c.under].includes(c.over))map[c.under].push(c.over);});
+ const rank=rankOf(level);
+ map.forEach(list=>list.sort((a,b)=>rank[a]-rank[b]));
+ CROSS_CACHE[idx]={crosses,map};
+ return CROSS_CACHE[idx];}
 function blockersOf(level,i,done){
  const b=[];
- (level.over&&level.over[i]||[]).forEach(j=>{if(!done.has(j))b.push(j);});
- if(level.cushion&&level.cushion[i]!==undefined&&!done.has(level.cushion[i]))b.push(level.cushion[i]);
+ crossBlockers(level).map[i].forEach(j=>{if(!done.has(j))b.push(j);});
+ if(level.cushion&&level.cushion[i]!==undefined&&!done.has(level.cushion[i])&&!b.includes(level.cushion[i]))b.push(level.cushion[i]);
  const bb=level.ballBlock&&level.ballBlock[i];
- if(bb&&done.has(bb.by)&&!done.has(bb.until))b.push(bb.until);
+ if(bb&&done.has(bb.by)&&!done.has(bb.until)&&!b.includes(bb.until))b.push(bb.until);
  return b;}
 function available(level,done){const r=[];level.yarns.forEach((y,i)=>{if(!done.has(i)&&blockersOf(level,i,done).length===0)r.push(i);});return r;}
 function solvable(level){const seen=new Set(['']);const q=[new Set()];
  while(q.length){const d=q.shift();if(d.size===level.yarns.length)return true;
   for(const i of available(level,d)){const n=new Set(d);n.add(i);const k=[...n].sort().join(',');if(!seen.has(k)){seen.add(k);q.push(n);}}}return false;}
+function difficulty(level){
+ const {crosses,map}=crossBlockers(level),rank=rankOf(level),depth={};
+ (level.order||[]).forEach(i=>{depth[i]=1+Math.max(0,...map[i].map(j=>depth[j]||1));});
+ let maxAvail=0;const seen=new Set(['']),q=[new Set()];
+ while(q.length){const d=q.shift();const av=available(level,d);maxAvail=Math.max(maxAvail,av.length);
+  for(const i of av){const n=new Set(d);n.add(i);const k=[...n].sort().join(',');if(!seen.has(k)){seen.add(k);q.push(n);}}}
+ return{yarns:level.yarns.length,crossings:crosses.length,depth:Math.max(...Object.values(depth)),maxAvail};}
 /* ===== 3D ===== */
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -317,12 +343,9 @@ function clearBoard(){while(board.children.length){const c=board.children.pop();
  items=[];kingBall=null;}
 function curveOf(path){return new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(p[0]*.68,.12,p[1]*.78-.1)),false,'catmullrom',.6);}
 let crossList=[],crossHi=null;
-function findCrossings(curves){
+function findCrossings(curves,levelArg){
  const samples=curves.map(c=>{const pts=[];for(let k=0;k<=220;k++)pts.push(c.getPoint(k/220));return pts;});
- const rank={};{const d=new Set();let guard=0;
-  while(d.size<curves.length&&guard++<30){const av=available(level,d);
-   const pick=av.length?av[0]:[...Array(curves.length).keys()].find(k=>!d.has(k));
-   rank[pick]=d.size;d.add(pick);}}
+ const rank=rankOf(levelArg||level);
  const out=[];
  const segInt=(a,b,c,d)=>{const r={x:b.x-a.x,z:b.z-a.z},s2={x:d.x-c.x,z:d.z-c.z};
   const den=r.x*s2.z-r.z*s2.x;if(Math.abs(den)<1e-9)return null;
@@ -340,26 +363,23 @@ function findCrossings(curves){
    const over=rank[i]<rank[j]?i:j;
    out.push({i,j,x:hit.x,z:hit.z,ua,ub,over,under:over===i?j:i});}}
  return out;}
-function yarnTube(curve,tex,color,gaps){
+function yarnTube(curve,tex,color,gaps,lift){
  const grp=new THREE.Group(),N=240,pts=[];
  for(let k=0;k<=N;k++)pts.push(curve.getPoint(k/N));
- const inGap=p=>gaps.some(g=>Math.hypot(p.x-g.x,p.z-g.z)<.21);
+ const inGap=p=>gaps.some(g=>Math.hypot(p.x-g.x,p.z-g.z)<.19);
  let run=[];
  const flush=()=>{if(run.length>2){
    const c=new THREE.CatmullRomCurve3(run);
-   const outline=mesh(new THREE.TubeGeometry(c,Math.max(8,run.length),.088,8),
-    new THREE.MeshStandardMaterial({color:0xfff6e6,roughness:.95}));
-   outline.position.y=-.062;outline.castShadow=false;grp.add(outline);
-   grp.add(mesh(new THREE.TubeGeometry(c,Math.max(8,run.length),.06,9),
+   grp.add(mesh(new THREE.TubeGeometry(c,Math.max(8,run.length),.062,9),
     new THREE.MeshStandardMaterial({map:tex,roughness:.94})));}
   run=[];};
  pts.forEach((p,k)=>{if(inGap(p)){flush();
-   if(k>0&&!inGap(pts[k-1])){const cap=mesh(new THREE.SphereGeometry(.062,12,10),mat(color,.94),pts[k-1].x,.12,pts[k-1].z);
-    cap.scale.y=.75;grp.add(cap);}
-   if(k<N&&!inGap(pts[k+1])){const cap=mesh(new THREE.SphereGeometry(.062,12,10),mat(color,.94),pts[k+1].x,.12,pts[k+1].z);
-    cap.scale.y=.75;grp.add(cap);}}
+   if(k>0&&!inGap(pts[k-1])){const cap=mesh(new THREE.SphereGeometry(.064,12,10),mat(color,.94),pts[k-1].x,.12,pts[k-1].z);
+    cap.scale.y=.8;grp.add(cap);}
+   if(k<N&&!inGap(pts[k+1])){const cap=mesh(new THREE.SphereGeometry(.064,12,10),mat(color,.94),pts[k+1].x,.12,pts[k+1].z);
+    cap.scale.y=.8;grp.add(cap);}}
   else run.push(p.clone());});
- flush();return grp;}
+ flush();grp.position.y=lift||0;return grp;}
 function freeSpot(curves,anchor,taken,minD){
  let best=null,bestScore=-1e9;
  for(let r=.45;r<=.92;r+=.1)for(let a=0;a<28;a++){
@@ -367,21 +387,27 @@ function freeSpot(curves,anchor,taken,minD){
   if(x<-2.4||x>2.4||z<-4.2||z>4.5)continue; if(Math.abs(x)>2.4-Math.max(0,z-2.2)*.2)continue;
   let dMin=9;curves.forEach(c=>{for(let k=0;k<=60;k++){const p=c.getPoint(k/60);
    const d=Math.hypot(p.x-x,p.z-z);if(d<dMin)dMin=d;}});
-  taken.forEach(t=>{const d=Math.hypot(t.x-x,t.z-z);if(d<dMin)dMin=d;});
-  const score=Math.min(dMin,.85)*2.6-r*1.15;
+  let dTaken=9;taken.forEach(t=>{const d=Math.hypot(t.x-x,t.z-z);if(d<dTaken)dTaken=d;});
+  const score=Math.min(dMin,.85)*2.6-r*1.15-Math.max(0,.85-dTaken)*4-Math.max(0,.58-dMin)*6;
   if(score>bestScore){bestScore=score;best={x,z,dMin};}}
  return best||{x:anchor.x,z:anchor.z,dMin:0};}
+function refreshCrossings(){
+ crossList.forEach(c=>{
+  const overDone=done.has(c.over),underDone=done.has(c.under);
+  (c.meshes||[]).forEach(m=>m.visible=!overDone);
+  if(c.fill)c.fill.visible=overDone&&!underDone;});}
 function loadLevel(idx){
  levelIdx=idx;level=LEVELS[idx];done=new Set();tangles=0;score=0;combo=0;hintsLeft=CONFIG.hintsPerStage;
  history=[];busy=false;anim=null;treatsGot=0;treatsTotal=0;clearBoard();
  const curves=level.yarns.map(yd=>curveOf(PATHS[yd[0]]));
- crossList=findCrossings(curves);crossHi=null;
+ crossList=crossBlockers(level).crosses;crossHi=null;
+ const rank=rankOf(level),liftOf=i=>(level.yarns.length-1-rank[i])*.032;
  const taken=[];
  level.yarns.forEach((yd,i)=>{
   const[pathI,catI,yarnI,treatN]=yd,curve=curves[i];
   const tex=yarnTex(YARNS[yarnI].color,save.settings.colorblind?YARNS[yarnI].sym:null);
   const gaps=crossList.filter(c=>c.under===i);
-  const tube=yarnTube(curve,tex,YARNS[yarnI].color,gaps);
+  const tube=yarnTube(curve,tex,YARNS[yarnI].color,gaps,liftOf(i));
   board.add(tube);
   const start=curve.getPoint(0),end=curve.getPoint(1);
   /* 고양이·실타래는 모든 실 길에서 가장 먼 빈자리에 둬 다른 줄을 가리지 않게 */
@@ -411,24 +437,29 @@ function loadLevel(idx){
    cushion.userData.homePos=cushion.position.clone();}
   items.push({i,yd,curve,tube,cat,ball,basket,treats,cushion,blob,catI,yarnI,home:start.clone(),ballHome:ball.position.clone(),phase:Math.random()*7,dizzy:0,happy:0,hintPulse:0,blockPulse:0});});
  if(level.king){kingBall=buildBall(0,true);kingBall.scale.setScalar(.72);kingBall.position.set(3.05,0,-4.75);board.add(kingBall);}
- /* 교차 지점: 아래 실은 끊어져 있고(틈), 위 실은 흰 테두리 다리로 끊기지 않고 지나감 */
+ /* 교차 지점: 아래 실은 끊어져 있고(틈), 위 실은 자기 색 그대로 끊기지 않고 지나간다.
+    위 실이 풀리면 아래 실의 끊긴 자리가 채워진다. */
  crossList.forEach(c=>{
-  const over=items[c.over],ou=c.over===c.i?c.ua:c.ub;
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(.2,28),new THREE.MeshBasicMaterial({color:0x5a3a1a,transparent:true,opacity:.3,depthWrite:false}));
-  disc.rotation.x=-Math.PI/2;disc.position.set(c.x,.095,c.z);disc.renderOrder=2;board.add(disc);
-  const pts=[],ptsW=[];
+  const over=items[c.over],under=items[c.under];
+  const ou=c.over===c.i?c.ua:c.ub,uu=c.under===c.i?c.ua:c.ub;
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(.17,28),new THREE.MeshBasicMaterial({color:0x5a3a1a,transparent:true,opacity:.32,depthWrite:false}));
+  disc.rotation.x=-Math.PI/2;disc.position.set(c.x,.135+liftOf(c.under),c.z);disc.renderOrder=2;board.add(disc);
+  const pts=[];
   for(let k=-6;k<=6;k++){const q=over.curve.getPoint(Math.min(.985,Math.max(.015,ou+k*.011)));
-   const lift=.12+.15*Math.cos(k/6*Math.PI/2)**2;
-   pts.push(new THREE.Vector3(q.x,lift,q.z));ptsW.push(new THREE.Vector3(q.x,lift-.03,q.z));}
-  const halo=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsW),24,.092,10),
-   new THREE.MeshStandardMaterial({color:0xfff6e6,roughness:.95}));
-  halo.renderOrder=3;board.add(halo);
+   pts.push(new THREE.Vector3(q.x,.12+liftOf(c.over)+.045*Math.cos(k/6*Math.PI/2)**2,q.z));}
   const seg=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.066,10),
-   new THREE.MeshStandardMaterial({color:YARNS[over.yarnI].color,roughness:.8,emissive:YARNS[over.yarnI].color,emissiveIntensity:.3}));
+   new THREE.MeshStandardMaterial({color:YARNS[over.yarnI].color,roughness:.8,emissive:YARNS[over.yarnI].color,emissiveIntensity:.22}));
   seg.castShadow=true;seg.renderOrder=4;board.add(seg);
-  c.meshes=[disc,halo,seg];
-  over.crossSegs=over.crossSegs||[];over.crossSegs.push(disc,halo,seg);});
- updateHUD();showToast(level.name+' · 🔒 없는 실타래를 눌러요',2600);}
+  const upts=[];
+  for(let k=-6;k<=6;k++){const q=under.curve.getPoint(Math.min(.985,Math.max(.015,uu+k*.011)));
+   upts.push(new THREE.Vector3(q.x,.12+liftOf(c.under),q.z));}
+  const fill=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(upts),24,.062,10),
+   new THREE.MeshStandardMaterial({color:YARNS[under.yarnI].color,roughness:.94}));
+  fill.castShadow=true;fill.visible=false;board.add(fill);
+  c.meshes=[disc,seg];c.fill=fill;
+  over.crossSegs=over.crossSegs||[];over.crossSegs.push(disc,seg);});
+ refreshCrossings();
+ updateHUD();showToast(level.name+(idx<2?' · ▼ 표시 실타래를 눌러요':' · 가장 위에 있는 실부터 눌러요'),2600);}
 function updateHUD(){$('hudStage').textContent=(levelIdx+1)+'단계';
  $('hudTangle').textContent='엉킴 '+'●'.repeat(tangles)+'○'.repeat(CONFIG.maxTangle-tangles);
  $('hudScore').textContent='점수 '+score;$('hudCombo').textContent=combo>1?combo+'콤보!':'';
@@ -450,7 +481,7 @@ function restore(s){done=new Set(s.done);score=s.score;combo=s.combo;treatsGot=s
   it.cat.userData.roll.rotation.set(0,0,0);it.cat.scale.setScalar(it.cat.userData.baseScale||1.14);
    if(it.cushion){const gate=level.cushion[i];it.cushion.visible=!done.has(gate);
     if(it.cushion.visible&&it.cushion.userData.homePos)it.cushion.position.copy(it.cushion.userData.homePos);}});
- refreshBallBlocks(true);updateHUD();}
+ refreshCrossings();refreshBallBlocks(true);updateHUD();}
 function refreshBallBlocks(instant){
  if(!level||!level.ballBlock)return;
  Object.entries(level.ballBlock).forEach(([bi,bb])=>{const it=items[+bi];if(!it||done.has(+bi))return;
@@ -495,7 +526,7 @@ function finishRoll(it){
  done.add(it.i);busy=false;it.happy=1;meow(true);buzz(45);
  const end=it.curve.getPoint(1);
  it.cat.position.set(end.x,.34,end.z);it.cat.rotation.y=0;it.cat.userData.roll.rotation.set(0,0,0);
- it.tube.visible=false;(it.crossSegs||[]).forEach(m=>m.visible=false);
+ it.tube.visible=false;refreshCrossings();
  it.ball.userData.slideTo=new THREE.Vector3(end.x+(end.x<0?-.75:.75),0,end.z+.4);
  burst(end.clone().add(new THREE.Vector3(0,.8,0)),0xffd166,22,2.6);
  burst(end.clone().add(new THREE.Vector3(0,.8,0)),YARNS[it.yarnI].color,14,2);
@@ -631,9 +662,10 @@ function animate(){requestAnimationFrame(animate);
   it.treats.forEach(tr=>{if(!tr.got){tr.mesh.rotation.y+=dt*2;tr.mesh.position.y=.16+Math.sin(elapsed*3+tr.u*9)*.035;}});});
  if(kingBall)kingBall.rotation.y+=dt*.4;
  if(level){const avSet=new Set(available(level,done));
+  const showAnswer=levelIdx<2;
   items.forEach(it=>{const ring=it.ball.userData.ring;if(!ring)return;
-   const on=playing&&!busy&&avSet.has(it.i);
-   const blocked=playing&&!done.has(it.i)&&!avSet.has(it.i);
+   const on=showAnswer&&playing&&!busy&&avSet.has(it.i);
+   const blocked=showAnswer&&playing&&!done.has(it.i)&&!avSet.has(it.i);
    ring.material.opacity=on?.75+Math.sin(elapsed*5)*.25:0;
    const rs=on?1+Math.sin(elapsed*5)*.14:1;ring.scale.set(rs,rs,1);
    if(it.ball.userData.arrow){it.ball.userData.arrow.visible=on;
@@ -656,7 +688,7 @@ function animate(){requestAnimationFrame(animate);
  renderer.render(scene,camera);if(shake>0)resize();}
 animate();
 /* 테스트 훅 */
-window.__yarnCat={LEVELS,solvable,available,blockersOf,
+window.__yarnCat={LEVELS,solvable,available,blockersOf,difficulty,crossBlockers,
  state:()=>({level:levelIdx+1,done:[...done],tangles,score,combo,hintsLeft,playing,busy,treatsGot,treatsTotal}),
  tap:tapYarn,start:startLevel,hint,undo,crossings:()=>crossList.map(c=>({i:c.i,j:c.j,over:c.over,under:c.under,x:c.x,z:c.z})),crossHi:()=>!!crossHi,items:()=>items.map(it=>({i:it.i,cat:[it.cat.position.x,it.cat.position.z],ball:[it.ball.position.x,it.ball.position.z]})),
  ballScreen:i=>{const v=items[i].ball.position.clone();v.y=.3;v.project(camera);
