@@ -4734,11 +4734,11 @@ requestAnimationFrame(frame);
 "use strict";
 var style=document.createElement("style");
 style.textContent=
-"#autoAtk{position:absolute;right:156px;bottom:calc(96px + env(safe-area-inset-bottom));"+
-"width:86px;height:34px;border-radius:999px;background:#0009;color:#fff;font-size:13px;"+
+"#autoAtk{position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 54px);"+
+"width:82px;height:32px;border-radius:999px;background:#0009;color:#fff;font-size:13px;"+
 "font-weight:700;box-shadow:inset 0 0 0 2px #fff4;z-index:2;padding:0}"+
 "#autoAtk.on{background:#2e7d32e6;box-shadow:inset 0 0 0 2px #b9ffb9}"+
-"@media(max-width:380px){#autoAtk{right:150px;width:82px}}";
+"@media(max-width:380px){#autoAtk{right:8px;width:78px}}";
 document.head.appendChild(style);
 var hud=document.getElementById("hud");
 var btn=document.createElement("button");
