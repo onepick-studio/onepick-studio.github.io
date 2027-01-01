@@ -198,6 +198,76 @@ body.portraitGuide #hub,body.portraitGuide #hud,body.portraitGuide #pop{visibili
  .gups{gap:3px}.gups .u{min-height:36px;padding:3px 7px}.gups .u em{font-size:17px}.gups .u b{font-size:13px}.gups .u small{font-size:10px}
  .gtile{min-height:22px}
 }
+
+/* 아이템 장착 크게 + 부위별 분리 (2027-01-02) */
+#hub .simpleIn:has(.gtabs){height:100dvh;min-height:0;align-content:stretch;padding:6px 10px;gap:0}
+#hub .simpleIn:has(.gtabs) header{display:none}
+#hub .simpleIn:has(.gtabs) .tabs{height:100%;min-height:0;display:flex;flex-direction:column;padding:10px 12px;overflow:hidden}
+#hub .simpleIn:has(.gtabs) .panelTop{flex:none;margin-bottom:8px}
+#hub .simpleIn:has(.gtabs) .panelTop b{font-size:23px;font-weight:900}
+#hub .simpleIn:has(.gtabs) .panelTop>button{min-height:44px;padding:8px 16px;font-size:17px;font-weight:800;border-radius:12px}
+#hub .simpleIn:has(.gtabs) .panelTop span{font-size:19px;font-weight:900;white-space:nowrap}
+.ups:has(.gtabs){display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.gtabs{flex:none;gap:9px;margin-bottom:9px}
+.gtabs button{min-height:50px;font-size:20px;font-weight:900;border-radius:15px;letter-spacing:-.02em}
+.garageBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 62px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.itemHead{position:sticky;top:-2px;z-index:4;background:#2b211bf2;padding:4px 0 9px;margin-bottom:4px;backdrop-filter:blur(5px)}
+.eqNow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px;font-size:16px}
+.eqNow b{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 10px;border-radius:13px;background:#ffb6363d;box-shadow:inset 0 0 0 2px var(--ac);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.itabs button{min-height:48px;border-radius:15px;background:#000a;box-shadow:inset 0 0 0 2px #fff5;color:#fff;font-size:20px;font-weight:900}
+.itabs button.on{background:var(--ac);color:#17130a;box-shadow:inset 0 0 0 3px #fff}
+.gsec{font-size:18px;font-weight:900;margin:8px 2px 7px;color:#fff;text-shadow:0 2px 3px #000}
+.ggrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gtile{min-height:118px;padding:10px 7px;gap:5px;border-radius:16px;background:#ffffff24;box-shadow:inset 0 0 0 2px #ffffff2e;color:#fff;overflow:hidden}
+.gtile.eq{background:#ffb63645;box-shadow:inset 0 0 0 4px var(--ac)}
+.gtile.lock{opacity:.68}
+.gtile em{font-size:36px;line-height:1.05}
+.gtile b{font-size:19px;font-weight:900;line-height:1.18;word-break:keep-all;overflow-wrap:anywhere}
+.gtile small{font-size:15px;font-weight:800;line-height:1.2;color:#ffe2a8;opacity:1}
+.gtile .row{width:100%;gap:5px;margin-top:auto}
+.gtile .row button{flex:1 1 0;min-width:0;min-height:42px;padding:5px 2px;letter-spacing:-.03em;border-radius:10px;background:#ffffff38;color:#fff;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile .row button.e{background:var(--ac);color:#17130a;box-shadow:inset 0 0 0 2px #fff}
+.gtile .row button:disabled{opacity:.48}
+.scrollFade{position:absolute;left:0;right:0;bottom:0;height:82px;pointer-events:none;background:linear-gradient(to bottom,transparent,#17110ee8);opacity:1;transition:opacity .2s;z-index:5}
+.scrollHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;pointer-events:none;background:var(--ac);color:#17130a;border-radius:999px;padding:9px 20px;font-size:17px;font-weight:900;box-shadow:0 5px 18px #000a;animation:scrollHintBounce 1.15s ease-in-out infinite;transition:opacity .2s;white-space:nowrap}
+.tabs.atBottom .scrollFade,.tabs.atBottom .scrollHint{opacity:0;visibility:hidden}
+@keyframes scrollHintBounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
+/* 강화·로봇 선택도 글씨 크게 */
+.gups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gups .u{min-height:82px;padding:10px 14px;border-radius:16px;background:#ffffff24;box-shadow:inset 0 0 0 2px #ffffff2e}
+.gups .u em{font-size:34px;width:42px}
+.gups .u b{font-size:20px;font-weight:900}
+.gups .u b i{font-size:16px}
+.gups .u small{font-size:15px;line-height:1.35;opacity:.95}
+.gups .u strong{font-size:19px;font-weight:900}
+.gch{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gch .ch{min-height:112px;padding:10px 12px;border-radius:16px;background:#ffffff24;color:#fff}
+.gch .ch i{height:28px;margin-bottom:7px;border-radius:9px}
+.gch .ch b{font-size:19px;font-weight:900;line-height:1.2}
+.gch .ch small{font-size:14.5px;font-weight:700;line-height:1.3}
+@media(max-width:800px){
+ .ggrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .eqNow{font-size:14.5px}.eqNow b{padding:5px 4px}
+ .gch{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gups{grid-template-columns:minmax(0,1fr)}
+ .gch{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gtabs button{font-size:18px}.itabs button{font-size:18px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #hub .simpleIn:has(.gtabs){padding:4px 8px}
+ #hub .simpleIn:has(.gtabs) .tabs{padding:7px 10px}
+ #hub .simpleIn:has(.gtabs) .panelTop{margin-bottom:6px}
+ #hub .simpleIn:has(.gtabs) .panelTop b{font-size:21px}
+ #hub .simpleIn:has(.gtabs) .panelTop>button{min-height:40px;font-size:16px}
+ .gtabs{margin-bottom:6px}.gtabs button{min-height:46px;font-size:19px}
+ .eqNow{gap:7px;margin-bottom:6px;font-size:15.5px}.eqNow b{min-height:38px;padding:5px 8px}
+ .itabs button{min-height:44px;font-size:19px}
+ .gtile{min-height:112px}.gtile em{font-size:34px}.gtile b{font-size:18px}
+}
 </style></head><body><canvas id="cv"></canvas><div id="hud"><div class="top"><div class="sd"><div class="nm" id="n0"></div><div class="bar" id="h0"><i></i><b></b></div><div class="ar" id="a0"></div><div class="bar gz" id="gz"><i></i></div></div><button class="men" id="men" aria-label="멈춤">❚❚</button><div class="sd rr"><div class="nm" id="n1"></div><div class="bar" id="h1"><i></i><b></b></div><div class="ar" id="a1"></div></div></div>
 <div id="cb"></div>
 <button id="tear" hidden></button><button class="ab dim" id="bP"><em>✋</em><span>줍기</span><small></small></button>
@@ -4737,7 +4807,7 @@ function chDraw(){return '<div class="gs">캐릭터 20종 (보유 캐쉬 💎 '+
   +'<i style="background:linear-gradient(135deg,'+c.c[0]+' 55%,'+c.c[1]+')"></i><b>'+(lock?"🔒 "+c.n:c.n)+'</b>'
   +'<small style="color:'+GR[c.g][1]+'">'+GR[c.g][0]+'</small><small>'+(lock?c.un+"판부터 열려요":"체력 "+Math.round(c.hp*100)+" · 힘 "+Math.round(c.pw*100)+" · 속도 "+Math.round(c.sp*100))+'</small>'
   +(sel?'<em>선택 중</em>':"")+'</button>'}).join("")+'</div>'}
-var GT="item";
+var GT="item",IT="arm";
 function gTabs(){let t=[["item","🎒 아이템 장착"],["up","⬆️ 강화"],["robot","🤖 로봇 선택"]];
  return '<div class="gtabs">'+t.map(x=>'<button data-gt="'+x[0]+'" class="'+(GT===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'}
 function itemDraw(){
@@ -4754,7 +4824,10 @@ function itemDraw(){
    return '<div class="gtile'+(eq?" eq":"")+'"><em>'+a.i+'</em><b>'+a.n+' '+o+'단</b><div class="row">'
     +'<button data-eq="'+t+':'+k+'" class="'+(eq?"e":"")+'">'+(eq?"장착✓":"달기")+'</button>'
     +'<button data-lv="'+t+':'+k+'" '+(o>=8||qt.money<Wp(t,k)?"disabled":"")+'>'+(o>=8?"최고":"⬆"+Wp(t,k))+'</button></div></div>'}).join("")+(title?'</div>':"");
- return eqNow+arm+'<div class="gsec">다리 · 머리 (필살기)</div><div class="ggrid">'+part("leg",Xa,"")+part("head",yc,"")+'</div>'}
+ let itabs='<div class="itabs"><button data-it="arm" class="'+(IT==="arm"?"on":"")+'">🦾 팔 무기</button><button data-it="head" class="'+(IT==="head"?"on":"")+'">🤖 머리</button><button data-it="leg" class="'+(IT==="leg"?"on":"")+'">🦿 다리</button></div>';
+ let sec=IT==="head"?'<div class="gsec">머리 · 지금 장착: '+yc[qt.eq.head].i+' '+yc[qt.eq.head].n+'</div><div class="ggrid">'+part("head",yc,"")+'</div>'
+  :IT==="leg"?'<div class="gsec">다리 · 지금 장착: '+Xa[qt.eq.leg].i+' '+Xa[qt.eq.leg].n+'</div><div class="ggrid">'+part("leg",Xa,"")+'</div>':arm;
+ return '<div class="itemHead">'+eqNow+itabs+'</div>'+sec}
 function upDraw(){let r=o=>Math.round(o.c*Math.pow(o.m||1.55,qt.up[o.k]||0)/10)*10;
  return '<div class="gups">'+Ux.map(l=>{let c=qt.up[l.k]||0,h=c>=l.max,u=l.open&&qt.open<l.open;
   return '<button class="u" data-u="'+l.k+'" '+(h||u||qt.money<r(l)?"disabled":"")+'><em>'+l.i+'</em><span><b>'+l.n+' <i>'+c+'/'+l.max+'</i></b><small>'+(u?l.open+"판부터 쓸 수 있어요":l.d)+'</small></span><strong>'+(u?"🔒":h?"최고":"🔩"+r(l))+'</strong></button>'}).join("")+'</div>'}
@@ -4763,12 +4836,19 @@ function robotDraw(){return '<div class="gsec">로봇 20종 · 보유 캐쉬 �
   return '<button class="ch'+(sel?" eq":"")+'" data-ch="'+ix+'" '+(lock?"disabled":"")+' style="--gc:'+GR[c.g][1]+'">'
   +'<i style="background:linear-gradient(135deg,'+c.c[0]+' 55%,'+c.c[1]+')"></i><b>'+(lock?"🔒 "+c.n:c.n)+'</b>'
   +'<small style="color:'+GR[c.g][1]+'">'+GR[c.g][0]+(sel?" · 선택 중":"")+'</small><small>'+(lock?c.un+"판부터 열려요":"체력 "+Math.round(c.hp*100)+" · 힘 "+Math.round(c.pw*100)+" · 속도 "+Math.round(c.sp*100))+'</small></button>'}).join("")+'</div>'}
-function garageDraw(){return gTabs()+(GT==="up"?upDraw():GT==="robot"?robotDraw():itemDraw())}
+var _garageScroll={key:"",top:0};
+function garageKey(){return GT+":"+(GT==="item"?IT:"")}
+function garageScroll(el){_garageScroll={key:garageKey(),top:el.scrollTop};let noMore=el.scrollHeight<=el.clientHeight+8||el.scrollTop+el.clientHeight>=el.scrollHeight-24;let tabs=el.closest(".tabs");if(tabs)tabs.classList.toggle("atBottom",noMore)}
+window.garageScroll=garageScroll;
+function garageDraw(){let body=GT==="up"?upDraw():GT==="robot"?robotDraw():itemDraw();
+ setTimeout(()=>{let b=document.getElementById("garageBody");if(!b)return;if(_garageScroll.key===garageKey())b.scrollTop=_garageScroll.top;garageScroll(b)},0);
+ return gTabs()+'<div class="garageBody" id="garageBody" onscroll="garageScroll(this)">'+body+'</div><div class="scrollFade"></div><div class="scrollHint">⌄ 아래로 더 있어요</div>'}
 var _Mc=Mc;
 Mc=function(i){qp(Math.min(100,qt.open),1);zp(kx[0]);
  Px({title:"고철 로봇 결투",sub:"상대 팔을 뜯어서 내 팔로!",stages:Tf,ups:Ux,save:qt,coin:"🔩",play:Jp,tab:i,
  tabs:{n:"차고",draw:garageDraw,click:l=>{
    if(l.dataset.gt){GT=l.dataset.gt;jt("ui");return}
+   if(l.dataset.it){IT=l.dataset.it;_garageScroll={key:"",top:0};jt("ui");return}
    if(l.dataset.ch!=null){qt.char=+l.dataset.ch;qt.save();jt("up");qp(Math.min(100,qt.open),1);return}
    sw(l)}}});
  Q.anim=1};
