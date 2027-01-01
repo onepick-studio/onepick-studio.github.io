@@ -2,9 +2,9 @@
 <title>포장마차 골목 싸움</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#120b08;overflow:hidden;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#fff}
+html,body{margin:0;height:100dvh;width:100vw;background:#120b08;overflow:hidden;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#fff}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#120b08}
-#stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+#stage{position:relative;width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);flex:none}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 .btn{position:absolute;border:1px solid rgba(255,255,255,.55);background:rgba(20,12,8,.32);color:#fff;border-radius:999px;opacity:.22;font-weight:800;backdrop-filter:blur(2px);touch-action:none}
 .btn:active,.btn.on{opacity:.95;background:rgba(255,122,26,.75)}
@@ -16,7 +16,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #autoBtn{left:12px;top:44px;padding:7px 12px;font-size:13px;opacity:.65}
 #menuBtn{right:12px;top:10px;padding:7px 12px;font-size:13px;opacity:.65}
 .panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,4,.55);z-index:5}
-.card{width:min(92%,540px);max-height:92%;overflow:auto;background:rgba(35,20,13,.90);border:1px solid #ff9a3c;border-radius:18px;padding:18px;box-shadow:0 20px 60px #000}
+.card{width:min(94%,540px);max-height:96%;overflow:hidden;background:rgba(35,20,13,.90);border:1px solid #ff9a3c;border-radius:18px;padding:18px;box-shadow:0 20px 60px #000}
 .card h1{margin:0 0 6px;font-size:30px}.card h2{margin:4px 0 10px;font-size:22px}.card p{line-height:1.55;color:#ffe2c4}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .big{flex:1;min-width:120px;padding:11px;border:0;border-radius:12px;background:#ff7a1a;color:#fff;font-size:16px;font-weight:900}
@@ -28,6 +28,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #toast{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 14px;border-radius:999px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;z-index:6;white-space:nowrap}
 @media(max-width:700px){#atk{width:64px;height:64px}#kick{width:54px;height:54px;right:16%}#skill{right:17%}#pick{right:27%}.card h1{font-size:24px}}
 .panel.simple{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 45%,rgba(0,0,0,.45))}.panel.simple .card{background:none;border:0;box-shadow:none;text-align:center;width:min(92%,520px)}.panel.simple h1{font-size:42px;text-shadow:0 4px 18px #000}.panel.simple p{text-shadow:0 2px 8px #000}
+
+@media(orientation:portrait){
+ #stage{width:min(100dvh,177.78vw);height:min(56.25dvh,100vw);transform:rotate(90deg)}
+ .panel.simple h1{font-size:34px}
+}
 </style></head><body>
 <div id="wrap"><div id="stage">
 <canvas id="cv" width="960" height="540"></canvas>
@@ -76,9 +81,11 @@ function title(){
  <button class="small" onclick="upgrade()">강화</button>
  <button class="small" onclick="startEndless()">끝없는 밤</button>
  <button class="small" onclick="toggleAuto()">${S.auto?'자동':'수동'} 공격</button>
- <button class="small" onclick="S.cash+=100000;save();title();toast('테스터 캐쉬 +100,000')">테스터 +100,000</button></div>`);
+ <button class="small" onclick="S.cash+=100000;save();title();toast('테스터 캐쉬 +100,000')">테스터 +100,000</button>
+ <button class="small" onclick="goFull()">전체화면</button></div>`);
 }
 window.title=title;
+window.goFull=async()=>{try{await document.documentElement.requestFullscreen()}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}};
 function stageSelect(){
  let h=`<h2>판 선택</h2><p>5판마다 보스, 빨간 판은 보스전입니다.</p>`;
  for(let c=0;c<10;c++){h+=`<p style="margin:10px 0 2px"><b>${c+1}장 ${CHAPTERS[c][0]}</b></p><div class="grid">`;
@@ -418,12 +425,13 @@ function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);d
 const stageEl=$('stage');
 stageEl.addEventListener('pointerdown',e=>{
  if(e.target.tagName==='BUTTON'||$('panel').style.display==='flex')return;
- const r=stageEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
- if(x<.55)drag={id:e.pointerId,sx:e.clientX,sy:e.clientY};
+ const r=stageEl.getBoundingClientRect(),rot=matchMedia('(orientation:portrait)').matches;
+ const x=rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+ if(x<.55)drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,rot};
 });
 stageEl.addEventListener('pointermove',e=>{
  if(!drag||e.pointerId!==drag.id)return;
- joy.x=clamp((e.clientX-drag.sx)/55,-1,1);joy.y=clamp((e.clientY-drag.sy)/55,-1,1);
+ const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(drag.rot){joy.x=clamp(dy/55,-1,1);joy.y=clamp(-dx/55,-1,1)}else{joy.x=clamp(dx/55,-1,1);joy.y=clamp(dy/55,-1,1)}
 });
 function endDrag(e){if(drag&&e.pointerId===drag.id){drag=null;joy={x:0,y:0}}}
 stageEl.addEventListener('pointerup',endDrag);stageEl.addEventListener('pointercancel',endDrag);
