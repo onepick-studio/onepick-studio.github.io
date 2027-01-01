@@ -23,7 +23,7 @@ button{font:inherit;color:var(--bt);background:var(--bb);border:2px solid var(--
 #bup,#bmenu{background:rgba(20,16,30,.35);border:1px solid rgba(255,255,255,.35);color:#fff1d6;border-radius:10px;padding:4px 10px;font-size:13px;opacity:.85}
 </style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><button id="how">하는 법</button><button class="snd"></button><button id="ls">세로로 하기</button></div></section>
 <section class="scr" id="map"><div class="top"><button id="bk">나가기</button><span id="tot"></span><button class="snd"></button></div><p id="pk"></p><div id="ms"></div></section>
-<section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="bup">강화</button><button id="bmenu">메뉴</button><button id="qt">나가기</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="br">구르기</button><button id="bauto">자동<br>OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
+<section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="bup">강화</button><button id="bmenu">메뉴</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="br">구르기</button><button id="bauto">자동<br>OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
 <div class="pop" id="pop"></div><script>
 const G=(()=>{
 // 이름, 배경, 물결(적 글자), 놓인 상 [위치, 나올 물건]
@@ -230,7 +230,7 @@ let bi=0;setInterval(()=>{if(ph!=='run'||!S||paused()||V.mute||!ac||ac.state!=='
 // ---- 화면 ----
 function onscr(id){if(id==='map')map();if(id!=='play')ph=''}
 const HOW='<p>왼쪽 동그라미로 걷고 <b>치기</b>를 이어 누르세요.<br>세 번째 주먹이 제일 세요.</p><p>상대 머리에 <b style="color:#ff6a4a">!</b>가 빨개지면 <b>구르기</b>!<br>딱 맞춰 피하면 다음 주먹이 <b>두 배</b>예요.</p><p>상을 부수면 <b>무기</b>나 <b>어묵</b>이 나와요.<br><b>국물</b>이 다 끓으면 한 번에 쏟아요.</p>';
-$('how').onclick=()=>card(`<h2>하는 법</h2>${HOW}<p>컴퓨터: 방향키 · Z 치기 · X 구르기 · C 집기/던지기 · 스페이스 국물. 마우스로 상대를 꾹 누르면 다가가서 때려요.</p><button class="go">알겠어요</button>`,off);const full=()=>{if(!coarse||!V.ls)return;try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});q&&q.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}};$('ls').onclick=()=>{V.ls=!V.ls;save();if(!V.ls&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});orient();fit()};$('go').onclick=()=>{full();au();punch(1);V.st[0]?scr('map'):start(0)};$('bk').onclick=()=>scr('title');$('qt').onclick=()=>{ph='';S=null;rel();off();scr('title')};
+$('how').onclick=()=>card(`<h2>하는 법</h2>${HOW}<p>컴퓨터: 방향키 · Z 치기 · X 구르기 · C 집기/던지기 · 스페이스 국물. 마우스로 상대를 꾹 누르면 다가가서 때려요.</p><button class="go">알겠어요</button>`,off);const full=()=>{if(!coarse||!V.ls)return;try{const q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});q&&q.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}};$('ls').onclick=()=>{V.ls=!V.ls;save();if(!V.ls&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});orient();fit()};$('go').onclick=()=>{full();au();punch(1);V.st[0]?scr('map'):start(0)};$('bk').onclick=()=>{if(S){scr('play');optPanel()}else scr('title')};
 function map(){$('tot').textContent=`별 ${V.st.reduce((a,b)=>a+b,0)}/300`;const k=Object.keys(V.pk);$('pk').textContent=k.length?'먹은 안주: '+k.map(a=>G.PK[a][0]+(V.pk[a]>1?' ×'+V.pk[a]:'')).join(', '):'판을 깨면 안주를 하나씩 골라 강해져요.';$('ms').innerHTML=G.C.map((c,i)=>{const o=!i||V.st[i-1];return`<button data-i="${i}" ${o?'':'disabled'}>${i+1}. ${o?c[0]:'잠김'}<small>${'★'.repeat(V.st[i])}</small></button>`}).join('')+`<button class="e" data-i="-1" ${V.st[99]?'':'disabled'}>끝없는 밤<small>${V.st[99]?V.en?`최고 ${V.en}물결`:'어디까지 버틸까':'100판을 깨면 열려요'}</small></button>`}
 function optPanel(){card(`<h2>메뉴</h2>
 <button>소리: ${V.mute?'꺼짐':'켜짐'}</button>
@@ -243,14 +243,14 @@ function optPanel(){card(`<h2>메뉴</h2>
  else if(n===1){V.vib=V.vib===false;save();if(V.vib)vib(40);optPanel()}
  else if(n===2){V.auto=!V.auto;save();autoBtn();optPanel()}
  else if(n===3){off();S=null;rel();scr('map')}
- else if(n===4){off()}
+ else if(n===4){off();S=null;ph='';rel();scr('title')}
  else off()})}
 $('bmenu').onclick=()=>{au();optPanel()};
-function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0),left=stars-(V.upSpent||0);
- const rows=Object.keys(G.PK).map(k=>{const lv=V.pk[k]||0,cost=(lv+1)*3;
-  return `<button class="pk" data-k="${k}" ${lv>=5||left<cost?'disabled':''}>${G.PK[k][0]} Lv.${lv}<small>${G.PK[k][1]} · 별 ${cost}개</small></button>`}).join('');
- card(`<h2>강화</h2><p>쓸 수 있는 별: ${left}개 (모은 별 ${stars}개)</p>${rows}<button class="go">닫기</button>`,n=>{
-  const ks=Object.keys(G.PK);if(n<ks.length){const k=ks[n],lv=V.pk[k]||0,cost=(lv+1)*3;
+function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0)+Math.floor(V.st.filter(x=>x>0).length/3),left=stars-(V.upSpent||0);
+ const rows=Object.keys(G.PK).map(k=>{const lv=V.pk[k]||0,cost=(lv+1)*2;
+  return `<button class="pk" data-k="${k}" ${lv>=5||left<cost?'disabled':''}>${G.PK[k][0]} Lv.${lv}<small>${G.PK[k][1]} · 재료 ${cost}개</small></button>`}).join('');
+ card(`<h2>강화</h2><p>강화 재료: ${left}개 (별+깬 판 보너스)</p>${rows}<button class="go">닫기</button>`,n=>{
+  const ks=Object.keys(G.PK);if(n<ks.length){const k=ks[n],lv=V.pk[k]||0,cost=(lv+1)*2;
    if(lv<5&&left>=cost){V.pk[k]=lv+1;V.upSpent=(V.upSpent||0)+cost;save();chord([523,659,784,1047]);upgPanel();return}}
   off()})}
 $('bup').onclick=()=>{au();upgPanel()};
