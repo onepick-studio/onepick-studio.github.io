@@ -76,11 +76,11 @@ function hidePanel(){$('panel').style.display='none'}
 function title(){
  mode='title';$('panel').className='panel simple';
  showPanel(`<h1>포장마차 골목 싸움</h1><p>이 골목은 못 비켜 준다 · ${S.clear}/100판</p>
- <div class="row"><button class="big" onclick="goFull();story(${Math.min(100,S.clear+1)})">${S.clear?'이어서 하기':'시작하기'}</button></div>
+ <div class="row"><button class="big" onclick="startWith(false)">수동으로 시작</button>
+ <button class="big" style="background:#2e7d6b" onclick="startWith(true)">자동으로 시작</button></div>
  <div class="row"><button class="small" onclick="stageSelect()">판 선택</button>
  <button class="small" onclick="upgrade()">강화</button>
  <button class="small" onclick="startEndless()">끝없는 밤</button>
- <button class="small" onclick="toggleAuto()">${S.auto?'자동':'수동'} 공격</button>
  <button class="small" onclick="S.cash+=100000;save();title();toast('테스터 캐쉬 +100,000')">테스터 +100,000</button>
  <button class="small" onclick="goFull()">전체화면</button></div>`);
 }
@@ -190,6 +190,7 @@ window.buy=function(k){
 window.buyItem=function(k){const c=k==='heal'?100:150;if(S.cash<c){toast('캐쉬 부족');return}S.cash-=c;S.items[k]++;save();upgrade()};
 function toggleAuto(){S.auto=!S.auto;save();updateAutoBtn();toast(S.auto?'자동 공격':'수동 공격');if(mode==='title')title()}
 window.toggleAuto=toggleAuto;
+window.startWith=auto=>{S.auto=auto;save();updateAutoBtn();goFull();story(Math.min(100,S.clear+1))};
 function updateAutoBtn(){$('autoBtn').textContent=S.auto?'자동':'수동';$('autoBtn').classList.toggle('on',S.auto)}
 function burst(x,y,c,n=10){for(let i=0;i<n;i++)parts.push({x,y,vx:rand(-160,160),vy:rand(-180,40),life:rand(.25,.6),c,r:rand(2,5)})}
 function damage(e,pow,kx=0){
