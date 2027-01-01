@@ -4668,4 +4668,62 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 
-</script></body></html>
+</script>
+<script>
+/* 제작4팀 적군 체력 게이지 층
+   일반 적(드론·대포차·제습차) 머리 위 작은 게이지. 보스는 기존 바가 있어 제외. */
+(function(){
+"use strict";
+var style=document.createElement("style");
+style.textContent=
+"#foeHp{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}"+
+".foeHpBar{position:absolute;left:0;top:0;width:34px;height:5px;margin:-2px 0 0 -17px;"+
+"background:rgba(8,12,20,.62);border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35);display:none}"+
+".foeHpBar i{display:block;height:100%;border-radius:3px;background:#57e06a}";
+document.head.appendChild(style);
+var box=document.createElement("div");box.id="foeHp";document.body.appendChild(box);
+var pool=[];
+for(var n=0;n<32;n++){
+  var d=document.createElement("div");d.className="foeHpBar";
+  d.appendChild(document.createElement("i"));box.appendChild(d);pool.push(d);
+}
+var hud=document.getElementById("hud");
+function frame(){
+  requestAnimationFrame(frame);
+  var g=window.__g;if(!g||!g.G||!g.K||!g.K.cam)return;
+  var playing=hud&&getComputedStyle(hud).visibility==="visible";
+  var foes=playing?g.G.en.filter(function(e){
+    return e.hp>0&&(e.k==="drone"||e.k==="gun"||e.k==="dry");
+  }):[];
+  var cam=g.K.cam,ve=cam.matrixWorldInverse.elements,pe=cam.projectionMatrix.elements;
+  var W=innerWidth,H=innerHeight;
+  for(var n=0;n<pool.length;n++){
+    var bar=pool[n],e=foes[n];
+    if(!e){bar.style.display="none";continue}
+    var x=e.x,y=e.y+(e.k==="drone"?1.3:2.7),z=e.z;
+    /* 뷰 변환 */
+    var vx=ve[0]*x+ve[4]*y+ve[8]*z+ve[12];
+    var vy=ve[1]*x+ve[5]*y+ve[9]*z+ve[13];
+    var vz=ve[2]*x+ve[6]*y+ve[10]*z+ve[14];
+    var vw=ve[3]*x+ve[7]*y+ve[11]*z+ve[15];
+    /* 투영 변환 */
+    var cx=pe[0]*vx+pe[4]*vy+pe[8]*vz+pe[12]*vw;
+    var cy=pe[1]*vx+pe[5]*vy+pe[9]*vz+pe[13]*vw;
+    var cw=pe[3]*vx+pe[7]*vy+pe[11]*vz+pe[15]*vw;
+    if(cw<=0){bar.style.display="none";continue}
+    var sx=(cx/cw*.5+.5)*W,sy=(-cy/cw*.5+.5)*H;
+    var dx=e.x-g.G.x,dz=e.z-g.G.z;
+    if(dx*dx+dz*dz>1156||sx<-10||sx>W+10||sy<0||sy>H){bar.style.display="none";continue}
+    var r=Math.max(0,Math.min(1,e.hp/e.mx));
+    bar.style.display="block";
+    bar.style.transform="translate("+sx.toFixed(1)+"px,"+sy.toFixed(1)+"px)";
+    var fill=bar.firstChild;
+    fill.style.width=(r*100).toFixed(1)+"%";
+    fill.style.background=r>.55?"#57e06a":r>.28?"#ffd44a":"#ff5040";
+    bar.style.opacity=r>=1?.75:1;
+  }
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
