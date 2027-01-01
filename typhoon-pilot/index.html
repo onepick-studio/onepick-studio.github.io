@@ -4726,4 +4726,58 @@ function frame(){
 requestAnimationFrame(frame);
 })();
 </script>
+
+<script>
+/* 제작4팀 자동 공격 층
+   토글 ON이면 들고 있는 물건을 가까운 적·목표물 쪽으로 알아서 던진다. */
+(function(){
+"use strict";
+var style=document.createElement("style");
+style.textContent=
+"#autoAtk{position:absolute;right:156px;bottom:calc(96px + env(safe-area-inset-bottom));"+
+"width:86px;height:34px;border-radius:999px;background:#0009;color:#fff;font-size:13px;"+
+"font-weight:700;box-shadow:inset 0 0 0 2px #fff4;z-index:2;padding:0}"+
+"#autoAtk.on{background:#2e7d32e6;box-shadow:inset 0 0 0 2px #b9ffb9}"+
+"@media(max-width:380px){#autoAtk{right:150px;width:82px}}";
+document.head.appendChild(style);
+var hud=document.getElementById("hud");
+var btn=document.createElement("button");
+btn.id="autoAtk";btn.type="button";
+hud.appendChild(btn);
+function isOn(){var g=window.__g;return !!(g&&g.SV&&g.SV.autoAtk)}
+function paint(){
+  var on=isOn();
+  btn.textContent=on?"자동 ON":"자동 OFF";
+  btn.classList.toggle("on",on);
+  btn.setAttribute("aria-pressed",on?"true":"false");
+  btn.setAttribute("aria-label","공격 자동 "+(on?"켜짐":"꺼짐"));
+}
+btn.addEventListener("pointerdown",function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  var g=window.__g;if(!g||!g.SV)return;
+  g.SV.autoAtk=!g.SV.autoAtk;
+  g.SV.save();
+  paint();
+});
+paint();
+var last=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(now-last<300)return;
+  last=now;
+  if(!isOn())return;
+  var g=window.__g;
+  if(!g||!g.G||g.G.over)return;
+  if(g.K&&g.K.paused)return;
+  if(!hud||getComputedStyle(hud).visibility!=="visible")return;
+  var pop=document.getElementById("pop");
+  if(pop&&pop.classList.contains("on"))return;
+  if(!g.G.held.length||g.G.thr>0)return;
+  if(!g.tgts(34).length)return;
+  g.doThrow();
+}
+requestAnimationFrame(frame);
+window.__autoAtk={get on(){return isOn()},paint:paint};
+})();
+</script>
 </body></html>
