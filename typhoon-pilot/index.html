@@ -4867,4 +4867,98 @@ document.addEventListener("click",function(ev){
 window.__landscape={go:goLandscape,check:checkOrient};
 })();
 </script>
+
+<script>
+/* 제작4팀 게임 안 강화 층: 자동 버튼 위에 강화 버튼, 누르면 일시정지+강화 목록 */
+(function(){
+"use strict";
+var style=document.createElement("style");
+style.textContent=[
+"#autoAtk{top:calc(max(8px,env(safe-area-inset-top)) + 92px)!important}",
+"#upBtn{position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 54px);",
+"width:82px;height:32px;border-radius:999px;background:#7a4d00e6;color:#fff;font-size:13px;",
+"font-weight:700;box-shadow:inset 0 0 0 2px #ffd45a;z-index:2;padding:0}",
+"@media(max-width:380px){#upBtn{right:8px;width:78px}}",
+"#upPanel{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;",
+"background:#060b18b8;padding:10px}",
+"#upPanel.on{display:flex}",
+"#upPanel .box{width:min(780px,96vw);max-height:94dvh;overflow:auto;background:#16233ff2;",
+"border-radius:18px;padding:12px 14px;box-shadow:0 14px 44px #000a}",
+"#upPanel .head{display:flex;align-items:center;gap:10px;margin-bottom:8px}",
+"#upPanel .head h2{font-size:20px;color:var(--ac,#ffd45a);margin:0}",
+"#upPanel .wal2{font-size:15px;margin-left:auto}",
+"#upPanel .close{background:var(--ac,#ffd45a);color:#17130a;border-radius:12px;",
+"padding:8px 14px;font-size:15px;font-weight:700}",
+"#upPanel .ups2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}",
+"#upPanel .u{min-height:46px;padding:6px 9px}",
+"@media(max-width:560px){#upPanel .ups2{grid-template-columns:1fr}}",
+"@media(orientation:portrait) and (max-width:900px){#upBtn{display:none!important}#upPanel{display:none!important}}"
+].join("\n");
+document.head.appendChild(style);
+
+var hud=document.getElementById("hud");
+var btn=document.createElement("button");
+btn.id="upBtn";btn.type="button";btn.textContent="⬆ 강화";
+btn.setAttribute("aria-label","강화 열기");
+hud.appendChild(btn);
+
+var panel=document.createElement("div");
+panel.id="upPanel";
+panel.innerHTML='<div class="box"><div class="head"><h2>강화</h2>'+
+'<div class="wal2"></div><button class="close" type="button">계속하기</button></div>'+
+'<div class="ups2"></div></div>';
+document.body.appendChild(panel);
+
+var wasPaused=false;
+function cost(u){var g=window.__g;return Math.round(u.c*Math.pow(u.m||1.55,g.SV.up[u.k]||0)/10)*10}
+function balance(){var g=window.__g;return Math.floor(g.SV.money+(g.G?g.G.cash:0))}
+function render(){
+  var g=window.__g;if(!g)return;
+  panel.querySelector(".wal2").textContent="✨ "+balance().toLocaleString();
+  panel.querySelector(".ups2").innerHTML=g.UPS.map(function(u){
+    var lv=g.SV.up[u.k]||0,maxed=lv>=u.max,locked=u.open&&g.SV.open<u.open;
+    var dis=maxed||locked||balance()<cost(u);
+    return '<button class="u" data-u="'+u.k+'"'+(dis?" disabled":"")+'>'+
+      '<em>'+u.i+'</em><span><b>'+u.n+' <i>'+lv+'/'+u.max+'</i></b>'+
+      '<small>'+(locked?u.open+"판부터 쓸 수 있어요":u.d)+'</small></span>'+
+      '<strong>'+(locked?"🔒":maxed?"최고":"✨"+cost(u))+'</strong></button>';
+  }).join("");
+}
+function open(){
+  var g=window.__g;
+  if(!g||!g.G||g.G.over||!hud.classList.contains("on"))return;
+  if(document.querySelector("#pop.on"))return;
+  wasPaused=!!g.K.paused;
+  g.K.paused=true;
+  render();
+  panel.classList.add("on");
+}
+function close(){
+  var g=window.__g;
+  panel.classList.remove("on");
+  if(g&&g.K&&!wasPaused)g.K.paused=false;
+}
+btn.addEventListener("pointerdown",function(ev){
+  ev.preventDefault();ev.stopPropagation();open();
+});
+panel.addEventListener("pointerdown",function(ev){ev.stopPropagation()});
+panel.addEventListener("click",function(ev){
+  var g=window.__g;if(!g)return;
+  if(ev.target.closest(".close")){close();return}
+  var b=ev.target.closest("button[data-u]");
+  if(!b||b.disabled)return;
+  var u=g.UPS.find(function(x){return x.k===b.dataset.u});
+  if(!u)return;
+  var c=cost(u);
+  if(balance()<c)return;
+  if(g.G){var fromCash=Math.min(g.G.cash,c);g.G.cash-=fromCash;g.SV.money-=c-fromCash}
+  else g.SV.money-=c;
+  g.SV.up[u.k]=(g.SV.up[u.k]||0)+1;
+  g.SV.save();
+  if(u.k==="hp"&&g.G){g.G.mhp+=22;g.G.hp=Math.min(g.G.mhp,g.G.hp+22)}
+  render();
+});
+window.__upPanel={open:open,close:close,render:render};
+})();
+</script>
 </body></html>
