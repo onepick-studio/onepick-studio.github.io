@@ -13,7 +13,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #jump{right:16px;bottom:72px;width:44px;height:44px;font-size:12px}
 #skill{right:68px;bottom:66px;width:44px;height:44px;font-size:11px}
 #pick{right:124px;bottom:14px;width:40px;height:40px;font-size:11px}
-#autoBtn{left:12px;top:44px;padding:7px 12px;font-size:13px;opacity:.65}
+#autoBtn{left:10px;top:40px;padding:6px 12px;font-size:12px;opacity:.85;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;z-index:7}
 #menuBtn{right:12px;top:10px;padding:7px 12px;font-size:13px;opacity:.65}
 .panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,4,.55);z-index:5}
 .card{width:min(94%,540px);max-height:96%;overflow:hidden;background:rgba(35,20,13,.90);border:1px solid #ff9a3c;border-radius:18px;padding:18px;box-shadow:0 20px 60px #000}
@@ -191,7 +191,7 @@ window.buyItem=function(k){const c=k==='heal'?100:150;if(S.cash<c){toast('캐쉬
 function toggleAuto(){S.auto=!S.auto;save();updateAutoBtn();toast(S.auto?'자동 공격':'수동 공격');if(mode==='title')title()}
 window.toggleAuto=toggleAuto;
 window.startWith=auto=>{S.auto=auto;save();updateAutoBtn();goFull();story(Math.min(100,S.clear+1))};
-function updateAutoBtn(){$('autoBtn').textContent=S.auto?'자동':'수동';$('autoBtn').classList.toggle('on',S.auto)}
+function updateAutoBtn(){$('autoBtn').textContent=S.auto?'자동 ON':'자동 OFF';$('autoBtn').classList.toggle('on',S.auto)}
 function burst(x,y,c,n=10){for(let i=0;i<n;i++)parts.push({x,y,vx:rand(-160,160),vy:rand(-180,40),life:rand(.25,.6),c,r:rand(2,5)})}
 function damage(e,pow,kx=0){
  e.hp-=pow;e.hurtT=.18;e.vx+=kx*7;combo++;comboT=1.2;P.skill=clamp(P.skill+4+S.shop.sign,0,100);
