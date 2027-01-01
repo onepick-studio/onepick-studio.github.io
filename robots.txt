@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://onepick-studio.github.io/sitemap.xml
