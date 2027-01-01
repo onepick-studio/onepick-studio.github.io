@@ -239,7 +239,7 @@ function buildCat(type){
   const ear=mesh(new THREE.ConeGeometry(.13,.28,18),bodyM,0,.12,0);ear.scale.z=.55;earG.add(ear);
   const inner=mesh(new THREE.ConeGeometry(.075,.18,14),mat(d.ear,.85),0,.1,.045);inner.scale.z=.4;earG.add(inner);
   earG.userData.side=s;headG.userData['ear'+s]=earG;
-  const eye=mesh(new THREE.SphereGeometry(.052,18,14),new THREE.MeshStandardMaterial({color:d.eye,roughness:.18}),s*.115,.035,.245);
+  const eye=mesh(new THREE.SphereGeometry(.068,18,14),new THREE.MeshStandardMaterial({color:d.eye,roughness:.18}),s*.115,.045,.25);
   eye.scale.set(1,1.25,.55);headG.add(eye);
   const hi=mesh(new THREE.SphereGeometry(.018,10,8),new THREE.MeshBasicMaterial({color:0xffffff}),s*.1,.075,.285);headG.add(hi);
   const cheek=mesh(new THREE.SphereGeometry(.055,14,10),mat(0xffa8b8,.9),s*.19,-.08,.2);cheek.scale.set(1,.65,.4);headG.add(cheek);
@@ -264,7 +264,9 @@ function buildCat(type){
  g.userData={roll,headG,legs,tailSegs,body};
  return g;}
 function buildBall(yarnIdx,big){
- const y=YARNS[yarnIdx],g=new THREE.Group(),r=big?.62:.3;
+ const y=YARNS[yarnIdx],g=new THREE.Group(),r=big?.5:.37;
+ const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.18,r*1.42,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=.1;ring.renderOrder=5;g.add(ring);g.userData.ring=ring;
  const tex=yarnTex(y.color,save.settings.colorblind?y.sym:null);
  const b=mesh(new THREE.SphereGeometry(r,30,24),new THREE.MeshStandardMaterial({map:tex,roughness:.94}),0,r,0);g.add(b);
  for(let i=0;i<5;i++){const t=mesh(new THREE.TorusGeometry(r*.99,r*.055,8,36),mat(y.color,.94),0,r,0);
@@ -319,18 +321,35 @@ function loadLevel(idx){
   const cat=buildCat(catI);
   const blob=new THREE.Mesh(new THREE.CircleGeometry(.42,24),new THREE.MeshBasicMaterial({color:0x6b4423,transparent:true,opacity:.28,depthWrite:false}));
   blob.rotation.x=-Math.PI/2;blob.position.y=.085;board.add(blob);
-  cat.userData.baseScale=level.yarns.length>=7?.94:1.14;cat.scale.setScalar(cat.userData.baseScale);cat.position.copy(start);cat.position.y=.02;
-  const tan=curve.getTangent(0);cat.rotation.y=Math.atan2(tan.x,tan.z)+(start.x<0?.55:-.55);board.add(cat);
-  const ball=buildBall(yarnI);ball.position.set(start.x+(start.x<0?.62:-.62),0,start.z+.18);board.add(ball);
+  cat.userData.baseScale=level.yarns.length>=7?.88:1.0;cat.scale.setScalar(cat.userData.baseScale);cat.position.copy(start);cat.position.y=.02;cat.position.x+=(start.x<0?.3:-.3);cat.position.z+=.08;
+  cat.rotation.y=(start.x<0?.32:-.32);board.add(cat);cat.userData.homePos=cat.position.clone();cat.userData.homeYaw=cat.rotation.y;
+  const ball=buildBall(yarnI);ball.position.set(start.x+(start.x<0?.78:-.78),0,start.z+.34);board.add(ball);
   const basket=buildBasket(yarnI);basket.position.copy(end);basket.position.y=0;board.add(basket);
   const treats=[];
   for(let t=0;t<treatN;t++){const u=(t+1)/(treatN+1),p=curve.getPoint(u),f=buildFish();
-   f.position.set(p.x,.16,p.z);f.rotation.y=Math.random()*3;board.add(f);treats.push({mesh:f,u,got:false});treatsTotal++;}
+   const ftan=curve.getTangent(u);f.position.set(p.x-ftan.z*.58,.16,p.z+ftan.x*.58);f.scale.setScalar(.9);f.rotation.y=Math.random()*3;board.add(f);treats.push({mesh:f,u,got:false});treatsTotal++;}
   let cushion=null;
   if(level.cushion&&level.cushion[i]!==undefined){const p=curve.getPoint(.52);
-   cushion=buildCushion([0xf2b8c6,0xa8c8e8,0xbfe3c0][i%3]);cushion.position.set(p.x,0,p.z);board.add(cushion);}
+   cushion=buildCushion([0xf2b8c6,0xa8c8e8,0xbfe3c0][i%3]);const ctan=curve.getTangent(.52);cushion.position.set(p.x-ctan.z*.95,0,p.z+ctan.x*.95);cushion.scale.setScalar(.8);board.add(cushion);}
   items.push({i,yd,curve,tube,cat,ball,basket,treats,cushion,blob,catI,yarnI,home:start.clone(),ballHome:ball.position.clone(),phase:Math.random()*7,dizzy:0,happy:0,hintPulse:0});});
- if(level.king){kingBall=buildBall(0,true);kingBall.position.set(0,0,-.1);board.add(kingBall);}
+ if(level.king){kingBall=buildBall(0,true);kingBall.position.set(2.95,0,-4.55);board.add(kingBall);}
+ /* 교차 지점: 위 실 밝게 띄우고 아래 실 그림자로 눌러 한눈에 구분 */
+ items.forEach((a,ai)=>{items.forEach((b,bi)=>{if(bi<=ai)return;
+  let best=null,bd=9;
+  for(let u=.06;u<.95;u+=.02){const pa=a.curve.getPoint(u);
+   for(let v=.06;v<.95;v+=.02){const pb=b.curve.getPoint(v),d=pa.distanceTo(pb);
+    if(d<bd){bd=d;best={u,v,p:pa};}}}
+  if(!best||bd>.22)return;
+  const overFirst=!(level.over&&level.over[ai]&&level.over[ai].includes(bi));
+  const over=overFirst?a:b,under=overFirst?b:a,ou=overFirst?best.u:best.v;
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(.18,28),new THREE.MeshBasicMaterial({color:0x5a3a1a,transparent:true,opacity:.32,depthWrite:false}));
+  disc.rotation.x=-Math.PI/2;disc.position.set(best.p.x,.1,best.p.z);disc.renderOrder=2;board.add(disc);
+  const pts=[];for(let k=-3;k<=3;k++){const q=over.curve.getPoint(Math.min(.98,Math.max(.02,ou+k*.016)));pts.push(new THREE.Vector3(q.x,.24,q.z));}
+  const seg=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.078,10),
+   new THREE.MeshStandardMaterial({color:YARNS[over.yarnI].color,roughness:.8,emissive:YARNS[over.yarnI].color,emissiveIntensity:.35}));
+  seg.castShadow=true;seg.renderOrder=3;board.add(seg);
+  over.crossSegs=over.crossSegs||[];over.crossSegs.push(seg);
+  under.crossDiscs=under.crossDiscs||[];under.crossDiscs.push(disc);});});
  updateHUD();showToast(level.name+' · 막히지 않은 실타래를 눌러요',2600);}
 function updateHUD(){$('hudStage').textContent=(levelIdx+1)+'단계';
  $('hudTangle').textContent='엉킴 '+'●'.repeat(tangles)+'○'.repeat(CONFIG.maxTangle-tangles);
@@ -344,22 +363,22 @@ function snapshot(){return{done:new Set(done),score,combo,treatsGot,
  treats:items.map(it=>it.treats.map(t=>t.got))};}
 function restore(s){done=new Set(s.done);score=s.score;combo=s.combo;treatsGot=s.treatsGot;busy=false;anim=null;
  items.forEach((it,i)=>{const isDone=done.has(i);
-  it.tube.visible=!isDone;
+  it.tube.visible=!isDone;(it.crossSegs||[]).forEach(m=>m.visible=!isDone);
   it.treats.forEach((t,j)=>{t.got=s.treats[i][j];t.mesh.visible=!t.got;});
-  if(isDone){const end=it.curve.getPoint(1);it.cat.position.set(end.x,.34,end.z);it.cat.rotation.y=Math.PI;
+  if(isDone){const end=it.curve.getPoint(1);it.cat.position.set(end.x,.34,end.z);it.cat.rotation.y=0;
    it.ball.position.set(end.x+(end.x<0?-.75:.75),0,end.z+.4);}
-  else{it.cat.position.copy(it.home);it.cat.position.y=.02;const tan=it.curve.getTangent(0);
-   it.cat.rotation.y=Math.atan2(tan.x,tan.z);it.ball.position.copy(it.ballHome);}
+  else{it.cat.position.copy(it.cat.userData.homePos||it.home);it.cat.position.y=.02;
+   it.cat.rotation.y=it.cat.userData.homeYaw||0;it.ball.position.copy(it.ballHome);}
   it.cat.userData.roll.rotation.set(0,0,0);it.cat.scale.setScalar(it.cat.userData.baseScale||1.14);
   if(it.cushion){const gate=level.cushion[i];it.cushion.visible=!done.has(gate);
-   if(it.cushion.visible){const p=it.curve.getPoint(.52);it.cushion.position.set(p.x,0,p.z);}}});
+   if(it.cushion.visible){const p=it.curve.getPoint(.52),ct=it.curve.getTangent(.52);it.cushion.position.set(p.x-ct.z*.95,0,p.z+ct.x*.95);}}});
  refreshBallBlocks(true);updateHUD();}
 function refreshBallBlocks(instant){
  if(!level||!level.ballBlock)return;
  Object.entries(level.ballBlock).forEach(([bi,bb])=>{const it=items[+bi];if(!it||done.has(+bi))return;
   const src=items[bb.by];
   if(done.has(bb.by)&&!done.has(bb.until)){
-   const p=it.curve.getPoint(.45);const target=new THREE.Vector3(p.x,0,p.z);
+   const p=it.curve.getPoint(.45),pt=it.curve.getTangent(.45);const target=new THREE.Vector3(p.x-pt.z*.8,0,p.z+pt.x*.8);
    if(instant)src.ball.position.copy(target);else src.ball.userData.slideTo=target;}
   else if(done.has(bb.until)){const end=src.curve.getPoint(1);
    const target=new THREE.Vector3(end.x+(end.x<0?-.75:.75),0,end.z+.4);
@@ -382,8 +401,8 @@ function tapYarn(i){
 function finishRoll(it){
  done.add(it.i);busy=false;it.happy=1;meow(true);buzz(45);
  const end=it.curve.getPoint(1);
- it.cat.position.set(end.x,.34,end.z);it.cat.rotation.y=Math.PI;it.cat.userData.roll.rotation.set(0,0,0);
- it.tube.visible=false;
+ it.cat.position.set(end.x,.34,end.z);it.cat.rotation.y=0;it.cat.userData.roll.rotation.set(0,0,0);
+ it.tube.visible=false;(it.crossSegs||[]).forEach(m=>m.visible=false);
  it.ball.userData.slideTo=new THREE.Vector3(end.x+(end.x<0?-.75:.75),0,end.z+.4);
  burst(end.clone().add(new THREE.Vector3(0,.8,0)),0xffd166,22,2.6);
  burst(end.clone().add(new THREE.Vector3(0,.8,0)),YARNS[it.yarnI].color,14,2);
@@ -393,7 +412,7 @@ function finishRoll(it){
   o.cushion.userData.slideTo=o.cushion.position.clone().add(new THREE.Vector3(o.cushion.position.x<0?-1.5:1.5,0,-.6));
   showToast('고양이가 방석을 밀어 길이 열렸어요!');}});
  refreshBallBlocks(false);
- if(kingBall){kingBall.scale.multiplyScalar(.82);burst(new THREE.Vector3(0,1.1,-.1),0xffd166,18,3);}
+ if(kingBall){kingBall.scale.multiplyScalar(.82);burst(new THREE.Vector3(2.95,1.1,-4.55),0xffd166,18,3);}
  updateHUD();
  if(done.size===level.yarns.length)setTimeout(clearStage,650);}
 function clearStage(){
@@ -482,14 +501,15 @@ function animate(){requestAnimationFrame(animate);
    const p=it.curve.getPoint(e),tan=it.curve.getTangent(e);
    const step=p.distanceTo(anim.prev);anim.dist+=step;anim.prev=p.clone();
    it.cat.position.set(p.x,.02+Math.abs(Math.sin(e*Math.PI*7))*.07,p.z);
-   const targetYaw=Math.atan2(tan.x,tan.z);
+   const targetYaw=Math.max(-.85,Math.min(.85,Math.atan2(tan.x,Math.abs(tan.z)+.35)));
    let dy=targetYaw-it.cat.rotation.y;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
-   it.cat.rotation.y+=dy*Math.min(1,dt*10);
-   u.roll.rotation.x=anim.dist/.34;
+   it.cat.rotation.y+=dy*Math.min(1,dt*8);
+   u.roll.rotation.x=Math.sin(anim.dist/.3)*.38;
+   u.headG.rotation.y=-it.cat.rotation.y*.85;
    const phase=anim.dist/.34;u.legs.forEach((l,j)=>{const s=Math.sin(phase*2+j*1.7);
     l.hip.rotation.x=s*.95;l.knee.rotation.x=Math.max(0,Math.sin(phase*2+j*1.7+1.2))*1.15;});
    u.tailSegs.forEach((s,j)=>{s.rotation.z=Math.sin(elapsed*9-j)*.5;s.rotation.x=(j===0?-.9:0)+Math.sin(elapsed*7-j)*.25;});
-   u.headG.rotation.x=Math.sin(elapsed*8)*.14;
+   u.headG.rotation.x=-.18+Math.sin(elapsed*8)*.1;
    it.treats.forEach(tr=>{if(!tr.got&&e>=tr.u){tr.got=true;tr.mesh.visible=false;treatsGot++;score+=50*combo;
     burst(tr.mesh.position.clone().add(new THREE.Vector3(0,.3,0)),0xffd166,12,1.8);tone(980,.15,'triangle',.1,1400);updateHUD();}});
    if(k>=1){const doneIt=it;anim=null;finishRoll(doneIt);}
@@ -502,7 +522,7 @@ function animate(){requestAnimationFrame(animate);
    else if(it.dizzy>0){it.dizzy-=dt;it.cat.rotation.z=Math.sin(elapsed*26)*.16*it.dizzy;
     u.headG.rotation.z=Math.sin(elapsed*20)*.4*it.dizzy;
     u.legs.forEach((l,j)=>{l.hip.rotation.x=Math.sin(elapsed*22+j*2)*.7;});}
-   else{it.cat.rotation.z=0;u.headG.rotation.z=Math.sin(t*.7)*.06;
+   else{it.cat.rotation.z=0;u.headG.rotation.y=-it.cat.rotation.y*.85;u.headG.rotation.x=-.15;u.headG.rotation.z=Math.sin(t*.7)*.06;
     const bs2=it.cat.userData.baseScale||1.14;it.cat.scale.set(bs2,bs2*breathe,bs2);
     u.legs.forEach((l,j)=>{l.hip.rotation.x=Math.sin(t*1.3+j*1.6)*.05;l.knee.rotation.x=.04;});
     u.tailSegs.forEach((s,j)=>{s.rotation.z=Math.sin(t*1.8-j*.9)*.32;});
@@ -517,6 +537,13 @@ function animate(){requestAnimationFrame(animate);
     if(o===it.cushion)o.visible=false;}}});
   it.treats.forEach(tr=>{if(!tr.got){tr.mesh.rotation.y+=dt*2;tr.mesh.position.y=.16+Math.sin(elapsed*3+tr.u*9)*.035;}});});
  if(kingBall)kingBall.rotation.y+=dt*.4;
+ if(level){const avSet=new Set(available(level,done));
+  items.forEach(it=>{const ring=it.ball.userData.ring;if(!ring)return;
+   const on=playing&&!busy&&avSet.has(it.i);
+   ring.material.opacity=on?.55+Math.sin(elapsed*5)*.3:0;
+   const rs=on?1+Math.sin(elapsed*5)*.12:1;ring.scale.set(rs,rs,1);
+   if(on&&it.hintPulse<=0)it.ball.position.y=Math.abs(Math.sin(elapsed*4+it.phase))*.06;
+   else if(!it.ball.userData.slideTo)it.ball.position.y=0;});}
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt*1.1;
   p.v.y-=4.5*dt;p.m.position.addScaledVector(p.v,dt);p.m.material.opacity=Math.max(p.life,0);
   if(p.life<=0){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();particles.splice(i,1);}}
