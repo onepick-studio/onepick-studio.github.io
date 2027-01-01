@@ -243,7 +243,7 @@ function optPanel(){card(`<h2>메뉴</h2>
  else if(n===1){V.vib=V.vib===false;save();if(V.vib)vib(40);optPanel()}
  else if(n===2){V.auto=!V.auto;save();autoBtn();optPanel()}
  else if(n===3){off();S=null;rel();scr('map')}
- else if(n===4){off();S=null;rel();scr('home')}
+ else if(n===4){off()}
  else off()})}
 $('bmenu').onclick=()=>{au();optPanel()};
 function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0),left=stars-(V.upSpent||0);
