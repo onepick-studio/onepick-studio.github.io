@@ -8,14 +8,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3dfc2;font-family:'A
 #stage3d{position:fixed;inset:0}#stage3d:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(110,64,25,.20) 100%)}#stage3d canvas{display:block}
 .bar{position:fixed;left:0;right:0;display:flex;align-items:center;gap:6px;padding:6px 8px;z-index:5;pointer-events:none}
 #topBar{top:0;background:linear-gradient(rgba(90,55,25,.55),transparent)}
-#botBar{bottom:0;justify-content:center;flex-wrap:nowrap;gap:3px;padding:5px 4px calc(6px + env(safe-area-inset-bottom))}
+#botBar{bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(70,42,18,.38) 28%,rgba(70,42,18,.55))}
 .chip{background:rgba(255,250,240,.92);color:#5a3a1a;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(90,55,25,.25);white-space:nowrap}
 #hudCombo{color:#e63b3b;background:transparent;box-shadow:none;font-size:15px}
 #goalLine{position:fixed;top:38px;left:0;right:0;text-align:center;z-index:4;color:#6b4423;font-size:12.5px;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.8);pointer-events:none}
 .spacer{flex:1}
 button{font-family:inherit;cursor:pointer;border:0}
 .iconBtn{pointer-events:auto;width:36px;height:36px;border-radius:50%;background:rgba(255,250,240,.95);font-size:17px;box-shadow:0 2px 6px rgba(90,55,25,.3);color:#5a3a1a}
-.pillBtn{pointer-events:auto;background:rgba(255,250,240,.94);color:#5a3a1a;border-radius:999px;padding:5px 6px;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(90,55,25,.3);white-space:nowrap;min-width:34px;height:36px}
+.pillBtn,.itemBtn{position:relative;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#fffaf0;color:#3d2408;border:2px solid rgba(90,55,25,.55);border-radius:14px;padding:4px 2px;box-shadow:0 3px 8px rgba(60,35,10,.45);white-space:nowrap;height:56px;line-height:1.1}
+.menuIcon{font-size:19px;line-height:1.05}
+.menuLabel{font-size:16px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.menuCount{position:absolute;top:3px;right:5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#f2603c;color:#fff;font-size:13px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(60,35,10,.4)}
 .pillBtn:active,.iconBtn:active{transform:scale(.94)}
 #toast{position:fixed;left:50%;top:70px;transform:translate(-50%,16px);background:rgba(70,42,18,.92);color:#fff7ea;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.25s;z-index:9;pointer-events:none;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -58,10 +61,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 #clearReward .unlock{color:#2e9e5b}
 #comboWrap{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:170px;height:7px;background:rgba(90,55,25,.35);border-radius:99px;z-index:5;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}
 #comboBar{height:100%;width:100%;background:linear-gradient(90deg,#ffb020,#f2603c);border-radius:99px}
-.itemBtn{pointer-events:auto;background:rgba(255,250,240,.94);color:#5a3a1a;border-radius:999px;padding:5px 6px;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(90,55,25,.3);white-space:nowrap;min-width:34px;height:36px}
-#botBar .sep{width:1px;height:24px;background:rgba(90,55,25,.35);flex:none}
-@media (max-width:380px){#botBar{gap:2px}.pillBtn,.itemBtn{min-width:31px;padding:5px 4px;font-size:12px}}
-.itemBtn.armed{background:#f2603c;color:#fff}
+@media (max-width:380px){#botBar{gap:5px;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}.pillBtn,.itemBtn{height:54px}.menuIcon{font-size:18px}.menuLabel{font-size:15px}}
+.itemBtn.armed{background:#f2603c;color:#fff;border-color:#b53f22}.itemBtn.armed .menuCount{background:#fff;color:#d63c1e}
 .itemBtn:disabled{opacity:.45}
 </style></head><body>
 <div id="stage3d"></div>
@@ -73,15 +74,14 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="goalLine"></div>
 <div id="comboWrap"><div id="comboBar"></div></div>
 <div class="bar" id="botBar">
- <button class="pillBtn" id="btnHint" aria-label="힌트" title="힌트">💡 2</button>
- <button class="pillBtn" id="btnUndo" aria-label="되돌리기" title="되돌리기">↩</button>
- <button class="pillBtn" id="btnRestart" aria-label="다시 시작" title="다시 시작">↻</button>
- <span class="sep"></span>
- <button class="itemBtn" id="itemScissors" aria-label="가위" title="가위">✂️ 1</button>
- <button class="itemBtn" id="itemMagnifier" aria-label="돋보기" title="돋보기">🔍 2</button>
- <button class="itemBtn" id="itemEraser" aria-label="엉킴지우기" title="엉킴지우기">🧹 1</button>
- <button class="itemBtn" id="itemHourglass" aria-label="콤보유지" title="콤보유지">⏳ 1</button>
- <button class="itemBtn" id="itemAd" aria-label="광고 보고 아이템" title="광고 보고 아이템">📺 광고</button>
+ <button class="pillBtn" id="btnHint" aria-label="힌트" title="힌트"><span class="menuIcon">💡</span><span class="menuLabel">힌트</span><span class="menuCount" id="btnHintCount">2</span></button>
+ <button class="pillBtn" id="btnUndo" aria-label="되돌리기" title="되돌리기"><span class="menuIcon">↩️</span><span class="menuLabel">되돌리기</span></button>
+ <button class="pillBtn" id="btnRestart" aria-label="다시 시작" title="다시 시작"><span class="menuIcon">↻</span><span class="menuLabel">다시 시작</span></button>
+ <button class="itemBtn" id="itemAd" aria-label="광고 보고 아이템" title="광고 보고 아이템"><span class="menuIcon">📺</span><span class="menuLabel">광고</span></button>
+ <button class="itemBtn" id="itemScissors" aria-label="가위" title="가위"><span class="menuIcon">✂️</span><span class="menuLabel">가위</span><span class="menuCount" id="itemScissorsCount">1</span></button>
+ <button class="itemBtn" id="itemMagnifier" aria-label="돋보기" title="돋보기"><span class="menuIcon">🔍</span><span class="menuLabel">돋보기</span><span class="menuCount" id="itemMagnifierCount">2</span></button>
+ <button class="itemBtn" id="itemEraser" aria-label="엉킴지우기" title="엉킴지우기"><span class="menuIcon">🧹</span><span class="menuLabel">엉킴지우기</span><span class="menuCount" id="itemEraserCount">1</span></button>
+ <button class="itemBtn" id="itemHourglass" aria-label="콤보유지" title="콤보유지"><span class="menuIcon">⏳</span><span class="menuLabel">콤보유지</span><span class="menuCount" id="itemHourglassCount">1</span></button>
 </div>
 <div id="toast"></div>
 <div id="title">
@@ -404,7 +404,7 @@ const fill=new THREE.DirectionalLight(0xbfd9ff,.45);fill.position.set(-5,6,-4);s
 const bounce=new THREE.PointLight(0xffd9a8,12,14,1.8);bounce.position.set(-2.5,1.2,3.5);scene.add(bounce);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
  const d=camera.aspect<.62?15.0:camera.aspect<.85?12.6:11.6;
- camera.position.set(0,d*.74,d*.66);camera.lookAt(0,0,camera.aspect<.85?.72:.25);camera.updateProjectionMatrix();}
+ camera.position.set(0,d*.74,d*.66);camera.lookAt(0,0,camera.aspect<.85?1.02:.25);camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 /* 절차 텍스처 */
 function canvasTex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
@@ -559,7 +559,7 @@ let tubeR=.062;
 function yarnTube(curve,tex,color,gaps,lift){
  const grp=new THREE.Group(),N=level&&level.yarns.length>=13?150:240,pts=[];
  for(let k=0;k<=N;k++)pts.push(curve.getPoint(k/N));
- const inGap=p=>gaps.some(g=>Math.hypot(p.x-g.x,p.z-g.z)<.19);
+ const gapR=Math.max(tubeR*2.7,.088);const inGap=p=>gaps.some(g=>Math.hypot(p.x-g.x,p.z-g.z)<gapR);
  let run=[];
  const flush=()=>{if(run.length>2){
    const c=new THREE.CatmullRomCurve3(run);
@@ -684,13 +684,18 @@ function loadLevel(idx){
  crossList.forEach(c=>{
   const over=items[c.over],under=items[c.under];
   const ou=c.over===c.i?c.ua:c.ub,uu=c.under===c.i?c.ua:c.ub;
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(.17,28),new THREE.MeshBasicMaterial({color:0x5a3a1a,transparent:true,opacity:.32,depthWrite:false}));
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(.115,28),new THREE.MeshBasicMaterial({color:0x5a3a1a,transparent:true,opacity:.24,depthWrite:false}));
   disc.rotation.x=-Math.PI/2;disc.position.set(c.x,.135+liftOf(c.under),c.z);disc.renderOrder=2;board.add(disc);
-  const pts=[];
-  for(let k=-6;k<=6;k++){const q=over.curve.getPoint(Math.min(.985,Math.max(.015,ou+k*.011)));
-   pts.push(new THREE.Vector3(q.x,.12+liftOf(c.over)+.045*Math.cos(k/6*Math.PI/2)**2,q.z));}
-  const seg=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,tubeR*1.07,8),
-   new THREE.MeshStandardMaterial({color:YARNS[over.yarnI].color,roughness:.8,emissive:YARNS[over.yarnI].color,emissiveIntensity:.22}));
+  const pts=[],hpts=[];
+  for(let k=-3;k<=3;k++){const q=over.curve.getPoint(Math.min(.985,Math.max(.015,ou+k*.008)));
+   const liftY=.12+liftOf(c.over)+.055*Math.cos(k/3*Math.PI/2)**2;
+   pts.push(new THREE.Vector3(q.x,liftY,q.z));
+   hpts.push(new THREE.Vector3(q.x,liftY-.028,q.z));}
+  const halo=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hpts),14,tubeR*1.38,8),
+   new THREE.MeshBasicMaterial({color:0xfffaf0,transparent:true,opacity:.9}));
+  halo.renderOrder=3;board.add(halo);
+  const seg=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,tubeR*1.12,8),
+   new THREE.MeshStandardMaterial({color:YARNS[over.yarnI].color,roughness:.75,emissive:YARNS[over.yarnI].color,emissiveIntensity:.3}));
   seg.castShadow=true;seg.renderOrder=4;board.add(seg);
   const upts=[];
   for(let k=-6;k<=6;k++){const q=under.curve.getPoint(Math.min(.985,Math.max(.015,uu+k*.011)));
@@ -698,18 +703,18 @@ function loadLevel(idx){
   const fill=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(upts),14,tubeR,8),
    new THREE.MeshStandardMaterial({color:YARNS[under.yarnI].color,roughness:.94}));
   fill.castShadow=true;fill.visible=false;board.add(fill);
-  c.meshes=[disc,seg];c.fill=fill;
-  over.crossSegs=over.crossSegs||[];over.crossSegs.push(disc,seg);});
+  c.meshes=[disc,halo,seg];c.fill=fill;
+  over.crossSegs=over.crossSegs||[];over.crossSegs.push(disc,halo,seg);});
  refreshCrossings();
  updateHUD();showToast(level.name+' · '+difficultyOf(idx+1).label+' · 엉킴 '+maxTangle+'회면 실패'+(idx<2?' · ▼ 표시 고양이나 실타래를 눌러요':' · 가장 위에 있는 실의 고양이나 실타래를 눌러요'),2800);}
 function updateHUD(){ $('hudStage').textContent=(levelIdx+1)+'단계';
  $('hudTangle').textContent='엉킴 '+'●'.repeat(tangles)+'○'.repeat(Math.max(0,maxTangle-tangles));
  $('hudScore').textContent='점수 '+score;$('hudCoins').textContent='🪙 '+(save.coins||0);$('hudCombo').textContent=combo>1?combo+'콤보!':'';
- $('btnHint').textContent='💡 '+hintsLeft;
- $('itemScissors').textContent='✂️ '+(save.items.scissors||0);
- $('itemMagnifier').textContent='🔍 '+(save.items.magnifier||0);
- $('itemEraser').textContent='🧹 '+(save.items.eraser||0);
- $('itemHourglass').textContent='⏳ '+(save.items.hourglass||0);
+ $('btnHintCount').textContent=hintsLeft;
+ $('itemScissorsCount').textContent=(save.items.scissors||0);
+ $('itemMagnifierCount').textContent=(save.items.magnifier||0);
+ $('itemEraserCount').textContent=(save.items.eraser||0);
+ $('itemHourglassCount').textContent=(save.items.hourglass||0);
  $('itemScissors').classList.toggle('armed',scissorsArmed);
  $('goalLine').textContent=zoneOf(levelIdx+1).name+' · 고양이 '+done.size+'/'+(level?level.yarns.length:0)+' 바구니 도착 · 간식 '+treatsGot+'/'+treatsTotal;}
 let toastTimer=null;
