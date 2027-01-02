@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>거인 치과</title><style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#14102a;color:#fff1d6;font-family:sans-serif;overflow:hidden}
+#top{display:flex;gap:14px;padding:8px 14px;font-size:15px;background:#1d1838}
+canvas{display:block;width:100vw;height:calc(100vh - 92px);touch-action:none}
+#bar{display:flex;gap:8px;padding:8px;background:#1d1838}
+button{flex:1;padding:12px 4px;border:0;border-radius:10px;background:#ff8a3d;color:#241203;font-weight:700;font-size:14px}
+button:disabled{background:#4a4468;color:#9a94b8}
+</style></head><body>
+<div id="top"><span id="money">돈 0원</span><span id="giant">거인 1호</span><span id="dps">초당 1</span></div>
+<canvas id="c"></canvas>
+<div id="bar">
+<button id="bTool">도구 강화<br><small id="cTool">50원</small></button>
+<button id="bStaff">직원 고용<br><small id="cStaff">100원</small></button>
+<button id="bAd">광고 보고<br>진료비 2배</button>
+</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight-92}addEventListener('resize',rs);rs();
+let S;try{S=JSON.parse(localStorage.getItem('giantDentist'))}catch(e){}if(!S||S.v!==1)S={v:1,money:0,giant:1,tool:1,staff:1,last:Date.now()};
+let saveT=0;const save=()=>{const n=Date.now();if(n-saveT<5000)return;saveT=n;S.last=n;try{localStorage.setItem('giantDentist',JSON.stringify(S))}catch(e){}};
+let teeth=[],parts=[],shake=0,adBoost=1;
+function newGiant(){teeth=[];const n=8+Math.min(8,S.giant);
+ for(let i=0;i<n;i++)teeth.push({hp:30*Math.pow(1.45,S.giant-1)*(1+i*.15)*(S.giant%10===0?5:1),max:0,gold:Math.random()<.12});
+ teeth.forEach(t=>t.max=t.hp)}
+newGiant();
+{const off=Math.min(8*3600,(Date.now()-(S.last||Date.now()))/1000);if(off>60){const gain=Math.floor(S.staff*S.tool*off*.5);S.money+=gain;setTimeout(()=>alert('오프라인 수익 '+gain.toLocaleString()+'원'),300)}}
+const dps=()=>S.staff*S.tool;
+function hit(i,d){const t=teeth[i];if(!t||t.hp<=0)return;t.hp-=d;shake=Math.min(6,shake+1);
+ for(let k=0;k<5;k++)parts.push({x:W/2+(i-teeth.length/2+.5)*64,y:H*.52,vx:(Math.random()-.5)*220,vy:-Math.random()*220,l:1});
+ if(t.hp<=0){S.money+=Math.round((t.gold?300:60)*Math.pow(1.5,S.giant-1)*adBoost*(S.giant%10===0?5:1)*(1+teeth.indexOf(t)*.1));
+  if(teeth.every(x=>x.hp<=0)){S.giant++;newGiant()}}}
+cv.addEventListener('pointerdown',e=>{const i=Math.floor((e.clientX-W/2)/64+teeth.length/2);
+ if(i>=0&&i<teeth.length)hit(i,5*S.tool+dps()*.08)});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ // 직원 자동 치료
+ let d=dps()*dt;for(let i=0;i<teeth.length&&d>0;i++){if(teeth[i].hp>0){const u=Math.min(d,teeth[i].hp);hit(i,u);d-=u}}
+ g.fillStyle='#2a1c4c';g.fillRect(0,0,W,H);
+ const sx=(Math.random()-.5)*shake;shake*=.85;
+ // 거인 얼굴
+ g.fillStyle='#f0c29c';g.beginPath();g.ellipse(W/2+sx,H*.42,Math.min(W*.46,420),H*.46,0,0,7);g.fill();
+ g.fillStyle='#1b1024';[-1,1].forEach(s=>{g.beginPath();g.arc(W/2+sx+s*130,H*.16,16,0,7);g.fill()});
+ // 입
+ g.fillStyle='#7a2436';g.beginPath();g.ellipse(W/2+sx,H*.55,Math.min(W*.4,360),H*.3,0,0,7);g.fill();
+ // 이빨+치석
+ teeth.forEach((t,i)=>{const x=W/2+sx+(i-teeth.length/2+.5)*64,y=H*.4;
+  g.fillStyle=t.gold?'#ffd23d':'#fff8ea';g.beginPath();g.roundRect(x-28,y,56,H*.24,14);g.fill();
+  if(t.hp>0){g.fillStyle='#8a7a5a';const r=t.hp/t.max;
+   g.beginPath();g.ellipse(x,y+H*.2,26*r+4,20*r+3,0,0,7);g.fill();
+   g.fillStyle='#6e5f45';g.beginPath();g.ellipse(x-10,y+H*.14,14*r+2,11*r+2,0,0,7);g.fill()}});
+ // 직원
+ for(let i=0;i<Math.min(10,S.staff);i++){const x=W/2+Math.sin(now/700+i*1.7)*220,y=H*.68+Math.cos(now/500+i)*14;
+  const bob=Math.abs(Math.sin(now/160+i))*5;
+  g.strokeStyle='#1b1024';g.lineWidth=4;g.lineCap='round';
+  g.beginPath();g.moveTo(x,y-18-bob);g.lineTo(x-8,y-bob);g.moveTo(x,y-18-bob);g.lineTo(x+8,y-bob);g.stroke();
+  g.fillStyle=['#3fa7d6','#ff8ab0','#7ce6a3','#ffd23d','#c0c8d8'][i%5];
+  g.beginPath();g.roundRect(x-9,y-38-bob,18,22,6);g.fill();
+  g.fillStyle='#f0c29c';g.beginPath();g.arc(x,y-46-bob,9,0,7);g.fill();
+  g.strokeStyle='#1b1024';const sw=Math.sin(now/120+i)*10;
+  g.beginPath();g.moveTo(x+8,y-32-bob);g.lineTo(x+20,y-26-bob+sw);g.stroke()}
+ parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt*1.6;
+  g.fillStyle='#cbb98a';g.fillRect(p.x,p.y,5,5)});
+ document.getElementById('money').textContent='돈 '+Math.floor(S.money).toLocaleString()+'원';
+ document.getElementById('giant').textContent='거인 '+S.giant+'호'+(S.giant%10===0?' (대왕!)':'');
+ document.getElementById('dps').textContent='초당 '+dps()+' · 직원 '+S.staff+'명 · 도구 Lv.'+S.tool;
+ const ct=50*S.tool*S.tool,cs=100*S.staff;
+ document.getElementById('cTool').textContent=ct+'원';document.getElementById('cStaff').textContent=cs+'원';
+ document.getElementById('bTool').disabled=S.money<ct;document.getElementById('bStaff').disabled=S.money<cs;
+ save();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+document.getElementById('bTool').onclick=()=>{const c=50*S.tool*S.tool;if(S.money>=c){S.money-=c;S.tool++}};
+document.getElementById('bStaff').onclick=()=>{const c=100*S.staff;if(S.money>=c){S.money-=c;S.staff++}};
+document.getElementById('bAd').onclick=e=>{e.target.disabled=true;let s=5;e.target.textContent='광고 '+s+'초';
+ const iv=setInterval(()=>{s--;e.target.textContent='광고 '+s+'초';
+  if(s<=0){clearInterval(iv);adBoost=2;e.target.innerHTML='광고 보고<br>진료비 2배';e.target.disabled=false}},1000)};
+addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>
