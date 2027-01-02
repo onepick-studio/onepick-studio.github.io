@@ -46,7 +46,6 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 #title.hide{display:none}
 #titleShade{position:absolute;inset:0;background:linear-gradient(rgba(36,23,8,.42),transparent 34%,transparent 52%,rgba(36,23,8,.88) 82%)}
 #titleHead{position:absolute;top:calc(28px + env(safe-area-inset-top));left:24px;right:24px;color:#fff}
-#titleHead .kicker{font-size:12px;font-weight:800;letter-spacing:3px;color:#f0c98a;margin-bottom:8px}
 #title h1{margin:0;font-size:46px;font-weight:900;letter-spacing:-1.5px;line-height:1.08}
 #title p{margin:10px 0 0;font-size:14.5px;font-weight:600;color:rgba(255,255,255,.88);line-height:1.5}
 #titleMenu{position:relative;padding:0 24px calc(24px + env(safe-area-inset-bottom))}
@@ -75,13 +74,13 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 #levelGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .lvl{background:#fffdf7;border:1.5px solid var(--line);border-radius:8px;padding:10px 2px 8px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px}
 .lvl b{font-size:19px;font-weight:800}
-.lvl span{color:var(--gold);font-size:11px;letter-spacing:2px}
+.lvl span{color:var(--gold);font-size:11px;letter-spacing:0}
 .lvl small{font-size:9.5px;word-break:keep-all;line-height:1.2;color:var(--muted);font-weight:700}
 .lvl .diff{font-size:9.5px;color:var(--accent);font-weight:800}
 .lvl.current{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .lvl:active{background:var(--paper2)}
-.lvl:disabled{background:transparent;color:var(--muted)}
-.lvl:disabled span{color:#8a6d4a;font-weight:800}.lvl:disabled small,.lvl:disabled .diff{color:#a68d68}
+.lvl:disabled{opacity:1;background:transparent;color:var(--muted)}
+.lvl:disabled span{color:#6f5536;font-weight:800}.lvl:disabled small,.lvl:disabled .diff{color:#6f5536}
 #dexGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dex{background:#fffdf7;border:1.5px solid var(--line);border-radius:8px;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .dex b{font-size:13.5px}
@@ -121,7 +120,6 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 <div id="title">
  <div id="titleShade"></div>
  <div id="titleHead">
-  <div class="kicker">ONEPICK STUDIO</div>
   <h1>실타래<br>고양이</h1>
   <p>막히지 않은 실부터 눌러<br>고양이를 바구니까지 굴려 보내세요.</p>
  </div>
@@ -541,7 +539,7 @@ function buildCat(type){
  return g;}
 function buildBall(yarnIdx,big){
  const y=YARNS[yarnIdx],g=new THREE.Group(),r=big?.5:.37;
- const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.22,r*1.55,40),new THREE.MeshBasicMaterial({color:0xffb020,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+ const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.22,r*1.55,40),new THREE.MeshBasicMaterial({color:0xb45309,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,toneMapped:false,fog:false}));
  ring.rotation.x=-Math.PI/2;ring.position.y=.1;ring.renderOrder=5;g.add(ring);g.userData.ring=ring;
  const tex=yarnTex(y.color,save.settings.colorblind?y.sym:null);
  const b=mesh(new THREE.SphereGeometry(r,30,24),new THREE.MeshStandardMaterial({map:tex,roughness:.62,emissive:y.color,emissiveIntensity:.28}),0,r,0);g.add(b);
@@ -550,15 +548,17 @@ function buildBall(yarnIdx,big){
  if(save.settings.colorblind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.arc(64,64,52,0,7);x.fill();
   x.fillStyle='#5a3a1a';x.font='bold 62px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(y.sym,64,68);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,toneMapped:false,fog:false}));
   sp.scale.set(.42,.42,1);sp.position.y=r*2+.32;g.add(sp);}
  const badge=(txt,bg)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   x.fillStyle=bg;x.beginPath();x.arc(64,64,56,0,7);x.fill();x.lineWidth=7;x.strokeStyle='rgba(255,255,255,.95)';x.stroke();
   if(txt==='▼'){x.fillStyle='#fff';x.beginPath();x.moveTo(34,44);x.lineTo(94,44);x.lineTo(64,92);x.closePath();x.fill();}else{x.fillStyle='#fff';x.font='bold '+(txt.length>1?44:62)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,68);}
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,toneMapped:false,fog:false}));
   sp.scale.set(.62,.62,1);sp.position.y=r*2+.42;sp.renderOrder=20;sp.visible=false;g.add(sp);return sp;};
  g.userData.lock=badge('잠김','rgba(90,70,60,.88)');
- g.userData.arrow=badge('▼','rgba(255,140,0,.97)');
+ g.userData.arrow=badge('▼','rgba(146,64,14,.97)');
+ g.userData.orderBadges=['1','2','3'].map(n=>badge(n,'rgba(146,64,14,.97)'));
  g.userData.ball=b;return g;}
 function buildBasket(yarnIdx){
  const g=new THREE.Group();
@@ -586,7 +586,7 @@ function burst(pos,color,n,spread){for(let i=0;i<(n||16);i++){
  m.position.copy(pos);scene.add(m);
  particles.push({m,v:new THREE.Vector3((Math.random()-.5)*(spread||2.4),1.6+Math.random()*1.8,(Math.random()-.5)*(spread||2.4)),life:1});}}
 /* ===== 게임 상태 ===== */
-let shake=0,hitStop=0,paused=false,pendingCombo=0,scissorsArmed=false,cutting=false,comboFreezeUntil=0,dailyMode=false,dailySeed=0,sessionStreak=0,levelIdx=0,level=null,items=[],done=new Set(),tangles=0,maxTangle=3,continueCount=0,failed=false,score=0,combo=0,lastSuccess=0,hintsLeft=2,busy=false,playing=false,history=[],treatsGot=0,treatsTotal=0,anim=null,kingBall=null;
+let shake=0,hitStop=0,paused=false,pauseAt=0,clearTimer=null,failTimer=null,pendingCombo=0,scissorsArmed=false,cutting=false,comboFreezeUntil=0,dailyMode=false,dailySeed=0,sessionStreak=0,levelIdx=0,level=null,items=[],done=new Set(),tangles=0,maxTangle=3,continueCount=0,failed=false,score=0,combo=0,lastSuccess=0,hintsLeft=2,busy=false,playing=false,history=[],treatsGot=0,treatsTotal=0,anim=null,kingBall=null;
 const board=new THREE.Group();scene.add(board);
 function clearBoard(){while(board.children.length){const c=board.children.pop();board.remove(c);
  c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}
@@ -682,6 +682,7 @@ function refreshCrossings(){
 function catScaleFor(n){return n>=15?.4:n>=13?.44:n>=10?.5:n>=7?.72:.82;}
 function ballScaleFor(n){return n>=15?.46:n>=13?.52:n>=10?.58:n>=7?.8:.9;}
 function loadLevel(idx){
+ clearTimeout(clearTimer);clearTimer=null;clearTimeout(failTimer);failTimer=null;paused=false;pauseAt=0;
  levelIdx=idx;level=randomizeLevel(idx,dailyMode?dailySeed:null);
  {const z=zoneOf(idx+1);scene.background.setHex(z.bg);scene.fog.color.setHex(z.bg);}if(dailyMode)level.name='오늘의 실타래';done=new Set();scissorsArmed=false;tangles=0;continueCount=0;failed=false;score=0;combo=0;{const df=difficultyOf(idx+1);maxTangle=df.maxTangle;hintsLeft=df.hints;}
  history=[];busy=false;anim=null;treatsGot=0;treatsTotal=0;clearBoard();
@@ -746,7 +747,7 @@ function loadLevel(idx){
    const spot=freeSpot(curves,p,taken);
    cushion.position.set(spot.x,0,spot.z);cushion.scale.setScalar(.44);board.add(cushion);
    cushion.userData.homePos=cushion.position.clone();}
-  items.push({i,yd,curve,tube,cat,ball,basket,treats,cushion,blob,pairGrp,catI,yarnI,home:start.clone(),ballHome:ball.position.clone(),phase:Math.random()*7,dizzy:0,happy:0,hintPulse:0,blockPulse:0});});
+  items.push({i,yd,curve,tube,cat,ball,basket,treats,cushion,blob,pairGrp,catI,yarnI,home:start.clone(),ballHome:ball.position.clone(),phase:Math.random()*7,dizzy:0,happy:0,hintPulse:0,hintOrder:0,blockPulse:0});});
  if(level.king){kingBall=buildBall(0,true);kingBall.scale.setScalar(.72);kingBall.position.set(3.1,0,-5.85);board.add(kingBall);}
  /* 교차 지점: 아래 실은 끊어져 있고(틈), 위 실은 자기 색 그대로 끊기지 않고 지나간다.
     위 실이 풀리면 아래 실의 끊긴 자리가 채워진다. */
@@ -859,7 +860,7 @@ function finishRoll(it){
  refreshBallBlocks(false);
  if(kingBall){kingBall.scale.multiplyScalar(.82);burst(new THREE.Vector3(2.95,1.1,-4.55),0xffd166,18,3);}
  updateHUD();
- if(done.size===level.yarns.length)setTimeout(clearStage,650);}
+ if(playing&&done.size===level.yarns.length){clearTimeout(clearTimer);clearTimer=setTimeout(()=>{clearTimer=null;if(playing&&done.size===level.yarns.length)clearStage();},650);}}
 /* ===== 실패·이어하기 =====
    실패해도 푼 실(진행도)은 유지한다. 이어하기 효과: 엉킴 전부 풀기 + 힌트 1회 추가
    + 다음 실 표시. 캐쉬(코인) 비용은 같은 판에서 이어할수록 2배씩 오른다.
@@ -867,7 +868,7 @@ function finishRoll(it){
 function failStage(){
  failed=true;busy=true;sessionStreak=0;buzz([80,50,80]);
  showToast('실이 엉켰어요!',1400);
- setTimeout(openContinuePanel,700);}
+ clearTimeout(failTimer);failTimer=setTimeout(()=>{failTimer=null;if(failed)openContinuePanel();},700);}
 function openContinuePanel(){
  const stage=levelIdx+1,cost=continueCost(stage,continueCount),coins=save.coins||0;
  $('continueSub').textContent=stage+'단계 · 고양이 '+done.size+'/'+level.yarns.length+' 바구니 도착 · 점수 '+score;
@@ -882,7 +883,7 @@ function openContinuePanel(){
  ba.disabled=!adReady();
  showPanel('continuePanel');}
 function applyContinue(source){
- continueCount++;failed=false;busy=false;tangles=0;hintsLeft++;combo=0;
+ paused=false;pauseAt=0;continueCount++;failed=false;busy=false;tangles=0;hintsLeft++;combo=0;
  hidePanels();updateHUD();
  const av=available(level,done);
  if(av.length)items[av[0]].hintPulse=2.2;
@@ -1009,14 +1010,14 @@ function useItem(kind){
   showToast(scissorsArmed?'자를 고양이나 실타래를 눌러요. 막힌 실도 바로 풀려요!':'가위를 넣었어요');return;}
  if(kind==='magnifier'){save.items.magnifier--;persist();
   const next=level.order.filter(i=>!done.has(i)).slice(0,3);
-  next.forEach((i,k)=>{items[i].hintPulse=2.2-k*.4;});
+  next.forEach((i,k)=>{items[i].hintPulse=2.6;items[i].hintOrder=k+1;});
   showToast('다음 순서: '+next.map(i=>YARNS[items[i].yarnI].name).join(' → '),3000);}
  else if(kind==='eraser'){if(tangles===0){showToast('엉킴이 없어요');return;}
   save.items.eraser--;tangles--;persist();buzz(40);
   showToast('엉킴 1회를 지웠어요 ('+tangles+'/'+maxTangle+')');}
  else if(kind==='hourglass'){save.items.hourglass--;persist();
   comboFreezeUntil=performance.now()+10000;lastSuccess=performance.now();
-  showToast('⏳ 10초 동안 콤보가 끊기지 않아요!');}
+  showToast('10초 동안 콤보가 끊기지 않아요!');}
  popS();updateHUD();}
 function cutYarn(i){
  if(!save.items.scissors||done.has(i))return;
@@ -1028,7 +1029,7 @@ function undo(){if(!playing||busy||!history.length){if(playing)showToast('되돌
 function hint(){if(!playing||busy)return;
  if(hintsLeft<=0){showToast('힌트를 다 썼어요');return;}
  const av=available(level,done);if(!av.length)return;
- hintsLeft--;items[av[0]].hintPulse=2.6;popS();updateHUD();
+ hintsLeft--;items[av[0]].hintPulse=2.6;items[av[0]].hintOrder=0;popS();updateHUD();
  showToast(YARNS[items[av[0]].yarnI].name+' 고양이나 실타래를 눌러 보세요');}
 /* 입력: 고양이·실타래 큰 터치 영역 (둘 다 같은 실) */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
@@ -1075,19 +1076,19 @@ $('btnPlay').onclick=()=>{audio();popS();startLevel(Math.min(save.unlocked,LEVEL
 $('btnLevels').onclick=()=>openLevels(null);
 $('btnDex').onclick=()=>{buildDex();showPanel('dexPanel');};
 $('btnSettings').onclick=()=>{syncSettings();showPanel('setPanel');};
-$('btnPause').onclick=()=>{if(playing){paused=true;showPanel('pausePanel');}};
+$('btnPause').onclick=()=>{if(playing&&!paused&&!failed&&!(level&&done.size>=level.yarns.length)){paused=true;pauseAt=performance.now();showPanel('pausePanel');}};
 $('btnHint').onclick=hint;$('btnUndo').onclick=undo;
 $('btnRestart').onclick=()=>{if(playing){loadLevel(levelIdx);popS();}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const panel=b.closest('.panel');
  if(panel&&panel.id==='levelPanel'&&panelReturn){const back=panelReturn;panelReturn=null;showPanel(back);return;}
  panelReturn=null;hidePanels();});
-$('btnResume').onclick=()=>{paused=false;hidePanels();};
+$('btnResume').onclick=()=>{if(pauseAt){const d=performance.now()-pauseAt;if(lastSuccess)lastSuccess+=d;if(comboFreezeUntil)comboFreezeUntil+=d;pauseAt=0;}paused=false;hidePanels();};
 $('btnPauseRestart').onclick=()=>{paused=false;hidePanels();loadLevel(levelIdx);};
 $('btnPauseLevels').onclick=()=>{openLevels('pausePanel');};
 $('btnNext').onclick=()=>{if(dailyMode)startDaily();else startLevel(levelIdx+1);};
 $('btnReplay').onclick=()=>{if(dailyMode)startDaily();else startLevel(levelIdx);};
 $('btnClearLevels').onclick=()=>openLevels('clearPanel');
-$('btnHome').onclick=()=>{paused=false;playing=false;dailyMode=false;hidePanels();syncDailyBtn();$('title').classList.remove('hide');};
+$('btnHome').onclick=()=>{clearTimeout(clearTimer);clearTimer=null;clearTimeout(failTimer);failTimer=null;failed=false;paused=false;pauseAt=0;playing=false;anim=null;busy=false;dailyMode=false;hidePanels();syncDailyBtn();$('title').classList.remove('hide');};
 $('btnDaily').onclick=()=>{audio();popS();startDaily();};
 $('itemScissors').onclick=()=>useItem('scissors');
 $('itemMagnifier').onclick=()=>useItem('magnifier');
@@ -1164,13 +1165,14 @@ function animate(){requestAnimationFrame(animate);
  if(level){const avSet=new Set(available(level,done));
   const showAnswer=levelIdx<2;
   items.forEach(it=>{const ring=it.ball.userData.ring;if(!ring)return;
-   if(it.hintPulse>0)it.hintPulse-=dt;
+   if(it.hintPulse>0){it.hintPulse-=dt;if(it.hintPulse<=0)it.hintOrder=0;}
    const hinted=it.hintPulse>0&&playing&&!done.has(it.i);
    const on=(showAnswer&&playing&&!busy&&avSet.has(it.i))||hinted;
    const blocked=showAnswer&&playing&&!done.has(it.i)&&!avSet.has(it.i);
    ring.material.opacity=hinted?1:(on?.75+Math.sin(elapsed*5)*.25:0);
    const rs=on?1+Math.sin(elapsed*5)*.14:1;ring.scale.set(rs,rs,1);
-   if(it.ball.userData.arrow){it.ball.userData.arrow.visible=on;
+   if(it.ball.userData.orderBadges)it.ball.userData.orderBadges.forEach((b,k)=>{b.visible=hinted&&it.hintOrder===k+1;if(b.visible){b.scale.set(.95,.95,1);b.position.y=1.25+Math.sin(elapsed*5+it.phase)*.09;}});
+   if(it.ball.userData.arrow){it.ball.userData.arrow.visible=on&&!(hinted&&it.hintOrder>0);
     const as=hinted?.95:.62;it.ball.userData.arrow.scale.set(as,as,1);
     it.ball.userData.arrow.position.y=(hinted?1.25:.95)+Math.sin(elapsed*5+it.phase)*.09;}
    if(it.ball.userData.lock)it.ball.userData.lock.visible=blocked&&!hinted;
