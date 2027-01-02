@@ -13,7 +13,7 @@ button:disabled{opacity:.35;cursor:default}
 button:disabled:active{transform:none}
 svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* ===== 상단 HUD: 가장자리에 붙는 얇은 바 ===== */
-#topBar{position:fixed;top:0;left:0;right:0;height:48px;z-index:5;display:flex;align-items:stretch;background:var(--bar);color:var(--cream);padding:0 4px 0 16px;pointer-events:none}
+#topBar{position:fixed;top:0;left:0;right:0;height:calc(48px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);z-index:5;display:flex;align-items:stretch;background:var(--bar);color:var(--cream);padding-left:16px;padding-right:4px;pointer-events:none}
 #hudStage{display:flex;align-items:center;font-size:19px;font-weight:800;letter-spacing:-.5px;padding-right:14px;border-right:1px solid var(--bar-line)}
 .hudMid{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 12px;min-width:0}
 #hudTangle{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;white-space:nowrap}
@@ -24,11 +24,11 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 #hudCoins:before{content:'';width:13px;height:13px;border-radius:50%;background:#e0a52e;box-shadow:inset 0 0 0 2.5px #b97e10}
 .iconBtn{pointer-events:auto;width:48px;display:flex;align-items:center;justify-content:center;color:var(--cream);border-left:1px solid var(--bar-line)}
 .iconBtn:active{background:#38260f}
-#goalLine{position:fixed;top:48px;left:0;right:0;height:22px;display:flex;align-items:center;padding:0 16px;z-index:4;background:rgba(247,241,229,.88);border-bottom:1px solid rgba(87,64,42,.25);color:var(--ink2);font-size:11.5px;font-weight:700;letter-spacing:.2px;pointer-events:none;white-space:nowrap;overflow:hidden}
-#comboWrap{position:fixed;top:70px;left:0;right:0;height:3px;background:rgba(43,29,18,.18);z-index:5;opacity:0;transition:opacity .2s;pointer-events:none}
+#goalLine{position:fixed;top:calc(48px + env(safe-area-inset-top));left:0;right:0;height:22px;display:flex;align-items:center;padding:0 16px;z-index:4;background:rgba(247,241,229,.88);border-bottom:1px solid rgba(87,64,42,.25);color:var(--ink2);font-size:11.5px;font-weight:700;letter-spacing:.2px;pointer-events:none;white-space:nowrap;overflow:hidden}
+#comboWrap{position:fixed;top:calc(70px + env(safe-area-inset-top));left:0;right:0;height:3px;background:rgba(43,29,18,.18);z-index:5;opacity:0;transition:opacity .2s;pointer-events:none}
 #comboBar{height:100%;width:100%;background:var(--accent)}
 /* ===== 하단 도구 바 ===== */
-#botBar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(8,1fr);background:var(--bar);color:var(--cream);padding-bottom:env(safe-area-inset-bottom)}
+#botBar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(7,1fr);background:var(--bar);color:var(--cream);padding-bottom:env(safe-area-inset-bottom)}
 .pillBtn,.itemBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;padding:6px 0 4px;border-right:1px solid var(--bar-line);color:var(--cream)}
 .pillBtn:last-child,.itemBtn:last-child{border-right:0}
 .pillBtn:active,.itemBtn:active{background:#38260f;transform:none}
@@ -110,7 +110,6 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
  <button class="pillBtn" id="btnHint" aria-label="힌트"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1-1 2.1h-5c0-1.1-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/></svg><span class="menuLabel">힌트</span><span class="menuCount" id="btnHintCount">2</span></button>
  <button class="pillBtn" id="btnUndo" aria-label="되돌리기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg><span class="menuLabel">되돌리기</span></button>
  <button class="pillBtn" id="btnRestart" aria-label="다시 시작"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg><span class="menuLabel">다시</span></button>
- <button class="itemBtn" id="itemAd" aria-label="광고 보고 아이템"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span class="menuLabel">광고</span></button>
  <button class="itemBtn" id="itemScissors" aria-label="가위"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg><span class="menuLabel">가위</span><span class="menuCount" id="itemScissorsCount">1</span></button>
  <button class="itemBtn" id="itemMagnifier" aria-label="돋보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="menuLabel">돋보기</span><span class="menuCount" id="itemMagnifierCount">2</span></button>
  <button class="itemBtn" id="itemEraser" aria-label="엉킴지우기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 8.5-8.5a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L13 19H8z"/><path d="M5 15l3 4M11 21h10"/></svg><span class="menuLabel">엉킴지우기</span><span class="menuCount" id="itemEraserCount">1</span></button>
@@ -146,14 +145,6 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
  <label class="setRow">색약 모드 (무늬 표시) <input type="checkbox" id="setColor"></label>
  <button class="cardBtn danger" id="btnReset">기록 지우기</button>
  <button class="cardBtn primary" data-close>닫기</button></div></div>
-<div class="panel" id="adPanel"><div class="card">
- <h2>광고 보고 아이템 받기</h2>
- <div class="sub" id="adStatus">광고를 끝까지 보면 고른 아이템 1개를 받아요.</div>
- <button class="cardBtn" data-ad-item="scissors">가위 받기</button>
- <button class="cardBtn" data-ad-item="magnifier">돋보기 받기</button>
- <button class="cardBtn" data-ad-item="eraser">엉킴지우기 받기</button>
- <button class="cardBtn" data-ad-item="hourglass">콤보유지 받기</button>
- <button class="cardBtn primary" id="btnAdClose">닫기</button></div></div>
 <div class="panel" id="pausePanel"><div class="card">
  <h2>일시정지</h2>
  <button class="cardBtn primary" id="btnResume">계속하기</button>
@@ -164,16 +155,19 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
  <h2>실이 엉켰어요</h2><div class="sub" id="continueSub"></div>
  <div id="continueInfo"></div>
  <button class="cardBtn primary" id="btnContinueCoin"></button>
- <button class="cardBtn" id="btnContinueAd">광고 보고 이어하기</button>
  <button class="cardBtn" id="btnContinueRestart">처음부터 다시 하기</button>
- <button class="cardBtn" id="btnContinueLevels">단계 목록</button></div></div>
+ <button class="cardBtn" id="btnContinueLevels">단계 목록</button>
+ <button class="cardBtn" id="btnContinueHome">처음 화면</button></div></div>
+<div class="panel" id="exitPanel"><div class="card">
+ <h2>게임을 끝낼까요?</h2><div class="sub">기록은 기기에 저장돼 있어요.</div>
+ <button class="cardBtn primary" id="btnExitCancel">계속하기</button>
+ <button class="cardBtn danger" id="btnExitConfirm">종료하기</button></div></div>
 <div class="panel" id="clearPanel"><div class="card">
  <h2 id="clearTitle">클리어</h2><div id="clearStars">★★★</div>
  <div class="sub" id="clearInfo"></div>
  <div id="clearReward"></div>
  <button class="cardBtn primary" id="btnNext">다음 단계</button>
  <button class="cardBtn" id="btnReplay">다시 하기</button>
- <button class="cardBtn" id="btnClearAd">광고 보고 아이템 받기</button>
  <button class="cardBtn" id="btnClearLevels">단계 목록</button></div></div>
 <script>
 const THREE=(()=>{
@@ -449,7 +443,7 @@ const BOARD_BOUNDS=[[-3.35,0,6.05],[3.35,0,6.05],[-3.35,.75,5.8],[3.35,.75,5.8],
  .map(a=>new THREE.Vector3(a[0],a[1],a[2]));
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
  const bar=$('botBar');const botH=bar?bar.getBoundingClientRect().height:134;
- const safeTop=68,safeBottom=Math.max(safeTop+200,h-botH-8),safeC=(safeTop+safeBottom)/2;
+ const gl=$('goalLine');const safeTop=(gl?gl.getBoundingClientRect().bottom+2:70),safeBottom=Math.max(safeTop+200,h-botH-8),safeC=(safeTop+safeBottom)/2;
  let d=camera.aspect<.62?15.0:camera.aspect<.85?12.6:11.6;
  let lz=camera.aspect<.85?1.02:.25;
  for(let it=0;it<22;it++){
@@ -681,7 +675,7 @@ function refreshCrossings(){
   if(c.fill)c.fill.visible=overDone&&!underDone;});}
 function catScaleFor(n){return n>=15?.4:n>=13?.44:n>=10?.5:n>=7?.72:.82;}
 function ballScaleFor(n){return n>=15?.46:n>=13?.52:n>=10?.58:n>=7?.8:.9;}
-function loadLevel(idx){
+function loadLevel(idx){resize();
  clearTimeout(clearTimer);clearTimer=null;clearTimeout(failTimer);failTimer=null;paused=false;pauseAt=0;
  levelIdx=idx;level=randomizeLevel(idx,dailyMode?dailySeed:null);
  {const z=zoneOf(idx+1);scene.background.setHex(z.bg);scene.fog.color.setHex(z.bg);}if(dailyMode)level.name='오늘의 실타래';done=new Set();scissorsArmed=false;tangles=0;continueCount=0;failed=false;score=0;combo=0;{const df=difficultyOf(idx+1);maxTangle=df.maxTangle;hintsLeft=df.hints;}
@@ -869,7 +863,7 @@ function failStage(){
  failed=true;busy=true;sessionStreak=0;buzz([80,50,80]);
  showToast('실이 엉켰어요!',1400);
  clearTimeout(failTimer);failTimer=setTimeout(()=>{failTimer=null;if(failed)openContinuePanel();},700);}
-function openContinuePanel(){
+function openContinuePanel(){clearTimeout(failTimer);failTimer=null;
  const stage=levelIdx+1,cost=continueCost(stage,continueCount),coins=save.coins||0;
  $('continueSub').textContent=stage+'단계 · 고양이 '+done.size+'/'+level.yarns.length+' 바구니 도착 · 점수 '+score;
  $('continueInfo').innerHTML='이어하면 <b>엉킴이 전부 풀리고 힌트 1회</b>를 받아요.<br>푼 실 '+done.size+'개는 그대로예요.'+
@@ -878,9 +872,6 @@ function openContinuePanel(){
  const bc=$('btnContinueCoin');
  bc.textContent='코인 '+cost+'개 쓰고 이어하기'+(coins<cost?' (코인 부족)':'');
  bc.disabled=coins<cost;
- const ba=$('btnContinueAd');
- ba.textContent=adReady()?'광고 보고 이어하기':'광고 보고 이어하기 (준비 중)';
- ba.disabled=!adReady();
  showPanel('continuePanel');}
 function applyContinue(source){
  paused=false;pauseAt=0;continueCount++;failed=false;busy=false;tangles=0;hintsLeft++;combo=0;
@@ -896,7 +887,7 @@ function continueWithCoins(){
  save.coins-=cost;persist();applyContinue('coin');return true;}
 async function watchAdForContinue(){
  if(!failed||adBusy)return false;
- if(!adReady()){showToast('광고는 앱 버전에서 열려요. 지금은 준비 중이에요',2600);return false;}
+ if(!adReady())return false;
  const ok=await showRewardedAd();
  if(ok)applyContinue('ad');
  else openContinuePanel();
@@ -976,7 +967,7 @@ function adPlugin(){
  catch(e){return null;}}
 function adReady(){return !!(ADMOB.rewardedUnitId&&adPlugin());}
 let adReturn=null;
-function openAdPanel(from){adReturn=from||null;
+function openAdPanel(from){if(!$('adPanel'))return;adReturn=from||null;
  $('adStatus').textContent=adReady()
   ?'광고를 끝까지 보면 고른 아이템 1개를 받아요.'
   :'앱 버전에서 광고를 보고 아이템을 받을 수 있어요. (지금은 준비 중)';
@@ -998,7 +989,7 @@ async function showRewardedAd(){
  }catch(e){adBusy=false;showToast('광고를 불러오지 못했어요. 잠시 뒤 다시 해 보세요',2600);return false;}}
 async function watchAdForItem(kind){
  if(adBusy)return;
- if(!adReady()){showToast('광고는 앱 버전에서 열려요. 지금은 준비 중이에요',2600);return;}
+ if(!adReady())return;
  if(await showRewardedAd()){
   save.items[kind]=(save.items[kind]||0)+1;persist();updateHUD();if(adReturn)showPanel(adReturn);else hidePanels();
   showToast(ITEMS[kind].name+' 1개를 받았어요!',2600);popS();}}
@@ -1090,18 +1081,44 @@ $('btnReplay').onclick=()=>{if(dailyMode)startDaily();else startLevel(levelIdx);
 $('btnClearLevels').onclick=()=>openLevels('clearPanel');
 $('btnHome').onclick=()=>{clearTimeout(clearTimer);clearTimer=null;clearTimeout(failTimer);failTimer=null;failed=false;paused=false;pauseAt=0;playing=false;anim=null;busy=false;dailyMode=false;hidePanels();syncDailyBtn();$('title').classList.remove('hide');};
 $('btnDaily').onclick=()=>{audio();popS();startDaily();};
+/* ===== 뒤로 가기 (2027-01-02 총괄 클로 검수 보완) =====
+   놀이 중: 일시정지 / 패널: 닫기·이전 패널 / 처음 화면: 종료 확인.
+   앱(WebView)은 MainActivity가 window.__yarnBack(true)를 부르고,
+   false가 돌아오면 네이티브 종료 확인 창을 띄운다. */
+let exitArmed=false;
+function goHome(){$('btnHome').click();}
+function handleBack(fromNative){
+ const open=document.querySelector('.panel.show');
+ if(open){
+  if(open.id==='exitPanel'){hidePanels();return true;}
+  if(open.id==='pausePanel'){$('btnResume').click();return true;}
+  if(open.id==='levelPanel'&&panelReturn){const back=panelReturn;panelReturn=null;showPanel(back);return true;}
+  if(open.id==='continuePanel'){goHome();return true;}
+  if(open.id==='clearPanel'){goHome();return true;}
+  panelReturn=null;hidePanels();return true;}
+ if(playing&&!failed){$('btnPause').click();return true;}
+ if(failed){openContinuePanel();return true;}
+ if(fromNative)return false;
+ showPanel('exitPanel');return true;}
+window.__yarnBack=handleBack;
+try{window.history.pushState({yarnCat:1},'');
+ addEventListener('popstate',()=>{if(exitArmed)return;handleBack(false);
+  try{window.history.pushState({yarnCat:1},'');}catch(e){}});}catch(e){}
+addEventListener('keydown',e=>{if(e.key==='Escape')handleBack(false);});
+$('btnExitCancel').onclick=()=>{popS();hidePanels();};
+$('btnExitConfirm').onclick=()=>{exitArmed=true;hidePanels();
+ if(window.YarnCatNative&&window.YarnCatNative.exitApp){window.YarnCatNative.exitApp();return;}
+ try{window.close();}catch(e){}
+ showToast('브라우저에서는 창을 직접 닫아 주세요',2600);exitArmed=false;};
 $('itemScissors').onclick=()=>useItem('scissors');
 $('itemMagnifier').onclick=()=>useItem('magnifier');
 $('itemEraser').onclick=()=>useItem('eraser');
 $('itemHourglass').onclick=()=>useItem('hourglass');
-$('itemAd').onclick=()=>{audio();popS();openAdPanel();};
-$('btnClearAd').onclick=()=>{popS();openAdPanel('clearPanel');};
+/* 광고 버튼 제거(2027-01-02 총괄 클로 검수): 애드몹 ID가 생기면 버튼부터 다시 단다 */
 $('btnContinueCoin').onclick=()=>{audio();continueWithCoins();};
-$('btnContinueAd').onclick=()=>{audio();watchAdForContinue();};
 $('btnContinueRestart').onclick=()=>{popS();hidePanels();loadLevel(levelIdx);};
 $('btnContinueLevels').onclick=()=>{popS();openLevels('continuePanel');};
-document.querySelectorAll('[data-ad-item]').forEach(b=>b.onclick=()=>watchAdForItem(b.dataset.adItem));
-$('btnAdClose').onclick=()=>{popS();if(adReturn)showPanel(adReturn);else hidePanels();};
+$('btnContinueHome').onclick=()=>{popS();goHome();};
 $('setSound').onchange=e=>{save.settings.sound=e.target.checked;persist();bgm();};
 $('setVibrate').onchange=e=>{save.settings.vibrate=e.target.checked;persist();buzz(40);};
 $('setColor').onchange=e=>{save.settings.colorblind=e.target.checked;persist();if(level)loadLevel(levelIdx);};
