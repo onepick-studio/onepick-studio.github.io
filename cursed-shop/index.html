@@ -2,34 +2,35 @@
 <title>저주받은 잡화점</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-body{margin:0;background:#171008;color:#f3e5c3;font-family:"Malgun Gothic",sans-serif;overflow:hidden}
+body{margin:0;background:#171008;color:#ead9b0;font-family:Georgia,"Noto Serif KR","Malgun Gothic",serif;overflow:hidden}
 #wrap{position:relative;width:100vw;height:100dvh;background:#000}
-.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,2,.55),transparent 30%,transparent 55%,rgba(10,6,2,.72))}
-#top{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px 12px;font-weight:700;text-shadow:0 2px 4px #000}
-#top .t{font-size:20px;letter-spacing:1px}
-.pill{background:rgba(43,28,12,.88);border:1px solid #8a6a35;padding:5px 12px;font-size:15px}
-#panel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(38,24,10,.94);border:2px solid #8a6a35;padding:10px 12px;max-height:52dvh;overflow:auto}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.93) saturate(.94) sepia(.10) contrast(1.02)}
+#shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 46%,rgba(8,4,1,.52) 100%),linear-gradient(180deg,rgba(10,6,2,.5),transparent 26%,transparent 58%,rgba(10,6,2,.78))}
+#top{position:absolute;top:0;left:0;right:0;display:flex;gap:0;align-items:baseline;padding:9px 16px;font-weight:700;background:linear-gradient(180deg,rgba(24,14,5,.82),rgba(24,14,5,.55) 78%,transparent);border-bottom:1px solid rgba(138,106,53,.45)}
+#top .t{font-size:20px;letter-spacing:0;color:#f0dcab;margin-right:18px}
+.pill{padding:2px 14px;font-size:15px;color:#dcc48d;border-left:1px solid rgba(168,132,74,.5)}
+#panel{position:absolute;left:10px;right:10px;bottom:10px;background:repeating-linear-gradient(90deg,rgba(255,214,140,.025) 0 2px,transparent 2px 92px),rgba(34,21,9,.95);border:1px solid #7d5c2c;outline:1px solid rgba(20,11,3,.9);outline-offset:-5px;box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,220,150,.14);padding:14px 16px;max-height:52dvh;overflow:auto}
 #msg{font-size:17px;line-height:1.45;min-height:48px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-button{background:#5a3d16;color:#ffe9b8;border:1px solid #c49a4e;padding:10px 14px;font-size:16px;font-weight:700;cursor:pointer}
-button:active{background:#7a551f}button:disabled{opacity:.4}
-button.sel{background:#a8731c;color:#fff;border-color:#ffd97a}
-.card{background:#2e1d0b;border:1px solid #8a6a35;padding:8px 10px;min-width:150px;flex:1;cursor:pointer}
-.card.sel{border-color:#ffd97a;background:#4a3010}
+button{background:#4c3312;color:#ecd7a4;border:1px solid #8a6a35;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,220,150,.16),0 3px 8px rgba(0,0,0,.45);padding:10px 14px;font-size:16px;font-family:inherit;font-weight:700;cursor:pointer}
+button:active{background:#65451a;transform:translateY(1px)}button:disabled{opacity:.4}
+button.sel{background:#7d5518;color:#fff3d0;border-color:#c49a4e}
+.card{background:rgba(24,15,6,.72);border:1px solid #6b4d22;border-top:3px solid #6b4d22;padding:9px 10px;min-width:150px;flex:1;cursor:pointer}
+.card.sel{border-color:#c49a4e;border-top-color:#c49a4e;background:rgba(58,38,13,.9)}
 .card b{font-size:17px}.card small{display:block;color:#d8c08a;margin-top:3px;line-height:1.35}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:none}
 #battleUI{position:absolute;left:10px;right:10px;bottom:10px;display:none;gap:8px;align-items:center}
-#blog{flex:1;background:rgba(20,10,4,.85);border:1px solid #8a6a35;padding:8px 12px;font-size:16px;min-height:44px}
+#blog{flex:1;background:rgba(26,16,6,.92);border:1px solid #7d5c2c;box-shadow:0 8px 22px rgba(0,0,0,.55);padding:10px 14px;font-size:16px;min-height:44px}
 @media(max-width:700px){#top .t{font-size:16px}.pill{font-size:13px;padding:4px 8px}#msg{font-size:15px}button{font-size:14px;padding:9px 10px}}
 
-#ownerImg,#custImg{position:absolute;bottom:0;height:74dvh;max-width:30vw;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.8));pointer-events:none;z-index:1}
+#ownerImg,#custImg{position:absolute;bottom:1.5dvh;height:63dvh;max-width:26vw;object-fit:contain;object-position:bottom;filter:brightness(.90) saturate(.92) sepia(.16) contrast(1.03) drop-shadow(-6px 12px 12px rgba(0,0,0,.75));-webkit-mask-image:linear-gradient(180deg,#000 88%,rgba(0,0,0,.55) 97%,transparent);mask-image:linear-gradient(180deg,#000 88%,rgba(0,0,0,.55) 97%,transparent);pointer-events:none;z-index:1}
 #ownerImg{left:1vw}#custImg{right:1vw;transform:scaleX(-1)}
 #panel{z-index:2}
 @media(min-width:900px){#panel{left:19vw;right:19vw}}
-.card img{width:100%;height:86px;object-fit:cover;display:block;margin-bottom:6px;border:1px solid #6b4d22}
-.card img.unknown{filter:brightness(.78) grayscale(.3)}
-@media(max-width:700px){#ownerImg,#custImg{height:52dvh;opacity:.92}.card img{height:60px}}
+.card img{width:100%;height:118px;object-fit:contain;display:block;margin-bottom:7px;background:radial-gradient(ellipse at 50% 62%,#3a2810,#171006 78%);border:1px solid #59401d;filter:brightness(.94) saturate(.94) sepia(.10)}
+.card img.unknown{filter:brightness(.80) saturate(.65) sepia(.22)}
+@media(max-width:700px){#ownerImg{height:38dvh;left:0}#custImg{height:38dvh;right:0;opacity:.95}.card img{height:84px}#panel{max-height:62dvh}}
+@media(max-height:520px){#ownerImg,#custImg{height:58dvh}#panel{max-height:66dvh;padding:8px 12px}#msg{font-size:14px;min-height:0}.card img{height:56px}button{padding:7px 10px;font-size:14px}#top{padding:5px 12px}}
 </style></head><body><div id="wrap">
 <img class="bg" id="bg" alt="">
 <div id="shade"></div><img id="ownerImg" alt="잡화점 주인"><img id="custImg" alt="모험가 손님"><canvas id="cv"></canvas>
@@ -42,14 +43,14 @@ button.sel{background:#a8731c;color:#fff;border-color:#ffd97a}
 /* ===== 데이터 표 (항목만 추가하면 확장) ===== */
 const DATA={
 curses:[
-{id:"blood",name:"피의 검",item:"검",color:"#e33",fx:"휘두를수록 붉게 달아올라 피해 증가",cost:"주인 체력이 조금씩 닳는다",pow:1.5},
-{id:"laugh",name:"웃는 방패",item:"방패",color:"#fc3",fx:"막을 때 웃으며 적을 밀쳐낸다",cost:"가끔 방어를 푼다",pow:1.2},
-{id:"boots",name:"거꾸로 신발",item:"신발",color:"#6cf",fx:"이동 속도 두 배, 연속 공격",cost:"방향이 뒤집혀 벽에 부딪힌다",pow:1.3},
-{id:"greed",name:"탐욕의 주머니",item:"주머니",color:"#fd6",fx:"전리품 두 배",cost:"무거워져 느려진다",pow:1.1},
-{id:"shadow",name:"그림자 망토",item:"망토",color:"#a6f",fx:"적 뒤로 순간이동해 찌른다",cost:"그림자가 적을 더 부른다",pow:1.4},
-{id:"scream",name:"울부짖는 활",item:"활",color:"#9f6",fx:"화살이 적을 쫓아간다",cost:"비명에 적이 몰려든다",pow:1.35},
-{id:"frost",name:"얼어붙은 심장",item:"목걸이",color:"#aff",fx:"맞으면 주변 적이 얼어붙는다",cost:"주인도 함께 느려진다",pow:1.25},
-{id:"coin",name:"행운의 동전",item:"동전",color:"#ffe27a",fx:"치명타가 자주 터진다",cost:"뒷면이면 무기를 놓친다",pow:1.45}],
+{id:"blood",name:"피의 검",item:"검",color:"#b03a2e",fx:"휘두를수록 붉게 달아올라 피해 증가",cost:"주인 체력이 조금씩 닳는다",pow:1.5},
+{id:"laugh",name:"웃는 방패",item:"방패",color:"#c9a227",fx:"막을 때 웃으며 적을 밀쳐낸다",cost:"가끔 방어를 푼다",pow:1.2},
+{id:"boots",name:"거꾸로 신발",item:"신발",color:"#5b7d99",fx:"이동 속도 두 배, 연속 공격",cost:"방향이 뒤집혀 벽에 부딪힌다",pow:1.3},
+{id:"greed",name:"탐욕의 주머니",item:"주머니",color:"#c9a83c",fx:"전리품 두 배",cost:"무거워져 느려진다",pow:1.1},
+{id:"shadow",name:"그림자 망토",item:"망토",color:"#7d639e",fx:"적 뒤로 순간이동해 찌른다",cost:"그림자가 적을 더 부른다",pow:1.4},
+{id:"scream",name:"울부짖는 활",item:"활",color:"#7d9e57",fx:"화살이 적을 쫓아간다",cost:"비명에 적이 몰려든다",pow:1.35},
+{id:"frost",name:"얼어붙은 심장",item:"목걸이",color:"#8fb3b0",fx:"맞으면 주변 적이 얼어붙는다",cost:"주인도 함께 느려진다",pow:1.25},
+{id:"coin",name:"행운의 동전",item:"동전",color:"#d9b84a",fx:"치명타가 자주 터진다",cost:"뒷면이면 무기를 놓친다",pow:1.45}],
 adventurers:[
 {name:"풋내기 검사",hp:90,atk:12,gold:180,likes:["coin","boots"],hates:["blood"],color:"#7aa7d9",skin:"#f2c79b",hair:"#6b4a2a",scale:.92},
 {name:"베테랑 기사",hp:170,atk:20,gold:420,likes:["blood","laugh"],hates:["greed"],color:"#9aa3ad",skin:"#e8b48c",hair:"#555",scale:1.05},
@@ -80,6 +81,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v
 S=load()||{version:1,gold:500,rep:50,day:1,sold:0,up:{},stock:[]};
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+function josa(w,a,b){const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)}
 let sel=null, cust=null, phase="shop";
 function newItem(){const c=pick(DATA.curses);const grade=Math.random()<.18?3:Math.random()<.45?2:1;
  return{curse:c.id,grade,known:false,base:Math.round((90+c.pow*70)*grade*rnd(.85,1.2))}}
@@ -97,10 +99,10 @@ function renderShop(){
   cust.name=pick(["민준","서연","도윤","하린","태오","유나","건우","채원"])+" · "+cust.name}
  if(cust.sprite)$("custImg").src=ASSETS[cust.sprite];
  const likes=cust.likes.map(id=>curseOf({curse:id}).name).join(", ");
- msg(`<b>${cust.name}</b>이(가) 들어왔습니다. 지갑 ${cust.gold}금화. 좋아하는 저주: ${likes}.<br>팔 물건을 고르세요. 감정하면 저주를 알 수 있습니다.`);
+ msg(`<b>${josa(cust.name,"이","가")}</b> 들어왔습니다. 지갑 ${cust.gold}금화. 좋아하는 저주: ${likes}.<br>팔 물건을 고르세요. 감정하면 저주를 알 수 있습니다.`);
  const cards=$("cards");cards.innerHTML="";
  S.stock.forEach((it,i)=>{const c=curseOf(it);const d=document.createElement("div");d.className="card"+(sel===i?" sel":"");
-  d.innerHTML=`<img class="${it.known?'':'unknown'}" src="${ASSETS['item_'+c.id]}" alt="저주 물건"><b>${it.known?c.name:"정체 모를 "+c.item}</b><small>${it.known?c.fx+"<br>대가: "+c.cost:"저주 미확인"}<br>등급 ${"★".repeat(it.grade)} · 값 ${it.base}금화</small>`;
+  d.innerHTML=`<img class="${it.known?'':'unknown'}" src="${ASSETS['item_'+c.id]}" alt="저주 물건"><b>${it.known?c.name:"정체 모를 "+c.item}</b><small>${it.known?c.fx+"<br>대가: "+c.cost:"저주 미확인"}<br>등급 ${it.grade}단계 · 값 ${it.base}금화</small>`;
   d.onclick=()=>{sel=i;renderShop()};cards.appendChild(d)});
  const it=S.stock[sel];const appCost=S.up.appraise?15:30;
  const list=[];
@@ -118,20 +120,20 @@ function sell(reveal){
  price=Math.min(Math.round(price),cust.gold);
  S.gold+=price;S.sold++;S.stock.splice(sel,1);while(S.stock.length<stockN())S.stock.push(newItem());
  const buyer=cust,hidden=!reveal;sel=null;save();hud();
- msg(`${buyer.name}이(가) <b>${c.name}</b>을(를) ${price}금화에 샀습니다. ${hidden?"저주는 숨겼습니다.":"저주를 밝혔습니다."}<br>던전으로 떠납니다. 그 물건으로 싸우는 모습을 보세요.`);
+ msg(`${josa(buyer.name,"이","가")} <b>${josa(c.name,"을","를")}</b> ${price}금화에 샀습니다. ${hidden?"저주는 숨겼습니다.":"저주를 밝혔습니다."}<br>던전으로 떠납니다. 그 물건으로 싸우는 모습을 보세요.`);
  $("cards").innerHTML="";btns([["전투 관람하기",()=>startBattle(buyer,it,hidden,price)]]);
 }
 /* ===== 전투 관람: 관절 캐릭터 ===== */
 const cv=$("cv"),ctx=cv.getContext("2d");let B=null;
 function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
 addEventListener("resize",resize);resize();
-function fighter(x,opt){return{x,y:0,vx:0,hp:opt.hp,mhp:opt.hp,atk:opt.atk,opt,phase:rnd(0,6),state:"walk",t:0,rest:0,face:1,hitDone:false,flash:0,dead:0}}
+function fighter(x,opt){return{x,y:0,vx:0,swingAmt:0,hp:opt.hp,mhp:opt.hp,atk:opt.atk,opt,phase:rnd(0,6),state:"walk",t:0,rest:0,face:1,hitDone:false,flash:0,dead:0}}
 function startBattle(buyer,it,hidden,price){
  phase="battle";$("bg").src=ASSETS.battle;$("ownerImg").style.display="none";$("custImg").style.display="none";$("panel").style.display="none";cv.style.display="block";$("battleUI").style.display="flex";
  const c=curseOf(it);const tier=(S.sold>0&&S.sold%12===0)?DATA.enemies.length-1:Math.min(DATA.enemies.length-2,Math.floor(S.sold/4)+(Math.random()<.3?1:0));
  const en=DATA.enemies[tier];
  B={buyer,it,hidden,price,c,hero:fighter(innerWidth*.30,{...buyer,hp:Math.round(buyer.hp*1.9)}),foe:fighter(innerWidth*.70,{...en,hp:Math.round(en.hp*3.4),name:en.name,color:en.color,skin:"#cbb",hair:"#333",scale:en.scale,sprite:FOE_SPRITE[tier],foe:true}),
-    charges:3,speed:1,over:false,log:`${buyer.name}이(가) ${c.name}을(를) 들고 ${en.name} 앞에 섰습니다.`,fx:[],t:0,curseFx:0};
+    charges:3,speed:1,over:false,log:`${josa(buyer.name,"이","가")} ${josa(c.name,"을","를")} 들고 ${en.name} 앞에 섰습니다.`,fx:[],t:0,curseFx:0};
  $("blog").textContent=B.log;$("speedBtn").textContent="배속 x1";requestAnimationFrame(loop);
 }
 $("speedBtn").onclick=()=>{if(!B)return;B.speed=B.speed>=3?1:B.speed+1;$("speedBtn").textContent="배속 x"+B.speed};
@@ -142,7 +144,7 @@ $("curseBtn").onclick=()=>{if(!B||B.over||B.charges<=0)return;B.charges--;B.curs
 function groundY(){return innerHeight*.78}
 function burst(x,y,color,n){for(let i=0;i<n;i++)B.fx.push({x,y,vx:rnd(-160,160),vy:rnd(-220,20),life:rnd(.4,.9),color})}
 let last=performance.now();
-function loop(now){if(phase!=="battle"||!B)return;const dt=Math.min(.05,(now-last)/1000)*B.speed;last=now;step(dt);draw();requestAnimationFrame(loop)}
+function loop(now){if(phase!=="battle"||!B)return;const dt=Math.min(.05,(now-last)/1000)*B.speed;dtDraw=Math.min(.05,dt);last=now;step(dt);draw();requestAnimationFrame(loop)}
 function step(dt){
  B.t+=dt;const h=B.hero,f=B.foe,gy=groundY();
  [h,f].forEach(p=>{p.flash=Math.max(0,p.flash-dt*4);p.t+=dt});
@@ -152,20 +154,20 @@ function step(dt){
  if(B.over){const loser=h.hp<=0?h:f;if(loser.dead<1)loser.dead+=dt;return}
  const dist=f.x-h.x,reach=188;
  // 이동: 걷기 주기를 이동 거리로 계산해 발 미끄러짐 방지
- function move(p,target,sp){const d=target-p.x;if(Math.abs(d)<4){p.vx=0;return}
-  p.vx=Math.sign(d)*sp;p.x+=p.vx*dt;p.face=Math.sign(d);
-  const stride=Math.min(425,365*p.opt.scale)*.41;p.phase+=Math.abs(p.vx)*dt/stride*Math.PI}
+ function move(p,target,sp){const d=target-p.x;if(Math.abs(d)<4){p.vx*=Math.max(0,1-dt*8);p.x+=p.vx*dt;return}
+  const tv=Math.sign(d)*Math.min(sp,Math.abs(d)*3.2);p.vx+=(tv-p.vx)*Math.min(1,dt*7);p.x+=p.vx*dt;if(Math.abs(p.vx)>4)p.face=Math.sign(p.vx);
+  const stride=Math.min(378,332*p.opt.scale)*(p.opt.foe?1.14:1)*(innerHeight<520?.82:1)*.40;p.phase+=Math.abs(p.vx)*dt/stride*Math.PI}
  if(h.state==="walk"){move(h,f.x-reach,B.c.id==="boots"?190:(B.c.id==="greed"||B.c.id==="frost")?82:115);h.rest-=dt;if(Math.abs(dist)<=reach+6&&h.rest<=0){h.state="attack";h.t=0;h.hitDone=false}}
  if(f.state==="walk"){move(f,h.x+reach,80);f.rest-=dt;if(Math.abs(dist)<=reach+6&&f.rest<=0){f.state="attack";f.t=0;f.hitDone=false}}
  function attack(p,q,isHero){const dur=.62,pr=p.t/dur;
-  if(pr>=.65&&!p.hitDone){p.hitDone=true;let dmg=p.atk*rnd(.85,1.2);
+  if(pr>=.72&&!p.hitDone){p.hitDone=true;let dmg=p.atk*rnd(.85,1.2);
    if(isHero){dmg*=B.c.pow*(B.c.id==="coin"?(Math.random()<.15?.2:Math.random()<.45?2:1):1);
-    if(B.c.id==="blood"){p.hp-=4;burst(p.x,gy-80,"#e33",6)}
+    if(B.c.id==="blood"){p.hp-=4;burst(p.x,gy-80,"#b03a2e",6)}
     if(B.c.id==="boots"&&Math.random()<.25){p.x-=60;B.log="거꾸로 신발이 뒤집혀 벽에 부딪혔습니다!"}
     if(B.c.id==="shadow"&&Math.random()<.35){p.x=q.x+150;p.face=-1;q.face=1;B.log="그림자 망토로 적 뒤에 나타났습니다!"}
     burst(q.x,gy-95,B.c.color,14)}
    if(!isHero&&B.c.id==="laugh"&&Math.random()<.45){dmg*=.25;B.log="웃는 방패가 웃으며 적을 밀쳐냈습니다!";p.x+=(p.x>q.x?46:-46);burst(q.x,gy-90,B.c.color,12)}
-   if(!isHero&&B.c.id==="frost"){p.t-=.45;burst(p.x,gy-90,"#aff",10)}
+   if(!isHero&&B.c.id==="frost"){p.t-=.45;burst(p.x,gy-90,"#8fb3b0",10)}
    if(isHero&&B.c.id==="scream"){dmg*=1.25;burst(q.x,gy-110,B.c.color,18);B.log="울부짖는 활의 화살이 적을 쫓아갔습니다!"}
    q.hp-=dmg;q.flash=1;q.x+=p.face*10}
   if(pr>=1){p.state="walk";p.t=0;p.rest=rnd(.25,.7)}}
@@ -176,7 +178,7 @@ function step(dt){
   const loot=win?Math.round(rnd(60,160)*(B.c.id==="greed"?2:1)):0;
   S.rep=Math.max(0,Math.min(100,S.rep+repD));S.gold+=loot;S.day++;save();hud();
   B.log=win?`${B.buyer.name} 승리! 전리품 ${loot}금화를 나눠 받았습니다. 평판 ${repD>0?"+":""}${repD}`
-           :`${B.buyer.name}이(가) 쓰러졌습니다. ${B.hidden?"숨긴 저주 때문에 소문이 나쁩니다.":""} 평판 ${repD}`;
+           :`${josa(B.buyer.name,"이","가")} 쓰러졌습니다. ${B.hidden?"숨긴 저주 때문에 소문이 나쁩니다.":""} 평판 ${repD}`;
   $("blog").textContent=B.log;
   setTimeout(()=>{cust=null;renderShop()},2600)}
 }
@@ -185,14 +187,14 @@ function drawPart(img,sx,sy,sw,sh,px,py,dx,dy,scale,angle,flip){
  ctx.save();ctx.translate(dx,dy);ctx.scale(flip*scale,scale);ctx.rotate(angle);
  ctx.drawImage(img,sx,sy,sw,sh,-px,-py,sw,sh);ctx.restore();
 }
-function drawChar(p,isHero){
+let dtDraw=.016;function drawChar(p,isHero){
  const img=SPRITES[p.opt.sprite||'novice'];
- const gy=groundY(),H=Math.min(425,365*p.opt.scale)*(innerHeight<520?.82:1);
+ const gy=groundY()+14,H=Math.min(378,332*p.opt.scale)*(p.opt.foe?1.14:1)*(innerHeight<520?.82:1);
  if(!img||!img.complete||!img.naturalWidth){return}
  const W=H*img.naturalWidth/img.naturalHeight,sc=H/img.naturalHeight;
  const iw=img.naturalWidth,ih=img.naturalHeight;
  const walking=p.state==="walk"&&Math.abs(p.vx)>1;
- const swing=walking?Math.sin(p.phase)*.45:0;
+ p.swingAmt+= ((walking?1:0)-p.swingAmt)*Math.min(1,dtDraw*6);const swing=Math.sin(p.phase)*.45*p.swingAmt;
  const bob=walking?Math.abs(Math.sin(p.phase))*5:Math.sin(B.t*2+p.phase)*1.6;
  const hipY=gy-H*.46-bob, shY=gy-H*.80-bob;
  let lean=walking?-.05:0, armA=-swing*.55-.08, headA=-lean*.6;
@@ -201,12 +203,12 @@ function drawChar(p,isHero){
   armA=pr<.35? -.08+(pr/.35)*1.15 : pr<.75? 1.07-((pr-.35)/.4)*1.95 : -.88+((pr-.75)/.25)*.8;
   lean=pr<.35?.10:pr<.75?-.16:-.04; headA=-lean*.5}
  if(p.flash>0){lean-=.08;headA-=.12}
- ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(p.x,gy+7,W*.34,10,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(p.x+4,gy+9,Math.max(58,W*.58),13,0,0,7);ctx.fill();ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(p.x+3,gy+8,Math.max(42,W*.42),9,0,0,7);ctx.fill();
  ctx.save();ctx.translate(p.x,gy);
  if(p.dead>0)ctx.rotate(p.face*Math.min(1,p.dead)*1.35);
  ctx.translate(-p.x,-gy);
- if(p.flash>0)ctx.filter='brightness(1.9)';
- if(p.opt.foe)ctx.filter=(p.flash>0?'brightness(1.5) ':'brightness(.62) ')+'hue-rotate(-38deg) saturate(1.5)';
+ ctx.filter='brightness(.93) saturate(.92) sepia(.15) contrast(1.03)';if(p.flash>0)ctx.filter='brightness(1.55) saturate(.8) sepia(.2)';
+ if(p.opt.foe)ctx.filter=(p.flash>0?'brightness(1.35) ':'brightness(.74) ')+'saturate(.78) sepia(.28) hue-rotate(-14deg) contrast(1.04)';
  const flip=p.face, cx=p.x;
  // 다리: 고관절(hipY) 기준 좌/우 절반 반대 회전, 걷기 주기는 이동 거리로 계산됨
  drawPart(img,0,ih*.53,iw*.52,ih*.47,iw*.30,0,cx-flip*W*.06,hipY,sc,-swing,flip);
@@ -225,28 +227,28 @@ function drawChar(p,isHero){
   const armLen=H*.34, hx=shX-flip*Math.sin(armA)*armLen, hy=shYY+Math.cos(armA)*armLen;
   const it=ITEM_IMG[B.c.id];
   if(it&&it.complete&&it.naturalWidth){
-   const r=H*.068;
-   ctx.save();ctx.shadowColor=B.c.color;ctx.shadowBlur=B.curseFx>0?26:12;
-   ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.clip();
+   const r=H*.058;
+   ctx.save();ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=10;ctx.globalAlpha=.96;
+   ctx.beginPath();ctx.rect(hx-r,hy-r,r*2,r*2);ctx.clip();
    ctx.drawImage(it,hx-r,hy-r,r*2,r*2);ctx.restore();
-   ctx.strokeStyle=B.c.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.stroke();
+   ctx.globalAlpha=1;
    if(p.state==="attack"&&p.t/.62>.35&&p.t/.62<.85){
-    ctx.strokeStyle=B.c.color;ctx.globalAlpha=.5;ctx.lineWidth=9;
+    ctx.strokeStyle=B.c.color;ctx.globalAlpha=.28;ctx.lineWidth=7;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(shX,shYY,armLen+H*.08,flip>0?-.4:Math.PI-1.2,flip>0?.9:Math.PI+.4,flip<0);ctx.stroke();ctx.globalAlpha=1}
   }
  }
  ctx.restore();
  const w=Math.max(104,W*.72),x=p.x-w/2,y=gy-H-26;
- ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(x,y,w,7);
- ctx.fillStyle=isHero?"#7ed957":"#e34";ctx.fillRect(x,y,w*Math.max(0,p.hp/p.mhp),7);
- ctx.fillStyle="#fff";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+ ctx.fillStyle="rgba(16,9,3,.78)";ctx.fillRect(x-1,y-1,w+2,9);ctx.strokeStyle="rgba(168,132,74,.8)";ctx.lineWidth=1;ctx.strokeRect(x-1.5,y-1.5,w+3,10);
+ ctx.fillStyle=isHero?"#8fae4e":"#a63d2e";ctx.fillRect(x,y,w*Math.max(0,p.hp/p.mhp),7);
+ ctx.fillStyle="#f0dcab";ctx.font="bold 15px Georgia,serif";ctx.textAlign="center";
  ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText(p.opt.name,p.x,y-6);ctx.shadowBlur=0;
 }
 function draw(){
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
  drawChar(B.foe,false);drawChar(B.hero,true);
  B.fx.forEach(p=>{ctx.fillStyle=p.color;ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1});
- ctx.fillStyle="#ffe9b8";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
+ ctx.fillStyle="#ecd7a4";ctx.font="bold 18px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
  ctx.fillText(`${B.c.name} · ${B.c.fx}`,innerWidth/2,64);ctx.shadowBlur=0;
 }
 renderShop();
