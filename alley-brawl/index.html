@@ -35,7 +35,13 @@ button{font:inherit;color:var(--bt);background:var(--bb);border:2px solid var(--
 .card button svg{width:52px;height:52px;flex:none;background:#2a2145;border:1px solid #4a3f73}
 .card button.go{justify-content:center}
 #bs button{border-radius:50%!important}
-</style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><div style="opacity:.6;font-size:12px;margin-top:6px">포장마차 골목 싸움 v4.0</div><button id="how">하는 법</button><button id="ls">세로로 하기</button></div></section>
+
+.card{width:min(760px,96vw)!important;max-height:94vh!important}
+.card button{padding:7px 12px!important;font-size:15px!important;min-height:0!important;height:auto!important}
+.card button svg{width:42px;height:42px}
+.card .pk{width:calc(50% - 6px)!important;display:inline-flex!important;vertical-align:top;margin:3px!important}
+.card button.go{width:100%!important}
+</style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><div style="opacity:.6;font-size:12px;margin-top:6px">포장마차 골목 싸움 v4.1</div><button id="how">하는 법</button><button id="ls">세로로 하기</button></div></section>
 <section class="scr" id="map"><div class="top"><button id="bk">나가기</button><span id="tot"></span><button class="snd"></button></div><p id="pk"></p><div id="ms"></div></section>
 <section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="bchar">캐릭터</button><button id="bup">강화</button><button id="bmenu">메뉴</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="bk2">발차기</button><button id="br">구르기</button><button id="bauto">자동 OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
 <div class="pop" id="pop"></div><script>
