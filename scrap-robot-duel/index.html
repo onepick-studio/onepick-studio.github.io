@@ -6593,18 +6593,23 @@ function makeLeg(i, mat) {
       ),
       knee = new Pe.Group();
     knee.position.y = -1.15;
-    let shinIn = new In();
-    if (i === "legs")
-      shinIn.cyl(0.42, 0.5, 0.8, zn, 0, -0.4, 0).box(0.95, 0.45, 1.5, Ze, 0, -0.9, 0.2, { r: 0.14 });
-    else {
+    let shinIn = new In(),
+      ankle = new Pe.Group();
+    ankle.position.y = -0.75;
+    if (i === "legs") {
+      shinIn.cyl(0.42, 0.5, 0.8, zn, 0, -0.4, 0);
+      ankle.add(Pi(new In().box(0.95, 0.45, 1.5, Ze, 0, -0.15, 0.2, { r: 0.14 }).build(), mat));
+    } else {
       for (let e = 0; e < 3; e++)
         shinIn.tor(0.36, 0.09, "#cfd7de", 0, -0.18 - e * 0.24, 0, { rx: Math.PI / 2 + 0.14 });
-      shinIn.box(1.05, 0.4, 1.6, "#5fb04a", 0, -0.9, 0.25, { r: 0.15 });
+      ankle.add(Pi(new In().box(1.05, 0.4, 1.6, "#5fb04a", 0, -0.15, 0.25, { r: 0.15 }).build(), mat));
     }
     knee.add(Pi(shinIn.build(), mat));
+    knee.add(ankle);
     g.add(thigh);
     g.add(knee);
     g.userData.knee = knee;
+    g.userData.ankle = ankle;
     return g;
   }
   if (i !== "wheel" && i !== "track") return Pi(kb(i), mat);
@@ -6796,15 +6801,19 @@ var Mf = class {
     }
     ((this.legSpin = []),
     (this.knees = []),
+    (this.ankles = []),
+    (this.pelvis = new Pe.Group()),
+    this.g.add(this.pelvis),
     (this.lg = [-1, 1].map((e) => {
       let n = new Pe.Group(),
         m = makeLeg(this.leg, this.m);
       if (m.userData.spin) this.legSpin.push(...m.userData.spin);
       if (m.userData.knee) this.knees.push(m.userData.knee);
+      if (m.userData.ankle) this.ankles.push(m.userData.ankle);
       return (
         n.position.set(e * 0.75, 2.29, 0),
         n.add(m),
-        this.g.add(n),
+        this.pelvis.add(n),
         n
       );
     })),
@@ -8457,10 +8466,19 @@ function yf(i, t) {
   if (i.legSpin && i.y <= 0 && !window.__garageOn)
     for (let sp of i.legSpin)
       sp.o.rotation.x += ((i.vx * i.f) / (sp.r * (i.g.scale.x || 1))) * t;
-  (Rs(i.lg[0].rotation, "x", d, e),
-    Rs(i.lg[1].rotation, "x", p, e),
-    Rs(i.lg[0].position, "y", 2.29 - pd, e),
-    Rs(i.lg[1].position, "y", 2.29 - pd, e),
+  (i.pelvis &&
+      (i.pelvis.rotation.y =
+        window.__garageOn || W.demo ? 0 : 0.42 * i.f),
+    Rs(i.lg[0].rotation, "x", d, a && Math.abs(i.vx) > 2 ? 1 : e),
+    Rs(i.lg[1].rotation, "x", p, a && Math.abs(i.vx) > 2 ? 1 : e),
+    Rs(i.lg[0].position, "y", 2.29 - pd, a && Math.abs(i.vx) > 2 ? 1 : e),
+    Rs(i.lg[1].position, "y", 2.29 - pd, a && Math.abs(i.vx) > 2 ? 1 : e),
+    i.ankles &&
+      i.ankles.forEach((an, ai) => {
+        let hip = ai ? p : d,
+          kn = i.knees && i.knees[ai] ? i.knees[ai].rotation.x : 0;
+        Rs(an.rotation, "x", a ? -(hip + kn) : 0, a && Math.abs(i.vx) > 2 ? 1 : e);
+      }),
     i.knees &&
       i.knees.forEach((kn, ki) => {
         let swing = a && (i.leg === "legs" || i.leg === "spring")
@@ -8470,7 +8488,7 @@ function yf(i, t) {
               : i.k === "K" && i.st === "atk" && ki === 1
                 ? 0.25
                 : 0.08;
-        Rs(kn.rotation, "x", swing, Math.min(1, t * 22));
+        Rs(kn.rotation, "x", swing, a && Math.abs(i.vx) > 2 ? 1 : Math.min(1, t * 22));
       }),
     i.m.emissive.set(
       i.fl > 0
@@ -8538,8 +8556,8 @@ function jb(i) {
     r,
     a;
   if (window.__garageOn) {
-    let d = 16.8,
-      off = Math.tan((Q.cam.fov * Math.PI) / 360) * d * Q.cam.aspect * 0.64;
+    let d = 19.5,
+      off = Math.tan((Q.cam.fov * Math.PI) / 360) * d * Q.cam.aspect * 0.8;
     (n.position.lerp(tw.set(t.x + off, 4.7, d), 0.14),
       n.lookAt(n.position.x, 2.5, 0),
       Q.sun.follow(t.x, 0));
