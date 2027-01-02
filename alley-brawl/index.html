@@ -270,7 +270,7 @@ $('bmenu').onclick=()=>{au();optPanel()};
 function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0)+Math.floor(V.st.filter(x=>x>0).length/3)+(V.adMat||0),left=stars-(V.upSpent||0);
  const rows=Object.keys(G.PK).map(k=>{const lv=V.pk[k]||0,cost=(lv+1)*2;
   return `<button class="pk" data-k="${k}" ${lv>=5||left<cost?'disabled':''}>${G.PK[k][0]} Lv.${lv}<small>${G.PK[k][1]} · 재료 ${cost}개</small></button>`}).join('');
- card(`<h2>강화</h2><p>강화 재료: ${left}개 (별+깬 판 보너스)</p>${rows}<button class="pk">광고 재료 (준비 중)<small>보상형 광고</small></button><button class="go">닫기</button>`,n=>{
+ card(`<h2>강화</h2><p>강화 재료: ${left}개 (별+깬 판 보너스)</p>${rows}<button class="go">닫기</button>`,n=>{
   const ks=Object.keys(G.PK);if(n===ks.length){showAd(()=>{V.adMat=(V.adMat||0)+3;save();upgPanel()});return}if(n<ks.length){const k=ks[n],lv=V.pk[k]||0,cost=(lv+1)*2;
    if(lv<5&&left>=cost){V.pk[k]=lv+1;V.upSpent=(V.upSpent||0)+cost;save();chord([523,659,784,1047]);upgPanel();return}}
   off()})}
@@ -309,9 +309,8 @@ function end(){const i=S.i,s=G.star(S);ph='';rel();if(S.e){const w=S.w,n=w>V.en;
 if(!s){const canRev=!S.revived;const mat=V.st.reduce((a,b)=>a+b,0)+Math.floor(V.st.filter(x=>x>0).length/3)+(V.adMat||0)-(V.upSpent||0);
  return card(`<h2>쓰러졌다…</h2><p>${S.w+1}/${S.c[2].length}번째 패거리까지 버텼어요.</p><button ${mat<3||!canRev?'disabled':''}>강화 재료 3개로 이어하기 (남은 재료 ${mat}개)</button><button>다시 싸우기</button><button>판 고르기</button>`,k=>{
   const revive=()=>{S.revived=1;S.over=null;S.p.hp=Math.ceil(S.p.mh/2);S.p.st='id';S.p.iv=2;S.p.z=0;ph='run';off()};
-  if(k===0)showAd(revive);
-  else if(k===1){V.upSpent=(V.upSpent||0)+3;save();revive()}
-  else{off();k===3?(S=null,scr('map')):start(i)}})}
+  if(k===0){V.upSpent=(V.upSpent||0)+3;save();revive()}
+  else{off();k===2?(S=null,scr('map')):start(i)}})}
 V.st[i]=Math.max(V.st[i],s);gainXP(10+(s===3?5:0));save();const res=()=>card(`<div class="st">${stars(s)}</div><h2>${i===99?'골목에 불이 다시 켜졌다':'골목을 지켰다'}</h2><p style="text-align:left;margin:0 auto">★ 모두 쓰러뜨리기<br>${S.p.hp>=S.p.mh*.7?'★':'☆'} 체력 ${Math.round(S.p.hp/S.p.mh*100)}% (70% 이상)<br>${S.mc>=G.CB[i]?'★':'☆'} 연타 ${S.mc}번 (${G.CB[i]}번)</p>${i===99?'<p>단골들이 하나둘 돌아와 앉는다.<br>끝없는 밤이 열렸어요!</p>':''}<button class="go">${i<99?'다음 판':'끝없는 밤'}</button><button>다시 싸우기</button><button>판 고르기</button>`,k=>{off();if(k===1)start(i);else if(k===2){S=null;scr('map')}else start(i<99?i+1:-1,1)});
 if((i+1)%10===0&&i<99&&V.pd<=i){const o=G.offer(i,V.pk);if(!o.length){V.pd=i+1;save();res()}else card(`<h2>${i+1}판 돌파! 오늘의 안주</h2><p>10판마다 받는 아이템입니다. 하나 먹으면 계속 강해져요.</p>${o.map(k=>`<button class="pk">${G.PK[k][0]}<small>${G.PK[k][1]}</small></button>`).join('')}`,n=>{V.pk[o[n]]=(V.pk[o[n]]||0)+1;V.pd=i+1;save();chord([523,659,784]);res()})}else res()}
 // ---- 조작 ----
