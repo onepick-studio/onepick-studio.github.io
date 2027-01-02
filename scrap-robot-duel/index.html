@@ -7888,7 +7888,7 @@ function Dx(i, t, e) {
           !i.bl &&
           ((i.vy = s.j), (i.y = 0.01), jt("whoosh", 1.4)),
         (i.f = n.x >= i.x ? 1 : -1),
-        (i.walk += Math.abs(i.vx) * t));
+        (i.walk += i.vx * i.f * t));
     } else i.vx *= Math.exp(-t * 6);
   else i.vx *= Math.exp(-t * (i.y > 0 ? 1 : 5));
   if (i.st === "atk") {
@@ -8316,7 +8316,8 @@ function yf(i, t) {
     f = [-0.35, -1],
     d = 0,
     p = 0,
-    x = 0;
+    x = 0,
+    pd = 0;
   if (
     (a &&
       ((o = 0.12 * Math.sign(i.vx * i.f)),
@@ -8324,7 +8325,7 @@ function yf(i, t) {
       (i.leg === "legs" || i.leg === "spring") &&
         ((d = Math.asin((Math.asin(on(r, -1, 1)) * 2 / Math.PI) * Math.sin(0.5))),
         (p = -d),
-        (h -= 2.27 * (i.R || 1) * (1 - Math.cos(d)))),
+        ((pd = 2.27 * (1 - Math.cos(d))), (h -= pd))),
       (u[0] += r * 0.25),
       (f[0] -= r * 0.25)),
     i.y > 0 &&
@@ -8458,10 +8459,12 @@ function yf(i, t) {
       sp.o.rotation.x += ((i.vx * i.f) / (sp.r * (i.g.scale.x || 1))) * t;
   (Rs(i.lg[0].rotation, "x", d, e),
     Rs(i.lg[1].rotation, "x", p, e),
+    Rs(i.lg[0].position, "y", 2.29 - pd, e),
+    Rs(i.lg[1].position, "y", 2.29 - pd, e),
     i.knees &&
       i.knees.forEach((kn, ki) => {
         let swing = a && (i.leg === "legs" || i.leg === "spring")
-            ? Math.max(0, Math.sin(ph + (ki ? Math.PI : 0) + 0.9)) * 0.85
+            ? Math.max(0, Math.sin(ph + (ki ? Math.PI : 0) - Math.PI / 2)) * 0.85
             : i.y > 0 && i.st !== "down" && i.st !== "ko"
               ? 0.7
               : i.k === "K" && i.st === "atk" && ki === 1
@@ -10473,6 +10476,8 @@ window.__handleBack = function () {
       return 1;
     }
   }
+  // 승패가 난 직후 결과 창이 뜰 때까지는 앱을 닫지 않는다(보상 저장 보호).
+  if (W && !W.demo && W.over) return 1;
   // 결투 중이면 멈춤 창을 띄운다. 그 밖(첫 화면)에서는 앱 종료를 허용한다.
   return window.__pauseBattle();
 };
