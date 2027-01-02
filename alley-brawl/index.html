@@ -27,7 +27,7 @@ button{font:inherit;color:var(--bt);background:var(--bb);border:2px solid var(--
 .card button{background:#241d3d!important;border:1px solid #4a3f73!important;border-radius:3px!important;color:#fff1d6!important;text-align:left;padding:10px 14px!important}
 .card button.go{background:#ff8a3d!important;color:#241203!important;text-align:center;font-weight:800}
 .card h2{color:#ffd23d!important;letter-spacing:0!important}
-</style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><div style="opacity:.6;font-size:12px;margin-top:6px">포장마차 골목 싸움 v3.6</div><button id="how">하는 법</button><button class="snd"></button><button id="ls">세로로 하기</button></div></section>
+</style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><div style="opacity:.6;font-size:12px;margin-top:6px">포장마차 골목 싸움 v3.7</div><button id="how">하는 법</button><button class="snd"></button><button id="ls">세로로 하기</button></div></section>
 <section class="scr" id="map"><div class="top"><button id="bk">나가기</button><span id="tot"></span><button class="snd"></button></div><p id="pk"></p><div id="ms"></div></section>
 <section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="bchar">캐릭터</button><button id="bup">강화</button><button id="bmenu">메뉴</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="bk2">발차기</button><button id="br">구르기</button><button id="bauto">자동 OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
 <div class="pop" id="pop"></div><script>
@@ -271,7 +271,7 @@ function optPanel(){card(`<h2>메뉴</h2>
  else if(n===3){off();S=null;rel();scr('map')}
  else if(n===4){off();S=null;ph='';rel();scr('title')}
  else off()})}
-document.getElementById('bmenu').parentNode.insertBefore(document.getElementById('bauto'),document.getElementById('bmenu'));$('bmenu').onclick=()=>{au();optPanel()};
+const _snd=document.querySelector('.snd');_snd.parentNode.insertBefore(document.getElementById('bauto'),_snd.nextSibling);$('bmenu').onclick=()=>{au();optPanel()};
 function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0)+Math.floor(V.st.filter(x=>x>0).length/3)+(V.adMat||0),left=stars-(V.upSpent||0);
  const rows=Object.keys(G.PK).map(k=>{const lv=V.pk[k]||0,cost=(lv+1)*2;
   return `<button class="pk" data-k="${k}" ${lv>=5||left<cost?'disabled':''}>${G.PK[k][0]} Lv.${lv}<small>${G.PK[k][1]} · 재료 ${cost}개</small></button>`}).join('');
