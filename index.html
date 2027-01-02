@@ -1587,8 +1587,13 @@
           var v = h.getAttribute("data-cat") === "release" ? relN : prepN;
           h.querySelectorAll(".cat-count").forEach(function (b) { b.textContent = v; });
         });
+        var SHOW_PREPARING = new URLSearchParams(location.search).get("preview") === "onepick-df2270f4ae1385e0"; /* 비밀 링크(?preview=비밀값)로 들어올 때만 준비중 카테고리·카드가 보인다 */
+        if (!SHOW_PREPARING) {
+          document.querySelectorAll(".room:not(.room--release)").forEach(function (r) { r.hidden = true; });
+        }
         function showRoom(move) {
-          var k = location.hash.slice(1) || "main", n = 0; /* 메인 첫 화면: 출시 먼저, 이어서 준비중 바로 표시 */
+          var k = location.hash.slice(1) || "main", n = 0; /* 메인 첫 화면: 출시 4개만 표시 (준비중 숨김) */
+          if (!SHOW_PREPARING && k !== "release") k = "main";
           var open = /^(MG|[CGMA]|soon|release|main)$/.test(k);
           rooms.hidden = open;
           bar.hidden = !open || k === "main";
@@ -1596,12 +1601,12 @@
           cards.forEach(function (c) {
             var m = c.getAttribute("data-maker");
             var rel = m === "release" || c.hasAttribute("data-release");
-            c.hidden = !(open && (k === "main" || (k === "release" && rel) || (k === "soon" && !rel) || m === k));
+            c.hidden = !(open && ((k === "main" && (SHOW_PREPARING || rel)) || (k === "release" && rel) || (SHOW_PREPARING && ((k === "soon" && !rel) || m === k))));
             if (!c.hidden) n++;
           });
           catHeads.forEach(function (h) {
             var cat = h.getAttribute("data-cat");
-            h.hidden = !(k === "main" || (cat === "release" && k === "release") || (cat === "preparing" && k === "soon"));
+            h.hidden = !((cat === "release" && (k === "main" || k === "release")) || (SHOW_PREPARING && (k === "main" || (cat === "preparing" && k === "soon"))));
           });
           empty.hidden = !open || n > 0;
           if (open && move) games.scrollIntoView();
