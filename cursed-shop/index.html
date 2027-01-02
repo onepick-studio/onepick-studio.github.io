@@ -31,10 +31,41 @@ button.sel{background:#7d5518;color:#fff3d0;border-color:#c49a4e}
 .card img.unknown{filter:brightness(.80) saturate(.65) sepia(.22)}
 @media(max-width:700px){#ownerImg{height:38dvh;left:0}#custImg{height:38dvh;right:0;opacity:.95}.card img{height:84px}#panel{max-height:62dvh}}
 @media(max-height:520px){#ownerImg,#custImg{height:58dvh}#panel{max-height:66dvh;padding:8px 12px}#msg{font-size:14px;min-height:0}.card img{height:56px}button{padding:7px 10px;font-size:14px}#top{padding:5px 12px}}
+
+#goalLine{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(38,25,10,.92);
+ border:1px solid #7d5c2c;color:#ecd7a4;padding:6px 16px;font-size:15px;font-weight:700;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+#signBoard{position:absolute;top:86px;left:14px;z-index:2;background:#3a2810;border:2px solid #7d5c2c;color:#f0dcab;
+ padding:8px 14px;font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.55);display:none}
+#bubble{position:absolute;top:92px;right:3vw;z-index:2;max-width:min(400px,58vw);background:#e9dcc0;color:#3a2810;
+ border:1px solid #8a6a35;padding:11px 14px;font-size:16px;line-height:1.45;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+#bubble:after{content:"";position:absolute;right:36px;bottom:-11px;border:6px solid transparent;border-top-color:#e9dcc0}
+#bubble span{font-size:14px;color:#6b4d22}
+.goalBig{font-size:20px;color:#f0dcab}
+.stamp{display:inline-block;float:right;border:2px solid #8fae4e;color:#b7d47e;padding:1px 7px;font-size:13px;
+ font-weight:700;transform:rotate(3deg);background:rgba(20,30,8,.55)}
+.stamp.bad{border-color:#a63d2e;color:#e8a08a;background:rgba(40,12,6,.55)}
+.stamp:not(.good):not(.bad){border-color:#8a6a35;color:#dcc48d;background:rgba(34,21,9,.55)}
+.card.empty{display:flex;flex-direction:column;justify-content:center;min-height:150px;color:#a98d5c;border-style:dashed}
+#resultBox{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:5;display:none;width:min(520px,92vw);
+ background:rgba(34,21,9,.97);border:1px solid #c49a4e;outline:1px solid rgba(20,11,3,.9);outline-offset:-5px;
+ box-shadow:0 18px 44px rgba(0,0,0,.75);padding:20px 22px;font-size:17px;line-height:1.55;text-align:center}
+.resultTitle{display:block;font-size:26px;color:#f0dcab;margin-bottom:8px}
+.resultLine{margin:10px 0 14px;color:#dcc48d}.caught{color:#e8a08a}
+#resultBox button{font-size:18px;padding:12px 22px}
+#coinLayer{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.coinFx{position:absolute;width:17px;height:17px;border-radius:50%;background:#d9b84a;border:2px solid #8a6a1d;
+ box-shadow:inset 0 0 0 2px #f0dcab;animation:coinUp 1.35s ease-out forwards}
+@keyframes coinUp{0%{transform:translateY(0) rotateY(0);opacity:1}70%{opacity:1}100%{transform:translateY(-190px) rotateY(540deg);opacity:0}}
+#muteBtn{margin-left:auto;padding:4px 10px;font-size:13px}
+#curseBtn{font-size:18px;padding:13px 20px;border-color:#c49a4e}
+@media(max-width:700px){#grade{display:none}#top .t{font-size:15px}#goalLine{top:42px;font-size:12px;white-space:normal;text-align:center;line-height:1.35}#bubble{top:80px;font-size:14px;max-width:66vw}
+ .goalBig{font-size:17px}#signBoard{display:none!important}}
+@media(max-height:520px){#goalLine{top:38px;font-size:13px;padding:4px 10px}#bubble{top:72px;font-size:13px;padding:7px 10px}}
 </style></head><body><div id="wrap">
 <img class="bg" id="bg" alt="">
 <div id="shade"></div><img id="ownerImg" alt="잡화점 주인"><img id="custImg" alt="모험가 손님"><canvas id="cv"></canvas>
-<div id="top"><span class="t">저주받은 잡화점</span><span class="pill" id="gold"></span><span class="pill" id="rep"></span><span class="pill" id="day"></span><span class="pill" id="grade"></span></div>
+<div id="top"><span class="t">저주받은 잡화점</span><span class="pill" id="gold"></span><span class="pill" id="rep"></span><span class="pill" id="day"></span><span class="pill" id="grade"></span><button id="muteBtn">소리 끄기</button></div>
+<div id="goalLine"></div><div id="signBoard"></div><div id="bubble"></div><div id="coinLayer"></div><div id="resultBox"></div>
 <div id="panel"><div id="msg"></div><div class="row" id="cards"></div><div class="row" id="btns"></div></div>
 <div id="battleUI"><div id="blog"></div><button id="curseBtn">저주 발동</button><button id="speedBtn">배속 x1</button><button id="skipBtn">건너뛰기</button></div>
 </div>
@@ -52,12 +83,12 @@ curses:[
 {id:"frost",name:"얼어붙은 심장",item:"목걸이",color:"#8fb3b0",fx:"맞으면 주변 적이 얼어붙는다",cost:"주인도 함께 느려진다",pow:1.25},
 {id:"coin",name:"행운의 동전",item:"동전",color:"#d9b84a",fx:"치명타가 자주 터진다",cost:"뒷면이면 무기를 놓친다",pow:1.45}],
 adventurers:[
-{name:"풋내기 검사",hp:90,atk:12,gold:180,likes:["coin","boots"],hates:["blood"],color:"#7aa7d9",skin:"#f2c79b",hair:"#6b4a2a",scale:.92},
-{name:"베테랑 기사",hp:170,atk:20,gold:420,likes:["blood","laugh"],hates:["greed"],color:"#9aa3ad",skin:"#e8b48c",hair:"#555",scale:1.05},
-{name:"도적",hp:110,atk:17,gold:300,likes:["greed","shadow"],hates:["laugh"],color:"#3f6b5a",skin:"#d9a878",hair:"#222",scale:.95},
-{name:"마법사",hp:95,atk:24,gold:520,likes:["frost","shadow","scream"],hates:["boots"],color:"#4a3a8a",skin:"#f6d7b8",hair:"#b3542e",scale:.97},
-{name:"성기사",hp:190,atk:19,gold:480,likes:["laugh"],hates:["blood","shadow","greed"],color:"#e8e2d0",skin:"#eec39a",hair:"#c9a227",scale:1.08},
-{name:"광전사",hp:220,atk:26,gold:650,likes:["blood","coin"],hates:["frost"],color:"#8a4a2a",skin:"#c98a5e",hair:"#3a2415",scale:1.22}],
+{name:"풋내기 검사",hp:90,atk:12,gold:300,likes:["coin","boots"],hates:["blood"],color:"#7aa7d9",skin:"#f2c79b",hair:"#6b4a2a",scale:.92},
+{name:"베테랑 기사",hp:170,atk:20,gold:700,likes:["blood","laugh"],hates:["greed"],color:"#9aa3ad",skin:"#e8b48c",hair:"#555",scale:1.05},
+{name:"도적",hp:110,atk:17,gold:500,likes:["greed","shadow"],hates:["laugh"],color:"#3f6b5a",skin:"#d9a878",hair:"#222",scale:.95},
+{name:"마법사",hp:95,atk:24,gold:850,likes:["frost","shadow","scream"],hates:["boots"],color:"#4a3a8a",skin:"#f6d7b8",hair:"#b3542e",scale:.97},
+{name:"성기사",hp:190,atk:19,gold:650,likes:["laugh"],hates:["blood","shadow","greed"],color:"#e8e2d0",skin:"#eec39a",hair:"#c9a227",scale:1.08},
+{name:"광전사",hp:220,atk:26,gold:1000,likes:["blood","coin"],hates:["frost"],color:"#8a4a2a",skin:"#c98a5e",hair:"#3a2415",scale:1.22}],
 enemies:[
 {name:"동굴 고블린",hp:70,atk:9,color:"#5a8a3a",scale:.8},
 {name:"해골 병사",hp:110,atk:13,color:"#ddd6c2",scale:.98},
@@ -77,111 +108,239 @@ const ITEM_IMG={};['blood','laugh','boots','greed','shadow','scream','frost','co
 /* ===== 저장 (버전 포함) ===== */
 const SAVE_KEY="cursed-shop-save";let S;
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.version===1)return s}catch(e){}return null}
-S=load()||{version:1,gold:500,rep:50,day:1,sold:0,up:{},stock:[]};
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(!s)return null;
+ if(s.version===2)return s;
+ if(s.version===1){s.version=2;s.custToday=0;s.soldToday=0;s.salesToday=0;s.creditDay=0;
+  (s.stock||[]).forEach(it=>{if(!it.cand)it.cand=[it.curse,it.curse]});return s}}catch(e){}return null}
+S=load()||{version:2,gold:500,rep:50,day:1,sold:0,up:{},stock:[],custToday:0,soldToday:0,salesToday:0,creditDay:0};
+S.custToday=S.custToday||0;S.soldToday=S.soldToday||0;S.salesToday=S.salesToday||0;
+if(!S.stock||!S.stock.length)S.stock=[];
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
 function josa(w,a,b){const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)}
-let sel=null, cust=null, phase="shop";
+let sel=null, cust=null, phase="shop", haggle=null, muted=false;
+const ADV_TALK=["위험한 거라도 상관없소. 강한 걸 주시오.","던전에서 살아 돌아올 물건이 필요하오.","저주? 그게 오히려 좋지.","돈은 넉넉하오. 제대로 된 걸 보여주시오.","오늘은 꼭 이기고 돌아가야 하오."];
 function newItem(){const c=pick(DATA.curses);const grade=Math.random()<.18?3:Math.random()<.45?2:1;
- return{curse:c.id,grade,known:false,base:Math.round((90+c.pow*70)*grade*rnd(.85,1.2))}}
+ let other=pick(DATA.curses);while(other.id===c.id)other=pick(DATA.curses);
+ return{curse:c.id,cand:[c.id,other.id].sort(()=>Math.random()-.5),grade,known:false,base:Math.round((90+c.pow*70)*grade*rnd(.85,1.2))}}
 function stockN(){return 3+(S.up.shelf?1:0)}
-while(S.stock.length<stockN())S.stock.push(newItem());
 function gradeName(){return S.rep>=90?"왕실 납품점":S.rep>=75?"저주 전문점":S.rep>=60?"소문난 가게":"골목 잡화점"}
 function compat(a,c){return a.likes.includes(c)?2:a.hates.includes(c)?-1:0}
 function curseOf(it){return DATA.curses.find(c=>c.id===it.curse)}
-function hud(){$("gold").textContent="금화 "+S.gold;$("rep").textContent="평판 "+S.rep;$("day").textContent=S.day+"일째";$("grade").textContent=gradeName()}
+function goalOf(){return S.day===1?{type:"count",target:3,reward:120,label:"오늘 목표: 물건 3개 팔기 (보상 120금화)"}
+ :{type:"sales",target:Math.min(1500,600+(S.day-2)*100),reward:0,label:"오늘 목표: 매출 "+Math.min(1500,600+(S.day-2)*100)+"금화 (보상 목표액의 20% + 평판 2)"}}
+function goalProg(){const g=goalOf();const cur=g.type==="count"?S.soldToday:S.salesToday;
+ return g.label+" — 지금 "+cur+(g.type==="count"?"개":"금화")+" · 오늘 손님 "+Math.min(4,S.custToday+ (cust?1:0))+"/4"}
+function hud(){$("gold").textContent="금화 "+S.gold;$("rep").textContent="평판 "+S.rep;$("day").textContent=S.day+"일째";$("grade").textContent=gradeName();
+ $("goalLine").textContent=goalProg();$("signBoard").style.display=S.up.sign?"block":"none";
+ if(S.up.sign)$("signBoard").textContent=gradeName()+" · 저주 물건 전문";}
 function msg(t){$("msg").innerHTML=t}
-function btns(list){const b=$("btns");b.innerHTML="";list.forEach(([t,fn,dis])=>{const x=document.createElement("button");x.textContent=t;x.disabled=!!dis;x.onclick=fn;b.appendChild(x)})}
+function btns(list){const b=$("btns");b.innerHTML="";list.forEach(([t,fn,dis])=>{const x=document.createElement("button");x.textContent=t;x.disabled=!!dis;x.onclick=()=>{snd("click");fn()};b.appendChild(x)})}
+/* 소리: 외부 파일 없이 합성 */
+let AC=null;function snd(kind){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+ const F={click:[520,.05],coin:[1180,.16],hit:[150,.09],perfect:[880,.22],good:[660,.14],bad:[180,.3],appraise:[740,.18],win:[784,.35],lose:[220,.4]}[kind]||[440,.1];
+ o.type=kind==="coin"||kind==="perfect"?"triangle":"sine";o.frequency.setValueAtTime(F[0],t);
+ if(kind==="coin")o.frequency.exponentialRampToValueAtTime(1760,t+F[1]);
+ if(kind==="win")o.frequency.exponentialRampToValueAtTime(1175,t+F[1]);
+ g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+F[1]);o.start(t);o.stop(t+F[1]+.02);}catch(e){}}
+function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+$("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"소리 켜기":"소리 끄기"};
+function coinBurst(n){const layer=$("coinLayer");for(let i=0;i<(n||14);i++){const d=document.createElement("div");d.className="coinFx";
+ d.style.left=(38+Math.random()*24)+"vw";d.style.top=(52+Math.random()*10)+"dvh";d.style.animationDelay=(Math.random()*.25)+"s";
+ layer.appendChild(d);setTimeout(()=>d.remove(),1600)}}
+function catchChance(buyer,it,cp){let p=[0,20,35,50][it.grade];
+ if(buyer.sprite==="veteran")p+=20;else if(buyer.sprite==="mage"||buyer.sprite==="paladin")p+=15;else if(buyer.sprite==="novice")p-=10;
+ if(cp===-1)p+=15;return Math.max(10,Math.min(75,p))}
+function priceOf(it,reveal,known){const cp=compat(cust,it.curse);
+ let m=!known?.9:reveal?(cp===2?1.25:cp===-1?.7:1):1.35;
+ return Math.min(Math.round(it.base*m),cust.gold)}
+function makeCust(){if(S.sold===0&&S.day===1&&S.custToday===0){
+   cust={...DATA.adventurers[0],sprite:"novice",name:"민준 · 풋내기 검사"};
+   S.stock[0]={curse:"coin",cand:["coin","boots"],grade:1,known:false,base:170};
+  }else{const ai=Math.floor(Math.random()*DATA.adventurers.length);cust={...DATA.adventurers[ai],sprite:ADV_SPRITE[ai]};
+   if(S.up.sign&&Math.random()<.5)cust.gold=Math.round(cust.gold*1.4);
+   cust.name=pick(["민준","서연","도윤","하린","태오","유나","건우","채원"])+" · "+cust.name}
+  cust.talk=pick(ADV_TALK)}
 function renderShop(){
- phase="shop";$("bg").src=ASSETS.shop;$("ownerImg").src=ASSETS.owner;$("ownerImg").style.display="block";$("custImg").style.display="block";$("cv").style.display="none";$("battleUI").style.display="none";$("panel").style.display="block";hud();
- if(!cust){const _ai=Math.floor(Math.random()*DATA.adventurers.length);cust={...DATA.adventurers[_ai],sprite:ADV_SPRITE[_ai]};if(S.up.sign&&Math.random()<.5)cust.gold=Math.round(cust.gold*1.5);
-  cust.name=pick(["민준","서연","도윤","하린","태오","유나","건우","채원"])+" · "+cust.name}
+ phase="shop";haggle=null;$("bg").src=ASSETS.shop;$("ownerImg").src=ASSETS.owner;$("ownerImg").style.display="block";
+ $("custImg").style.display="block";$("cv").style.display="none";$("battleUI").style.display="none";
+ $("panel").style.display="block";$("goalLine").style.display="block";$("resultBox").style.display="none";$("bubble").style.display="block";
+ if(S.sold===0&&S.stock.length===0){while(S.stock.length<stockN())S.stock.push(newItem())}
+ if(!cust)makeCust();
  if(cust.sprite)$("custImg").src=ASSETS[cust.sprite];
  const likes=cust.likes.map(id=>curseOf({curse:id}).name).join(", ");
- msg(`<b>${josa(cust.name,"이","가")}</b> 들어왔습니다. 지갑 ${cust.gold}금화. 좋아하는 저주: ${likes}.<br>팔 물건을 고르세요. 감정하면 저주를 알 수 있습니다.`);
+ $("bubble").innerHTML="<b>"+cust.name+"</b><br>“"+cust.talk+"”<br><span>원하는 저주: "+likes+" · 지갑 "+cust.gold+"금화</span>";
+ hud();
+ const first=S.sold===0;
+ msg("<b class='goalBig'>손님에게 맞는 저주 물건을 팔고, 그 물건으로 이기게 하세요.</b><br>"+
+  (first?"처음이라 알려드립니다. 아래 물건을 눌러 고르고, <b>저주 알아보기</b>부터 눌러 보세요."
+        :"물건을 고르고 저주를 확인한 뒤, 밝히고 팔지 숨기고 팔지 정하세요. 판 뒤에는 싸우는 모습을 구경합니다."));
  const cards=$("cards");cards.innerHTML="";
- S.stock.forEach((it,i)=>{const c=curseOf(it);const d=document.createElement("div");d.className="card"+(sel===i?" sel":"");
-  d.innerHTML=`<img class="${it.known?'':'unknown'}" src="${ASSETS['item_'+c.id]}" alt="저주 물건"><b>${it.known?c.name:"정체 모를 "+c.item}</b><small>${it.known?c.fx+"<br>대가: "+c.cost:"저주 미확인"}<br>등급 ${it.grade}단계 · 값 ${it.base}금화</small>`;
-  d.onclick=()=>{sel=i;renderShop()};cards.appendChild(d)});
- const it=S.stock[sel];const appCost=S.up.appraise?15:30;
- const list=[];
- if(it&&!it.known)list.push([`감정하기 (${appCost}금화)`,()=>{if(S.gold<appCost)return msg("금화가 모자랍니다.");S.gold-=appCost;it.known=true;save();renderShop()}]);
- if(it&&it.known){list.push(["저주 밝히고 팔기",()=>sell(true)]);list.push(["저주 숨기고 팔기",()=>sell(false)])}
- if(it&&!it.known)list.push(["모른 채 팔기",()=>sell(false)]);
- list.push(["새 물건 매입 (120금화)",()=>{if(S.gold<120)return msg("금화가 모자랍니다.");S.gold-=120;S.stock.push(newItem());save();renderShop()}]);
- DATA.upgrades.filter(u=>!S.up[u.id]).slice(0,1).forEach(u=>list.push([`${u.name} ${u.cost}금화`,()=>{if(S.gold<u.cost)return msg("금화가 모자랍니다.");S.gold-=u.cost;S.up[u.id]=1;while(S.stock.length<stockN())S.stock.push(newItem());save();renderShop()}]));
- list.push(["손님 보내기",()=>{cust=null;sel=null;S.day++;save();renderShop()}]);
+ for(let i=0;i<stockN();i++){const it=S.stock[i];const d=document.createElement("div");
+  if(!it){d.className="card empty";d.innerHTML="<b>빈 진열대</b><small>새 물건을 들여야 팔 수 있습니다.</small>";cards.appendChild(d);continue}
+  const c=curseOf(it);d.className="card"+(sel===i?" sel":"");
+  if(it.known){const cp=compat(cust,c.id);
+   const stamp=cp===2?"<span class='stamp good'>딱 맞아요</span>":cp===-1?"<span class='stamp bad'>별로예요</span>":"<span class='stamp'>보통이에요</span>";
+   d.innerHTML="<img src=\""+ASSETS['item_'+c.id]+"\" alt=\"저주 물건\">"+stamp+"<b>"+c.name+"</b><small>"+c.fx+"<br>대가: "+c.cost+
+    "<br>저주 세기 "+it.grade+"단계 · 값 "+it.base+"금화</small>";
+  }else{const cand=it.cand.map(id=>curseOf({curse:id}).name).join(" 또는 ");
+   d.innerHTML="<img class='unknown' src=\""+ASSETS['item_'+c.id]+"\" alt=\"천에 싼 물건\"><b>천에 싼 물건</b><small>저주 후보: "+cand+
+    "<br>알아보기 전에는 어느 쪽인지 모릅니다.</small>"}
+  d.onclick=()=>{sel=i;snd("click");renderShop()};cards.appendChild(d)}
+ const it=S.stock[sel];const appCost=S.up.appraise?15:30;const list=[];
+ if(it&&!it.known)list.push(["저주 알아보기 ("+appCost+"금화)",()=>{if(S.gold<appCost)return msg("금화가 모자랍니다. 모른 채 팔거나 손님을 보내세요.");
+   S.gold-=appCost;it.known=true;snd("appraise");save();renderShop();
+   msg("<b>"+curseOf(it).name+"</b>입니다. "+curseOf(it).fx+". 대가는 "+curseOf(it).cost+".<br>밝히고 팔지, 숨기고 비싸게 팔지 정하세요.")}]);
+ if(it&&it.known){const cp=compat(cust,it.curse);const ch=catchChance(cust,it,cp);
+  list.push(["밝히고 팔기 ("+priceOf(it,true,true)+"금화)",()=>startHaggle(true,true)]);
+  list.push(["숨기고 비싸게 팔기 ("+priceOf(it,false,true)+"금화 · 들킬 확률 "+ch+"%, 지면 +15%)",()=>startHaggle(false,true)])}
+ if(it&&!it.known&&!first)list.push(["모른 채 팔기 ("+priceOf(it,false,false)+"금화 · 들킴 없음)",()=>startHaggle(false,false)]);
+ if(S.stock.length<stockN()){const cost=60;
+  if(S.gold>=cost)list.push(["새 물건 들이기 ("+cost+"금화)",()=>{S.gold-=cost;S.stock.push(newItem());save();renderShop()}]);
+  else if(S.stock.length===0&&S.creditDay!==S.day)list.push(["외상으로 새 물건 받기 (하루 1개)",()=>{S.creditDay=S.day;S.stock.push(newItem());save();renderShop()}])}
+ DATA.upgrades.filter(u=>!S.up[u.id]).slice(0,1).forEach(u=>list.push(["가게 키우기: "+u.name+" "+u.cost+"금화 ("+u.desc+")",
+  ()=>{if(S.gold<u.cost)return msg("금화가 모자랍니다.");S.gold-=u.cost;S.up[u.id]=1;snd("coin");coinBurst(10);save();renderShop()} ]));
+ if(!first)list.push(["손님 보내기",()=>nextCust(false)]);
  btns(list);save();
 }
-function sell(reveal){
- const it=S.stock[sel],c=curseOf(it),cp=compat(cust,c.id);
- let price=it.base*(reveal?1.25:1)*(cp===2?(S.up.ledger?1.45:1.25):cp===-1?.7:1);
- price=Math.min(Math.round(price),cust.gold);
- S.gold+=price;S.sold++;S.stock.splice(sel,1);while(S.stock.length<stockN())S.stock.push(newItem());
- const buyer=cust,hidden=!reveal;sel=null;save();hud();
- msg(`${josa(buyer.name,"이","가")} <b>${josa(c.name,"을","를")}</b> ${price}금화에 샀습니다. ${hidden?"저주는 숨겼습니다.":"저주를 밝혔습니다."}<br>던전으로 떠납니다. 그 물건으로 싸우는 모습을 보세요.`);
- $("cards").innerHTML="";btns([["전투 관람하기",()=>startBattle(buyer,it,hidden,price)]]);
-}
-/* ===== 전투 관람: 관절 캐릭터 ===== */
+function startHaggle(reveal,known){const it=S.stock[sel];if(!it)return;
+ haggle={reveal,known,price:priceOf(it,reveal,known),tries:0,angry:false};
+ renderHaggle("값을 불렀습니다. 더 부르면 비싸게 팔지만 손님이 화낼 수 있습니다.")}
+function renderHaggle(note){const it=S.stock[sel],c=curseOf(it);
+ msg("<b>"+(haggle.known?c.name:"천에 싼 물건")+"</b>을 "+(haggle.known?(haggle.reveal?"저주를 밝히고":"저주를 숨기고"):"모른 채")+
+  " <b>"+haggle.price+"금화</b>에 팔려고 합니다.<br>"+note);
+ const list=[["이 값에 팔기",()=>finalizeSell()]];
+ if(haggle.tries<3&&!haggle.angry){const ch=[10,25,45][haggle.tries];
+  list.unshift(["값 더 부르기 (+10% · 화낼 확률 "+ch+"%)",()=>{haggle.tries++;
+   if(Math.random()*100<ch){haggle.angry=true;haggle.price=Math.round(haggle.price*.9);snd("bad");vib(60);
+    renderHaggle("손님이 화를 냈습니다. 값이 깎였습니다. 이 값에 파세요.")}
+   else{haggle.price=Math.min(Math.round(haggle.price*1.1),cust.gold);snd("coin");
+    renderHaggle(josa(cust.name,"이","가")+" 고개를 끄덕입니다. 더 불러도 됩니다.")}}])}
+ list.push(["그만두기",()=>renderShop()]);btns(list)}
+function finalizeSell(){const it=S.stock[sel],c=curseOf(it),price=haggle.price;
+ const buyer=cust,hidden=haggle.known&&!haggle.reveal,known=haggle.known;
+ S.gold+=price;S.sold++;S.soldToday++;S.salesToday+=price;
+ S.stock.splice(sel,1);sel=null;save();hud();snd("coin");coinBurst(16);vib(30);
+ msg(josa(buyer.name,"이","가")+" <b>"+josa(known?c.name:"천에 싼 물건","을","를")+"</b> "+price+"금화에 샀습니다."+
+  (hidden?" 저주는 숨겼습니다. 들키면 절반을 돌려줘야 합니다.":"")+"<br>이제 그 물건으로 싸우는 모습을 구경하세요. 저주 발동 버튼을 링이 맞을 때 누르면 강해집니다.");
+ $("cards").innerHTML="";$("bubble").style.display="none";
+ btns([["싸우는 모습 보기",()=>startBattle(buyer,it,hidden,price,known)]])}
+function nextCust(afterBattle){cust=null;sel=null;S.custToday++;
+ if(S.custToday>=4){const g=goalOf();const cur=g.type==="count"?S.soldToday:S.salesToday;
+  const done=cur>=g.target;const reward=done?(g.type==="count"?g.reward:Math.round(g.target*.2)):0;
+  if(done){S.gold+=reward;S.rep=Math.min(100,S.rep+2);snd("win");coinBurst(24)}
+  const dayMsg=S.day+"일째 장사가 끝났습니다. "+(done?"오늘 목표 달성! 보너스 "+reward+"금화와 평판 +2를 받았습니다.":"오늘 목표는 못 채웠습니다. 벌칙은 없습니다.");
+  S.day++;S.custToday=0;S.soldToday=0;S.salesToday=0;save();renderShop();msg("<b>"+dayMsg+"</b><br>"+$("msg").innerHTML);
+ }else{save();renderShop()}}
+/* ===== 전투 관람 ===== */
 const cv=$("cv"),ctx=cv.getContext("2d");let B=null;
 function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
 addEventListener("resize",resize);resize();
-function fighter(x,opt){return{x,y:0,vx:0,swingAmt:0,hp:opt.hp,mhp:opt.hp,atk:opt.atk,opt,phase:rnd(0,6),state:"walk",t:0,rest:0,face:1,hitDone:false,flash:0,dead:0}}
-function startBattle(buyer,it,hidden,price){
- phase="battle";$("bg").src=ASSETS.battle;$("ownerImg").style.display="none";$("custImg").style.display="none";$("panel").style.display="none";cv.style.display="block";$("battleUI").style.display="flex";
- const c=curseOf(it);const tier=(S.sold>0&&S.sold%12===0)?DATA.enemies.length-1:Math.min(DATA.enemies.length-2,Math.floor(S.sold/4)+(Math.random()<.3?1:0));
- const en=DATA.enemies[tier];
- B={buyer,it,hidden,price,c,hero:fighter(innerWidth*.30,{...buyer,hp:Math.round(buyer.hp*1.9)}),foe:fighter(innerWidth*.70,{...en,hp:Math.round(en.hp*3.4),name:en.name,color:en.color,skin:"#cbb",hair:"#333",scale:en.scale,sprite:FOE_SPRITE[tier],foe:true}),
-    charges:3,speed:1,over:false,log:`${josa(buyer.name,"이","가")} ${josa(c.name,"을","를")} 들고 ${en.name} 앞에 섰습니다.`,fx:[],t:0,curseFx:0};
- $("blog").textContent=B.log;$("speedBtn").textContent="배속 x1";requestAnimationFrame(loop);
-}
+const FOE_NAMES=["타락한 도적","타락한 기사","거구의 광전사","저주받은 기사","마왕의 심장"];
+function fighter(x,opt){return{x,y:0,vx:0,swingAmt:0,hp:opt.hp,mhp:opt.hp,atk:opt.atk,opt,phase:rnd(0,6),state:"walk",t:0,rest:0,face:1,hitDone:false,flash:0,dead:0,frozen:0,defDown:false,bloodStack:0}}
+function startBattle(buyer,it,hidden,price,known){
+ phase="battle";$("goalLine").style.display="none";$("signBoard").style.display="none";$("bg").src=ASSETS.battle;$("ownerImg").style.display="none";$("custImg").style.display="none";
+ $("panel").style.display="none";$("bubble").style.display="none";cv.style.display="block";$("battleUI").style.display="flex";
+ const c=curseOf(it);const boss=(S.sold>0&&S.sold%12===0);
+ const tier=boss?4:Math.min(3,Math.floor(S.sold/4)+(Math.random()<.3?1:0));
+ const en=DATA.enemies[tier];const heroHp=Math.round(buyer.hp*1.9);
+ const foeHp=Math.round(buyer.atk*(boss?26:22)*rnd(.92,1.08));
+ const foeAtk=Math.round(heroHp/(boss?12:Math.max(12,13.5-Math.floor(S.sold/8)*.5)));
+ const cp=compat(buyer,c.id);
+ B={buyer,it,hidden,known,price,c,cp,boss,
+  hero:fighter(innerWidth*.30,{...buyer,hp:heroHp}),
+  foe:fighter(innerWidth*.70,{...en,hp:foeHp,atk:foeAtk,name:FOE_NAMES[tier],color:en.color,skin:"#cbb",hair:"#333",scale:en.scale,sprite:FOE_SPRITE[tier],foe:true}),
+  charges:3,speed:1,over:false,fx:[],nums:[],t:0,curseFx:0,combo:0,shake:0,ringT:0,lastCurse:-9,finishT:0,
+  log:josa(buyer.name,"이","가")+" "+josa(c.name,"을","를")+" 들고 "+FOE_NAMES[tier]+" 앞에 섰습니다. 링이 동그라미에 맞을 때 저주 발동을 누르세요."};
+ $("blog").textContent=B.log;$("speedBtn").textContent="배속 x1";updateCurseBtn();last=performance.now();requestAnimationFrame(loop)}
+function updateCurseBtn(){$("curseBtn").textContent="저주 발동 ("+B.charges+"회)";$("curseBtn").disabled=B.charges<=0||B.over}
 $("speedBtn").onclick=()=>{if(!B)return;B.speed=B.speed>=3?1:B.speed+1;$("speedBtn").textContent="배속 x"+B.speed};
-$("skipBtn").onclick=()=>{if(B&&!B.over){B.speed=20}};
-$("curseBtn").onclick=()=>{if(!B||B.over||B.charges<=0)return;B.charges--;B.curseFx=1.2;
- B.foe.hp-=B.hero.atk*1.15*B.c.pow;B.foe.flash=1;B.log=`저주 발동! ${B.c.name}의 힘이 터졌습니다. (남은 발동 ${B.charges}회)`;
- burst(B.foe.x,groundY()-90,B.c.color,26);$("blog").textContent=B.log};
+$("skipBtn").onclick=()=>{if(B&&!B.over){while(B.charges>0){B.charges--;B.foe.hp-=B.hero.atk*cursePow()*.9}B.speed=20;updateCurseBtn()}};
+function cursePow(){return Math.max(1.15,Math.min(1.35,1.15+(B.c.pow-1.1)*.5))}
+$("curseBtn").onclick=()=>{if(!B||B.over||B.charges<=0||B.t-B.lastCurse<1.2)return;
+ B.charges--;B.lastCurse=B.t;B.curseFx=1.2;
+ const cyc=(B.ringT%2)/2,dist=Math.abs(cyc-.5)*2; // 0이 정중앙
+ let judge,mult;if(dist<.24){judge="완벽!";mult=2.2;B.combo++;B.shake=10;snd("perfect");vib(70)}
+ else if(dist<.45){judge="좋음";mult=1.5;B.combo++;snd("good");vib(35)}
+ else{judge="보통";mult=.9;B.combo=0;snd("hit")}
+ const dmg=Math.round(B.hero.atk*cursePow()*mult*(1+B.combo*.05));
+ B.foe.hp-=dmg;B.foe.flash=1;addNum(B.foe.x,groundY()-190,dmg,judge,B.c.color);
+ B.log="저주 발동 "+judge+" "+B.c.name+"의 힘이 터져 "+dmg+" 피해!"+(B.combo>1?" "+B.combo+"연속 성공!":"")+" (남은 발동 "+B.charges+"회)";
+ burst(B.foe.x,groundY()-120,B.c.color,judge==="완벽!"?40:24);$("blog").textContent=B.log;updateCurseBtn()};
 function groundY(){return innerHeight*.78}
-function burst(x,y,color,n){for(let i=0;i<n;i++)B.fx.push({x,y,vx:rnd(-160,160),vy:rnd(-220,20),life:rnd(.4,.9),color})}
+function burst(x,y,color,n){for(let i=0;i<n;i++)B.fx.push({x,y,vx:rnd(-190,190),vy:rnd(-260,20),life:rnd(.4,.95),color})}
+function addNum(x,y,val,label,color){B.nums.push({x:x+rnd(-24,24),y,val,label:label||"",color:color||"#f0dcab",life:1.15})}
 let last=performance.now();
-function loop(now){if(phase!=="battle"||!B)return;const dt=Math.min(.05,(now-last)/1000)*B.speed;dtDraw=Math.min(.05,dt);last=now;step(dt);draw();requestAnimationFrame(loop)}
+function loop(now){if(phase!=="battle"||!B)return;let dt=Math.min(.05,(now-last)/1000)*B.speed;last=now;
+ if(B.finishT>0){dt*=.35;B.finishT-=Math.min(.05,dt)}
+ dtDraw=Math.min(.05,dt);step(dt);draw();requestAnimationFrame(loop)}
 function step(dt){
- B.t+=dt;const h=B.hero,f=B.foe,gy=groundY();
- [h,f].forEach(p=>{p.flash=Math.max(0,p.flash-dt*4);p.t+=dt});
- if(B.curseFx>0)B.curseFx-=dt;
- B.fx=B.fx.filter(p=>(p.life-=dt)>0);B.fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt});
+ B.t+=dt;B.ringT+=dt;const h=B.hero,f=B.foe,gy=groundY();
+ [h,f].forEach(p=>{p.flash=Math.max(0,p.flash-dt*4);p.t+=dt;p.frozen=Math.max(0,p.frozen-dt)});
+ if(B.curseFx>0)B.curseFx-=dt;B.shake=Math.max(0,B.shake-dt*26);
+ B.fx=B.fx.filter(p=>(p.life-=dt)>0);B.fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt});
+ B.nums=B.nums.filter(p=>(p.life-=dt)>0);B.nums.forEach(p=>p.y-=46*dt);
  if($("blog").textContent!==B.log)$("blog").textContent=B.log;
  if(B.over){const loser=h.hp<=0?h:f;if(loser.dead<1)loser.dead+=dt;return}
- const dist=f.x-h.x,reach=188;
- // 이동: 걷기 주기를 이동 거리로 계산해 발 미끄러짐 방지
- function move(p,target,sp){const d=target-p.x;if(Math.abs(d)<4){p.vx*=Math.max(0,1-dt*8);p.x+=p.vx*dt;return}
-  const tv=Math.sign(d)*Math.min(sp,Math.abs(d)*3.2);p.vx+=(tv-p.vx)*Math.min(1,dt*7);p.x+=p.vx*dt;if(Math.abs(p.vx)>4)p.face=Math.sign(p.vx);
-  const stride=Math.min(378,332*p.opt.scale)*(p.opt.foe?1.14:1)*(innerHeight<520?.82:1)*.40;p.phase+=Math.abs(p.vx)*dt/stride*Math.PI}
- if(h.state==="walk"){move(h,f.x-reach,B.c.id==="boots"?190:(B.c.id==="greed"||B.c.id==="frost")?82:115);h.rest-=dt;if(Math.abs(dist)<=reach+6&&h.rest<=0){h.state="attack";h.t=0;h.hitDone=false}}
- if(f.state==="walk"){move(f,h.x+reach,80);f.rest-=dt;if(Math.abs(dist)<=reach+6&&f.rest<=0){f.state="attack";f.t=0;f.hitDone=false}}
+ const dist=f.x-h.x,reach=Math.min(210,innerWidth*.24);
+ function move(p,target,sp){if(p.frozen>0){p.vx=0;return}const d=target-p.x;
+  if(Math.abs(d)<4){p.vx*=Math.max(0,1-dt*8);p.x+=p.vx*dt;return}
+  const tv=Math.sign(d)*Math.min(sp,Math.abs(d)*3.2);p.vx+=(tv-p.vx)*Math.min(1,dt*7);p.x+=p.vx*dt;
+  if(Math.abs(p.vx)>4)p.face=Math.sign(p.vx);
+  const stride=Math.min(378,332*p.opt.scale)*(p.opt.foe?1.14:1)*(innerHeight<520?.82:1)*.40;
+  p.phase+=Math.abs(p.vx)*dt/stride*Math.PI}
+ const heroSp=B.c.id==="boots"?195:B.c.id==="greed"?Math.max(58,112-B.t*2.2):B.c.id==="frost"?88:118;
+ if(h.state==="walk"){move(h,f.x-reach,heroSp);h.rest-=dt;
+  if(Math.abs(dist)<=reach+8&&h.rest<=0&&h.frozen<=0){h.state="attack";h.t=0;h.hitDone=false}}
+ if(f.state==="walk"){move(f,h.x+reach,82);f.rest-=dt;
+  if(Math.abs(dist)<=reach+8&&f.rest<=0&&f.frozen<=0){f.state="attack";f.t=0;f.hitDone=false}}
  function attack(p,q,isHero){const dur=.62,pr=p.t/dur;
-  if(pr>=.72&&!p.hitDone){p.hitDone=true;let dmg=p.atk*rnd(.85,1.2);
-   if(isHero){dmg*=B.c.pow*(B.c.id==="coin"?(Math.random()<.15?.2:Math.random()<.45?2:1):1);
-    if(B.c.id==="blood"){p.hp-=4;burst(p.x,gy-80,"#b03a2e",6)}
-    if(B.c.id==="boots"&&Math.random()<.25){p.x-=60;B.log="거꾸로 신발이 뒤집혀 벽에 부딪혔습니다!"}
-    if(B.c.id==="shadow"&&Math.random()<.35){p.x=q.x+150;p.face=-1;q.face=1;B.log="그림자 망토로 적 뒤에 나타났습니다!"}
-    burst(q.x,gy-95,B.c.color,14)}
-   if(!isHero&&B.c.id==="laugh"&&Math.random()<.45){dmg*=.25;B.log="웃는 방패가 웃으며 적을 밀쳐냈습니다!";p.x+=(p.x>q.x?46:-46);burst(q.x,gy-90,B.c.color,12)}
-   if(!isHero&&B.c.id==="frost"){p.t-=.45;burst(p.x,gy-90,"#8fb3b0",10)}
-   if(isHero&&B.c.id==="scream"){dmg*=1.25;burst(q.x,gy-110,B.c.color,18);B.log="울부짖는 활의 화살이 적을 쫓아갔습니다!"}
-   q.hp-=dmg;q.flash=1;q.x+=p.face*10}
-  if(pr>=1){p.state="walk";p.t=0;p.rest=rnd(.25,.7)}}
+  if(pr>=.72&&!p.hitDone){p.hitDone=true;let dmg=p.atk*rnd(.85,1.2);let note="";
+   if(isHero){dmg*=cursePow()*(B.cp===2?1.15:B.cp===-1?.85:1);
+    if(B.c.id==="blood"){p.bloodStack++;dmg*=1+p.bloodStack*.08;p.hp-=3;note="피의 검이 붉게 달아올랐습니다 ("+p.bloodStack+"겹). 주인 체력도 닳습니다.";burst(p.x,gy-110,"#b03a2e",8)}
+    if(B.c.id==="boots"&&Math.random()<.25){p.x=Math.max(60,p.x-90);p.hp-=5;note="거꾸로 신발이 뒤집혀 벽에 부딪혔습니다!";B.shake=Math.max(B.shake,5)}
+    if(B.c.id==="shadow"&&Math.random()<.35){p.x=Math.min(innerWidth-70,q.x+150);p.face=-1;q.face=1;dmg*=1.35;note="그림자 망토로 적 뒤에 나타나 찔렀습니다!";
+     if(Math.random()<.3){p.hp-=Math.round(q.atk*.6);note+=" 그런데 그림자가 적을 불러 한 대 맞았습니다."}}
+    if(B.c.id==="coin"){const r=Math.random();if(r<.15){dmg*=.2;note="행운의 동전이 뒷면! 무기를 놓쳤습니다.";p.rest+=.5}
+     else if(r<.6){dmg*=2;note="행운의 동전이 앞면! 치명타가 터졌습니다.";coinBurst(6)}}
+    if(B.c.id==="scream"){dmg*=1.2;note="울부짖는 활의 화살이 적을 쫓아갔습니다!";
+     if(Math.random()<.3){q.atk=Math.round(q.atk*1.12);note+=" 비명에 적이 몰려들어 적 공격이 세졌습니다."}
+     for(let i=0;i<10;i++)B.fx.push({x:p.x+40+i*14,y:gy-150-Math.sin(i/9*Math.PI)*36,vx:260,vy:0,life:.35,color:B.c.color})}
+    if(B.c.id==="greed"){note="탐욕의 주머니가 전리품을 끌어모읍니다. 점점 무거워집니다.";coinBurst(4)}
+    burst(q.x,gy-120,B.c.color,16)}
+   if(!isHero){if(h.defDown){dmg*=1.4;h.defDown=false;note="웃는 방패가 방어를 풀어 크게 맞았습니다!"}
+    else if(B.c.id==="laugh"&&Math.random()<.45){dmg*=.25;p.x+=(p.x>q.x?52:-52);note="웃는 방패가 웃으며 적을 밀쳐냈습니다!";
+     if(Math.random()<.25)h.defDown=true;burst(q.x,gy-110,B.c.color,14)}
+    if(B.c.id==="frost"&&Math.random()<.5){p.frozen=1.1;h.frozen=Math.max(h.frozen,.45);note="얼어붙은 심장이 터져 적이 얼었습니다. 주인도 느려집니다.";burst(p.x,gy-120,"#8fb3b0",20)}}
+   dmg=Math.round(dmg);q.hp-=dmg;q.flash=1;q.x+=p.face*9;snd("hit");
+   addNum(q.x,gy-185,dmg,"",isHero?B.c.color:"#e8a08a");
+   if(note)B.log=note}
+  if(pr>=1){p.state="walk";p.t=0;p.rest=(isHero&&B.c.id==="boots")?rnd(.08,.3):rnd(.3,.75)}}
  if(h.state==="attack")attack(h,f,true);
  if(f.state==="attack"&&f.t>0)attack(f,h,false);
- if(h.hp<=0||f.hp<=0){B.over=true;const win=f.hp<=0;
-  let repD=win?(B.hidden?2:5):(B.hidden?-10:-4);if(win&&compat(B.buyer,B.c.id)===2)repD+=4;
-  const loot=win?Math.round(rnd(60,160)*(B.c.id==="greed"?2:1)):0;
-  S.rep=Math.max(0,Math.min(100,S.rep+repD));S.gold+=loot;S.day++;save();hud();
-  B.log=win?`${B.buyer.name} 승리! 전리품 ${loot}금화를 나눠 받았습니다. 평판 ${repD>0?"+":""}${repD}`
-           :`${josa(B.buyer.name,"이","가")} 쓰러졌습니다. ${B.hidden?"숨긴 저주 때문에 소문이 나쁩니다.":""} 평판 ${repD}`;
-  $("blog").textContent=B.log;
-  setTimeout(()=>{cust=null;renderShop()},2600)}
-}
+ if(h.hp<=0||f.hp<=0&&!B.over){B.over=true;B.finishT=.9;B.shake=12;updateCurseBtn();
+  const win=f.hp<=0;let repD,loot=0,caught=false,refund=0,reason="";
+  if(win){repD=B.hidden?2:5;if(B.cp===2)repD+=3;loot=Math.round(rnd(60,160)*(B.c.id==="greed"?2:1));
+   reason=B.cp===2?"손님과 저주가 딱 맞아 이겼습니다.":B.cp===-1?"궁합은 별로였지만 버텨서 이겼습니다.":"저주의 힘이 제대로 터졌습니다.";
+   snd("win");coinBurst(22);vib(80)}
+  else{repD=B.hidden?-6:!B.known?-3:-4;reason=B.cp===-1?"손님과 저주가 안 맞아 졌습니다.":"저주의 대가가 너무 컸습니다.";snd("lose");vib(120)}
+  if(B.hidden){const ch=Math.min(90,catchChance(B.buyer,B.it,B.cp)+(win?0:15));
+   if(Math.random()*100<ch){caught=true;refund=Math.round(B.price*.5);repD-=8;reason+=" 숨긴 저주가 들켰습니다!"}}
+  S.rep=Math.max(0,Math.min(100,S.rep+repD));S.gold+=loot-refund;save();hud();
+  B.log=(win?B.buyer.name+" 승리!":"쓰러졌습니다.")+" "+reason;$("blog").textContent=B.log;
+  burst((win?f:h).x,gy-130,win?"#d9b84a":"#8a4a3a",42);
+  setTimeout(()=>showResult(win,loot,repD,caught,refund,reason),1900)}}
+function showResult(win,loot,repD,caught,refund,reason){
+ const box=$("resultBox");box.style.display="block";
+ box.innerHTML="<b class='resultTitle'>"+(win?"살아 돌아왔습니다":"쓰러졌습니다")+"</b>"+
+  "<div>"+reason+"</div>"+
+  "<div class='resultLine'>판 값 "+B.price+"금화"+(loot?" · 전리품 "+loot+"금화":"")+
+  (caught?" · <b class='caught'>들켜서 "+refund+"금화 환불</b>":"")+" · 평판 "+(repD>0?"+":"")+repD+"</div>"+
+  "<button id='nextBtn'>"+(S.custToday>=3?"오늘 장사 마치기":"다음 손님 받기")+"</button>";
+ if(caught){snd("bad");vib([80,40,120])}
+ $("nextBtn").onclick=()=>{box.style.display="none";nextCust(true)}}
+
 /* 시안 캐릭터 조각 그리기: 머리·몸통·오른팔·왼다리·오른다리를 나눠 관절 회전 */
 function drawPart(img,sx,sy,sw,sh,px,py,dx,dy,scale,angle,flip){
  ctx.save();ctx.translate(dx,dy);ctx.scale(flip*scale,scale);ctx.rotate(angle);
@@ -194,7 +353,7 @@ let dtDraw=.016;function drawChar(p,isHero){
  const W=H*img.naturalWidth/img.naturalHeight,sc=H/img.naturalHeight;
  const iw=img.naturalWidth,ih=img.naturalHeight;
  const walking=p.state==="walk"&&Math.abs(p.vx)>1;
- p.swingAmt+= ((walking?1:0)-p.swingAmt)*Math.min(1,dtDraw*6);const swing=Math.sin(p.phase)*.45*p.swingAmt;
+ p.swingAmt+= ((walking?1:0)-p.swingAmt)*Math.min(1,dtDraw*6);const swing=Math.sin(p.phase)*.38*p.swingAmt;
  const bob=walking?Math.abs(Math.sin(p.phase))*5:Math.sin(B.t*2+p.phase)*1.6;
  const hipY=gy-H*.46-bob, shY=gy-H*.80-bob;
  let lean=walking?-.05:0, armA=-swing*.55-.08, headA=-lean*.6;
@@ -244,12 +403,37 @@ let dtDraw=.016;function drawChar(p,isHero){
  ctx.fillStyle="#f0dcab";ctx.font="bold 15px Georgia,serif";ctx.textAlign="center";
  ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText(p.opt.name,p.x,y-6);ctx.shadowBlur=0;
 }
+
 function draw(){
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+ ctx.save();if(B.shake>0)ctx.translate(rnd(-B.shake,B.shake),rnd(-B.shake,B.shake)*.6);
  drawChar(B.foe,false);drawChar(B.hero,true);
  B.fx.forEach(p=>{ctx.fillStyle=p.color;ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1});
- ctx.fillStyle="#ecd7a4";ctx.font="bold 18px Georgia,serif";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
- ctx.fillText(`${B.c.name} · ${B.c.fx}`,innerWidth/2,64);ctx.shadowBlur=0;
+ // 피해 숫자 크게
+ B.nums.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*1.6);ctx.textAlign="center";
+  if(p.label){ctx.fillStyle="#f0dcab";ctx.font="bold 24px Georgia,serif";ctx.shadowColor="#000";ctx.shadowBlur=6;
+   ctx.fillText(p.label,p.x,p.y-34)}
+  ctx.fillStyle=p.color;ctx.font="bold 34px Georgia,serif";ctx.shadowColor="#000";ctx.shadowBlur=6;
+  ctx.fillText(p.val,p.x,p.y);ctx.shadowBlur=0;ctx.globalAlpha=1});
+ ctx.restore();
+ // 저주 이름과 효과
+ ctx.fillStyle="rgba(20,12,4,.72)";const tw=Math.min(innerWidth-24,560);
+ ctx.fillRect(innerWidth/2-tw/2,44,tw,40);ctx.strokeStyle="rgba(168,132,74,.85)";ctx.strokeRect(innerWidth/2-tw/2,44,tw,40);
+ ctx.fillStyle="#ecd7a4";ctx.font="bold 17px Georgia,serif";ctx.textAlign="center";
+ ctx.fillText(B.c.name+" · "+B.c.fx,innerWidth/2,70);
+ if(B.combo>1){ctx.fillStyle="#f0dcab";ctx.font="bold 22px Georgia,serif";
+  ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(B.combo+"연속 성공",innerWidth/2,112);ctx.shadowBlur=0}
+ // 저주 발동 타이밍 링: 줄어드는 링이 동그라미에 맞을 때 누르기
+ if(!B.over&&B.charges>0){const cx=innerWidth/2,cy=innerHeight-118;
+  const cyc=(B.ringT%2)/2,r=18+Math.abs(cyc-.5)*2*46;
+  ctx.strokeStyle="rgba(240,220,171,.9)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,20,0,7);ctx.stroke();
+  ctx.strokeStyle=B.c.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+  ctx.fillStyle="#f0dcab";ctx.font="bold 14px Georgia,serif";ctx.textAlign="center";
+  ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText("링이 맞을 때 저주 발동",cx,cy+52);ctx.shadowBlur=0}
+ if(B.over){ctx.fillStyle="#f0dcab";ctx.font="bold 40px Georgia,serif";ctx.textAlign="center";
+  ctx.shadowColor="#000";ctx.shadowBlur=10;
+  ctx.fillText(B.foe.hp<=0?"승리":"패배",innerWidth/2,innerHeight*.34);ctx.shadowBlur=0}
 }
 renderShop();
+
 </script></body></html>
