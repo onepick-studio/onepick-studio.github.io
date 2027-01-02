@@ -37,14 +37,14 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;comboT-=dt;if(comboT<=0)combo=0;fever=Math.max(0,fever-dt);
  // 직원 자동 치료
  let d=dps()*dt;for(let i=0;i<teeth.length&&d>0;i++){if(teeth[i].hp>0){const u=Math.min(d,teeth[i].hp);hit(i,u);d-=u}}
- if(BG.complete&&BG.naturalWidth){const s=Math.max(W/BG.naturalWidth,H/BG.naturalHeight);g.drawImage(BG,(W-BG.naturalWidth*s)/2,(H-BG.naturalHeight*s)/2,BG.naturalWidth*s,BG.naturalHeight*s)}else{g.fillStyle='#2a1c4c';g.fillRect(0,0,W,H)}
+ if(BG.complete&&BG.naturalWidth){const s=Math.min(W/BG.naturalWidth,H/BG.naturalHeight);g.fillStyle='#14102a';g.fillRect(0,0,W,H);g.drawImage(BG,(W-BG.naturalWidth*s)/2,(H-BG.naturalHeight*s)/2,BG.naturalWidth*s,BG.naturalHeight*s)}else{g.fillStyle='#2a1c4c';g.fillRect(0,0,W,H)}
  const sx=(Math.random()-.5)*shake;shake*=.85;
- // 이빨+치석
- teeth.forEach((t,i)=>{const x=W/2+sx+(i-teeth.length/2+.5)*64,y=H*.4;
-  g.fillStyle=t.gold?'#ffd23d':'#fff8ea';g.beginPath();g.roundRect(x-28,y,56,H*.24,14);g.fill();
-  if(t.hp>0){g.fillStyle='#8a7a5a';const r=t.hp/t.max;
-   g.beginPath();g.ellipse(x,y+H*.2,26*r+4,20*r+3,0,0,7);g.fill();
-   g.fillStyle='#6e5f45';g.beginPath();g.ellipse(x-10,y+H*.14,14*r+2,11*r+2,0,0,7);g.fill()}});
+ // 치석 바위 (키아트 이빨 위에)
+ teeth.forEach((t,i)=>{if(t.hp<=0)return;const x=W/2+sx+(i-teeth.length/2+.5)*64,y=H*.46,r=t.hp/t.max;
+  g.fillStyle='#8a7a5a';g.strokeStyle='#4a3f2a';g.lineWidth=2;
+  g.beginPath();g.ellipse(x,y,24*r+6,18*r+5,0,0,7);g.fill();g.stroke();
+  g.fillStyle='#a89372';g.beginPath();g.ellipse(x-8,y-6,12*r+3,9*r+2,0,0,7);g.fill();
+  g.fillStyle='#14102a';g.fillRect(x-24,y+22,48,5);g.fillStyle=t.gold?'#ffd23d':'#7ce6a3';g.fillRect(x-24,y+22,48*r,5)});
  // 직원
  for(let i=0;i<Math.min(10,S.staff);i++){const x=W/2+Math.sin(now/700+i*1.7)*220,y=H*.68+Math.cos(now/500+i)*14;
   const bob=Math.abs(Math.sin(now/160+i))*5;
