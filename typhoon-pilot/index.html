@@ -4434,7 +4434,7 @@ if(vw==="main")t.innerHTML=`<div class="in main"><header><h1>${i.title}</h1><p>$
 <div class="nowstage">${n}판. ${o.n}</div>
 <button class="play" id="go">▶ ${n}판 시작</button>
 <div class="menurow"><button data-v="pick">🗺 판 선택</button><button data-v="up">⬆ 강화</button><button id="snd">${Da()?"🔇 소리":"🔊 소리"}</button></div>
-<footer><a href="../">홈페이지로</a></footer></div>`;
+</div>`;
 else if(vw==="pick")t.innerHTML=`<div class="in">${head}
 <section class="pick"><div class="chaps">${Array.from({length:10},(_,c)=>`<button class="chap${c===ch?" on":""}" data-ch="${c}">${c*10+1}-${c*10+10}</button>`).join("")}</div><div class="prog">${i.stages.length}판 중 ${e.open}판 열림 · ⭐ ${stars()}개</div><div class="st">${i.stages.slice(ch*10,ch*10+10).map((l,h0)=>{let h=ch*10+h0;return `<button class="s${h+1===n?" on":""}${l.boss?" bs":""}" data-s="${h+1}" ${h>=e.open?"disabled":""}>${h>=e.open?"🔒":h+1}<small>${"★".repeat(e.star[h+1]||0)||"&nbsp;"}</small></button>`}).join("")}</div>
 ${n>e.open?`<div class="info"><b>${n}판. ${o.n}</b><span>🔒 앞 판을 깨면 열려요. ${o.d}</span></div><button class="play" id="go" disabled style="opacity:.45">잠긴 판</button>`:`<div class="info"><b>${n}판. ${o.n}</b><span>${o.d}</span></div><button class="play" id="go">${n}판 시작</button>`}</section></div>`;
@@ -4959,6 +4959,48 @@ panel.addEventListener("click",function(ev){
   render();
 });
 window.__upPanel={open:open,close:close,render:render};
+})();
+</script>
+
+<script>
+/* 제작4팀 실기기 화면 층 (safeUiLayer)
+   실기기에서 우측 UI가 내비게이션 바/게임 부스터 영역에 잘려
+   safe-area 여백 + 기본 여백만큼 안쪽으로 들인다. */
+(function(){
+"use strict";
+var style=document.createElement("style");
+style.textContent=[
+":root{--sar:calc(env(safe-area-inset-right,0px) + 36px);",
+"--sal:calc(env(safe-area-inset-left,0px) + 12px);",
+"--sat:max(8px,env(safe-area-inset-top,0px));",
+"--sab:env(safe-area-inset-bottom,0px)}",
+".top{padding:var(--sat) var(--sar) 0 var(--sal)!important}",
+"#chips{left:var(--sal)!important;top:calc(var(--sat) + 54px)!important}",
+"#upBtn{right:var(--sar)!important;top:calc(var(--sat) + 54px)!important}",
+"#autoAtk{right:var(--sar)!important;top:calc(var(--sat) + 92px)!important}",
+"#thr{right:calc(var(--sar) + 6px)!important;bottom:calc(22px + var(--sab))!important;width:88px!important;height:88px!important}",
+"#s1{right:calc(var(--sar) + 104px)!important;bottom:calc(18px + var(--sab))!important}",
+"#s2{right:calc(var(--sar) + 92px)!important;bottom:calc(86px + var(--sab))!important}",
+"#s3{right:calc(var(--sar) + 24px)!important;bottom:calc(126px + var(--sab))!important}",
+"#goalDist{top:calc(var(--sat) + 100px)!important}",
+"#bs{top:calc(var(--sat) + 92px)!important}",
+"#hub .in{padding-left:calc(var(--sal) + 4px)!important;padding-right:calc(var(--sar) + 4px)!important}",
+"#pop{padding-left:calc(var(--sal) + 4px)!important;padding-right:calc(var(--sar) + 4px)!important}",
+"#upPanel{padding-left:calc(var(--sal) + 4px)!important;padding-right:calc(var(--sar) + 4px)!important}",
+/* 첫 화면: 가로에서 버튼 작게, 한 화면에 여유 있게 */
+"@media(orientation:landscape) and (max-height:560px){",
+"#hub .in.main{max-width:520px!important;padding-top:4px!important;padding-bottom:6px!important}",
+"#hub .in.main header{padding-top:8px!important}",
+"#hub h1{font-size:32px!important;line-height:1.15!important}",
+"#hub .in.main header p{font-size:12.5px!important}",
+".statline{font-size:12.5px!important;padding:2px 0 0!important}",
+".nowstage{font-size:13px!important;margin-bottom:4px!important}",
+".play{width:min(400px,86%)!important;margin:0 auto!important;min-height:40px!important;font-size:18px!important;border-radius:14px!important}",
+".menurow{width:min(400px,86%)!important;margin:6px auto 0!important;gap:6px!important}",
+".menurow button{min-height:34px!important;font-size:13.5px!important;border-radius:11px!important}",
+"}"
+].join("\n");
+document.head.appendChild(style);
 })();
 </script>
 </body></html>
