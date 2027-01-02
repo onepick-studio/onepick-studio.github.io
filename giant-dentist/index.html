@@ -20,7 +20,7 @@ const cv=document.getElementById('c'),g=cv.getContext('2d');const BG=new Image()
 let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight-92}addEventListener('resize',rs);rs();
 let S;try{S=JSON.parse(localStorage.getItem('giantDentist'))}catch(e){}if(!S||S.v!==1)S={v:1,money:0,giant:1,tool:1,staff:1,last:Date.now()};
 let saveT=0;const save=()=>{const n=Date.now();if(n-saveT<5000)return;saveT=n;S.last=n;try{localStorage.setItem('giantDentist',JSON.stringify(S))}catch(e){}};
-let teeth=[],parts=[],shake=0,adBoost=1;
+let teeth=[],parts=[],shake=0,adBoost=1,combo=0,comboT=0,fever=0;
 function newGiant(){teeth=[];const n=8+Math.min(8,S.giant);
  for(let i=0;i<n;i++)teeth.push({hp:30*Math.pow(1.45,S.giant-1)*(1+i*.15)*(S.giant%10===0?5:1),max:0,gold:Math.random()<.12});
  teeth.forEach(t=>t.max=t.hp)}
@@ -29,12 +29,12 @@ newGiant();
 const dps=()=>S.staff*S.tool;
 function hit(i,d){const t=teeth[i];if(!t||t.hp<=0)return;t.hp-=d;shake=Math.min(1.5,shake+.3);
  for(let k=0;k<5;k++)parts.push({x:W/2+(i-teeth.length/2+.5)*64,y:H*.52,vx:(Math.random()-.5)*220,vy:-Math.random()*220,l:1});
- if(t.hp<=0){S.money+=Math.round((t.gold?300:60)*Math.pow(1.5,S.giant-1)*adBoost*(S.giant%10===0?5:1)*(1+teeth.indexOf(t)*.1));
+ if(t.hp<=0){if(t.gold)fever=8;S.money+=Math.round((t.gold?300:60)*Math.pow(1.5,S.giant-1)*adBoost*(S.giant%10===0?5:1)*(1+teeth.indexOf(t)*.1));
   if(teeth.every(x=>x.hp<=0)){S.giant++;newGiant()}}}
 cv.addEventListener('pointerdown',e=>{const i=Math.floor((e.clientX-W/2)/64+teeth.length/2);
- if(i>=0&&i<teeth.length)hit(i,5*S.tool+dps()*.08)});
+ if(i>=0&&i<teeth.length){combo++;comboT=1.2;hit(i,(5*S.tool+dps()*.08)*(1+combo*.05)*(fever>0?3:1))}});
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;comboT-=dt;if(comboT<=0)combo=0;fever=Math.max(0,fever-dt);
  // 직원 자동 치료
  let d=dps()*dt;for(let i=0;i<teeth.length&&d>0;i++){if(teeth[i].hp>0){const u=Math.min(d,teeth[i].hp);hit(i,u);d-=u}}
  if(BG.complete&&BG.naturalWidth){const s=Math.max(W/BG.naturalWidth,H/BG.naturalHeight);g.drawImage(BG,(W-BG.naturalWidth*s)/2,(H-BG.naturalHeight*s)/2,BG.naturalWidth*s,BG.naturalHeight*s)}else{g.fillStyle='#2a1c4c';g.fillRect(0,0,W,H)}
@@ -59,7 +59,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   g.fillStyle='#cbb98a';g.fillRect(p.x,p.y,5,5)});
  document.getElementById('money').textContent='돈 '+Math.floor(S.money).toLocaleString()+'원';
  document.getElementById('giant').textContent='거인 '+S.giant+'호'+(S.giant%10===0?' (대왕!)':'')+' · 남은 이빨 '+teeth.filter(t=>t.hp>0).length+'개';
- document.getElementById('dps').textContent='초당 '+dps()+' · 직원 '+S.staff+'명 · 도구 Lv.'+S.tool;
+ document.getElementById('dps').textContent=(fever>0?'황금 피버! ':'')+(combo>2?combo+'콤보 · ':'')+'초당 '+dps()+' · 직원 '+S.staff+'명 · 도구 Lv.'+S.tool;
  const ct=50*S.tool*S.tool,cs=100*S.staff;
  document.getElementById('cTool').textContent=ct+'원';document.getElementById('cStaff').textContent=cs+'원';
  document.getElementById('bTool').disabled=S.money<ct;document.getElementById('bStaff').disabled=S.money<cs;
