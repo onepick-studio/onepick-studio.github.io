@@ -22,7 +22,7 @@ button{font:inherit;color:var(--bt);background:var(--bb);border:2px solid var(--
 #bauto{right:114px;bottom:0;width:44px!important;height:44px!important;font-size:11px!important;background:rgba(20,16,30,.3);border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);opacity:.65}#bauto.on{background:rgba(46,160,110,.55);opacity:1;border-color:#9fe8c8}
 #bchar,#bup,#bmenu{background:rgba(20,16,30,.35);border:1px solid rgba(255,255,255,.35);color:#fff1d6;border-radius:10px;padding:4px 10px;font-size:13px;opacity:.85}
 #bk2{right:118px;bottom:54px;width:48px!important;height:48px!important;font-size:12px!important;background:rgba(20,16,30,.3);border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.9);opacity:.7;border-radius:50%}
-</style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><div style="opacity:.6;font-size:12px;margin-top:6px">포장마차 골목 싸움 v3.2</div><button id="how">하는 법</button><button class="snd"></button><button id="ls">세로로 하기</button></div></section>
+</style></head><body><section class="scr on" id="title"><canvas id="ct" width="640" height="480" aria-label="포장마차 앞에서 패거리와 맞선 사장"></canvas><h1>포장마차<br>골목 싸움</h1><p>이 골목은 못 비켜 준다.</p><div class="row"><button class="go" id="go">가게 문 열기</button><div style="opacity:.6;font-size:12px;margin-top:6px">포장마차 골목 싸움 v3.3</div><button id="how">하는 법</button><button class="snd"></button><button id="ls">세로로 하기</button></div></section>
 <section class="scr" id="map"><div class="top"><button id="bk">나가기</button><span id="tot"></span><button class="snd"></button></div><p id="pk"></p><div id="ms"></div></section>
 <section class="scr" id="play"><div id="hd"><div class="h1"><div class="t" id="dn"></div><button class="snd"></button><button id="bchar">캐릭터</button><button id="bup">강화</button><button id="bmenu">메뉴</button></div><div id="hu"><div class="g" id="hg"><u></u><i></i></div><b id="hc"></b></div></div><div id="cw"><canvas id="cv" tabindex="0" aria-label="싸움 화면. 방향키로 걷고 Z 치기, X 구르기, C 집기와 던지기, 스페이스 국물. 마우스는 갈 곳이나 상대를 누르고 있으세요."></canvas></div><div id="ui"><div id="st"><i></i></div><div id="bs"><button id="bh">치기</button><button id="bk2">발차기</button><button id="br">구르기</button><button id="bauto">자동<br>OFF</button><button id="bu">집기</button><button id="bp"><u></u><span>국물</span></button></div></div></section>
 <div class="pop" id="pop"></div><script>
@@ -267,12 +267,11 @@ function optPanel(){card(`<h2>메뉴</h2>
  else if(n===4){off();S=null;ph='';rel();scr('title')}
  else off()})}
 $('bmenu').onclick=()=>{au();optPanel()};
-function showAd(done){let s=5;card(`<h2>광고</h2><p>보상형 광고 재생 중… <b id="adn">${s}</b>초</p><p><small>애드몹 연결 전 시험 광고입니다</small></p>`,()=>{});
- const iv=setInterval(()=>{s--;const e=$('adn');if(e)e.textContent=s;if(s<=0){clearInterval(iv);done()}},1000)}
+function showAd(done){card(`<h2>광고 준비 중</h2><p>보상형 광고는 앱 출시 때 연결됩니다.</p><button class="go">확인</button>`,()=>off())}
 function upgPanel(){const stars=V.st.reduce((a,b)=>a+b,0)+Math.floor(V.st.filter(x=>x>0).length/3)+(V.adMat||0),left=stars-(V.upSpent||0);
  const rows=Object.keys(G.PK).map(k=>{const lv=V.pk[k]||0,cost=(lv+1)*2;
   return `<button class="pk" data-k="${k}" ${lv>=5||left<cost?'disabled':''}>${G.PK[k][0]} Lv.${lv}<small>${G.PK[k][1]} · 재료 ${cost}개</small></button>`}).join('');
- card(`<h2>강화</h2><p>강화 재료: ${left}개 (별+깬 판 보너스)</p>${rows}<button class="pk">광고 보고 강화 재료 +3<small>보상형 광고</small></button><button class="go">닫기</button>`,n=>{
+ card(`<h2>강화</h2><p>강화 재료: ${left}개 (별+깬 판 보너스)</p>${rows}<button class="pk">광고 재료 (준비 중)<small>보상형 광고</small></button><button class="go">닫기</button>`,n=>{
   const ks=Object.keys(G.PK);if(n===ks.length){showAd(()=>{V.adMat=(V.adMat||0)+3;save();upgPanel()});return}if(n<ks.length){const k=ks[n],lv=V.pk[k]||0,cost=(lv+1)*2;
    if(lv<5&&left>=cost){V.pk[k]=lv+1;V.upSpent=(V.upSpent||0)+cost;save();chord([523,659,784,1047]);upgPanel();return}}
   off()})}
@@ -309,7 +308,7 @@ else if(k==='bonk'){shk=1;noise(.3,.6,350);tone(120,40,.4,.35);num(o.x,HY(o)-50,
 else if(k==='wave'){tone(160,220,.3,.1,0,'sawtooth');if(S.e)say(`${S.w+1}물결`)}else if(k==='boss'){say(o.T.n+' 등장!','#ff6a4a');for(let i=0;i<3;i++){tone(196,196,.22,.16,i*.28,'square');tone(147,147,.22,.16,i*.28+.14,'square')}tone(65,130,.9,.26,0,'sawtooth');noise(.5,.2,300);shk=.5}else if(k==='rage'){say('화났다!','#ff6a4a');tone(110,330,.6,.2,0,'sawtooth');fx.push({k:'r',x:o.x,y:HY(o),a:0,l:.5,r:120,c:'#ff4a3d'})}else if(k==='clr'){if(S.e||S.w+1<S.c[2].length)tone(523,784,.16,.08)}else if(k==='win'){chord([392,523,659,784],.13,.09);chord([523,659,784,1047,1319],.14,.09);[1047,1319,1568].forEach((f,i)=>tone(f,f,.35,.1,.45+i*.12));say('골목을 지켰다!')}}
 function end(){const i=S.i,s=G.star(S);ph='';rel();if(S.e){const w=S.w,n=w>V.en;if(n){V.en=w;save()}return card(`<h2>${w}물결 버텼다!</h2><p>${n?'새 기록이에요.':`최고 기록 ${V.en}물결`}</p><p>쓰러뜨린 상대 ${S.ko}명 · 연타 ${S.mc}번</p><button class="go">다시 하기</button><button>판 고르기</button>`,k=>{off();k?(S=null,scr('map')):start(-1)})}
 if(!s){const canRev=!S.revived;const mat=V.st.reduce((a,b)=>a+b,0)+Math.floor(V.st.filter(x=>x>0).length/3)+(V.adMat||0)-(V.upSpent||0);
- return card(`<h2>쓰러졌다…</h2><p>${S.w+1}/${S.c[2].length}번째 패거리까지 버텼어요.</p><button class="go" ${canRev?'':'disabled'}>광고 보고 이어하기 (체력 절반, 판당 1회)</button><button ${mat<3||!canRev?'disabled':''}>강화 재료 3개로 이어하기 (남은 재료 ${mat}개)</button><button>다시 싸우기</button><button>판 고르기</button>`,k=>{
+ return card(`<h2>쓰러졌다…</h2><p>${S.w+1}/${S.c[2].length}번째 패거리까지 버텼어요.</p><button class="go" ${canRev?'':'disabled'}>광고 이어하기 (준비 중)</button><button ${mat<3||!canRev?'disabled':''}>강화 재료 3개로 이어하기 (남은 재료 ${mat}개)</button><button>다시 싸우기</button><button>판 고르기</button>`,k=>{
   const revive=()=>{S.revived=1;S.over=null;S.p.hp=Math.ceil(S.p.mh/2);S.p.st='id';S.p.iv=2;S.p.z=0;ph='run';off()};
   if(k===0)showAd(revive);
   else if(k===1){V.upSpent=(V.upSpent||0)+3;save();revive()}
@@ -351,4 +350,4 @@ for(const o of S.en)if(o.hp>0){const x=o.x-cam;if(x<-6||x>W+6){const r=x>0;tx(r?
 if(!ban&&!S.lk&&!S.e&&!S.over&&Math.sin(clock*7)>-.3)tx('가자 ▶',W-16,L?150:120,27,'#ffd23c','right',INK);
 if(ban){const k=ban.a/1.3,s=k<.12?1.7-k*5.8:1;g.globalAlpha=Math.min(1,(1-k)*4);g.save();g.translate(W/2,L?160:158);g.rotate(-.04);g.fillStyle='#1b1024cc';const w=Math.min(W*.96,ban.t.length*34+70);P(g,`M${-w/2},-24 L${w/2-12},-28 L${w/2},24 L${-w/2+12},28Z`,'#1b1024cc');tx(ban.t,0,0,Math.min(36,(W-50)/ban.t.length*1.05)*s,ban.c,'center',INK);g.restore();g.globalAlpha=1}}
 orient();go();
-</script></body></html>
+</script><a href="https://onepick-studio.github.io/privacy/" style="position:fixed;right:8px;bottom:6px;font-size:11px;color:#9a94b8;z-index:9">개인정보처리방침</a></body></html>
